@@ -1,0 +1,36 @@
+# Concital
+
+Concierge digital de Salvador: indica **o prato certo no lugar certo**, com base em relatos de quem foi.
+A unidade é o par prato + lugar ("vai no Boteco do França e pede o arroz de polvo"), não a nota do lugar.
+O concierge sugere de 3 a 5 opções, explica cada uma e só recomenda o que está no catálogo, com relato real.
+
+## Onde está cada coisa
+
+| Caminho | O que é |
+|---|---|
+| [`docs/plano.md`](docs/plano.md) | Plano de design e implementação: visão do MVP, stack, modelo de dados, telas, como o concierge funciona, fases e decisões em aberto |
+| [`docs/catalogo/salvador-pratos.csv`](docs/catalogo/salvador-pratos.csv) | Catálogo semente: 18 pratos em 8 lugares (aba Pratos da planilha) |
+| [`docs/design-system/`](docs/design-system/README.md) | Design system: voz, tokens (cores claro/escuro, tipografia, espaço, raios, sombra), movimento e os componentes PratoCard, NavFlutuante, Microfone, Relato e CampoResposta, com preview em HTML |
+
+## Stack (do plano)
+
+- **App:** Angular 21 + Ionic + Capacitor.
+- **Backend:** Go, com Postgres e busca textual em português.
+- **IA:** Claude API, chamada só pelo backend. O banco filtra os candidatos e a IA escolhe e explica.
+- **Fora do MVP:** mapas, reservas, pagamentos, outras cidades e ranking público por estrelas.
+
+## Estado
+
+| Fase | Situação |
+|---|---|
+| 0. Conteúdo: chegar a ~30 pratos e testar com amigos | em andamento (18 pratos) |
+| 1. Padrões e design system | design system v1 importado; faltam os padrões de código do app e do backend |
+| 2. Fundação: repositório, app, backend Go, esquema Postgres e importação da planilha | não iniciada |
+| 3 a 5. Catálogo navegável, concierge e comunidade | não iniciadas |
+
+## Pontos de atenção (plano × design system × planilha)
+
+- **Cores:** o plano propunha fundo areia (`#F6F1E9`) e azul `#1F5F8B`, a validar. O design system fechou em **azul e branco**: fundo `#F7FAFC`, destaque `--mar` `#1570B8`, com tema escuro. Vale o do design system.
+- **Microfone:** no design system, falar é o jeito principal de usar o concierge. O plano fala em campo de conversa e não define voz. Falta decidir como a fala vira texto (no aparelho ou no servidor).
+- **Relatos com estrelas e respostas:** o design system tem estrelas nos relatos e respostas citadas. O ranking público por estrelas, que o plano deixa para depois, é dos lugares, não dos relatos.
+- **Planilha incompleta:** só veio a aba Pratos. O modelo de dados pede uma tabela Lugar (apelidos, bairro, endereço, pagamento, bom saber), que estaria na aba Lugares, mas ela não veio. O plano também lista bairros em branco e o endereço do Gilson's como pendentes.

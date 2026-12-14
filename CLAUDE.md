@@ -1,0 +1,36 @@
+# Concital: contexto do projeto
+
+Concierge digital de Salvador que indica o prato certo no lugar certo, com base em relatos com contexto.
+O plano completo está em `docs/plano.md`, e o design system em `docs/design-system/`. Leia os dois antes de
+mudar telas, dados ou o concierge.
+
+## Regras de produto
+
+- **Prato antes do lugar,** em todo card e em toda frase.
+- **Nada inventado:** o concierge só recomenda pratos que existem no banco e têm relato real. O banco filtra
+  os candidatos; a IA só escolhe e explica entre eles; o backend descarta qualquer sugestão que não exista
+  no banco.
+- **O concierge explica cada escolha** numa frase que começa pelo motivo ("Porque cabe no orçamento").
+- **O que pode estragar a ida** (pagamento, horário, fila) aparece no card, antes de a pessoa sair de casa.
+- **Voz:** anfitrião que conhece a cidade. Frases curtas, segunda pessoa, detalhe concreto no lugar de
+  adjetivo, sem "imperdível", sem exclamações em série, sem emoji.
+
+## Regras técnicas
+
+- **App:** Angular 21 + Ionic + Capacitor. **Backend:** Go + Postgres. **IA:** Claude API só no backend; a
+  chave nunca vai para o app.
+- **Design system é a fonte das cores, fontes e medidas:** use os tokens de `docs/design-system/tokens.css`
+  como variáveis CSS com o mesmo nome (`--mar`, `--surface`, `--radius-md`...). As variáveis do Ionic apontam
+  para eles, num lugar só (tabela no README do design system). Nada de cor ou medida solta no código.
+- **Movimento:** anime só `transform` e `opacity`; 160 ms para toque, 240–320 ms para entradas, curva
+  `cubic-bezier(0.2, 0.8, 0.2, 1)`; respeite "reduzir movimento"; vibração leve (Haptics) só ao dar estrela
+  e ao salvar.
+- **Acessibilidade:** texto com contraste de pelo menos 4,5:1 nos dois temas; botões só de ícone têm
+  `aria-label`.
+- Código e identificadores em inglês; documentação e textos do app em português (pt-BR).
+
+## Fases
+
+Siga a ordem do plano: conteúdo (Fase 0) e padrões (Fase 1) antes do código. Cada fase tem um critério
+"para seguir"; não avance sem ele. O estado atual fica na tabela "Estado" do `README.md`: atualize-a ao
+fim de cada fase.

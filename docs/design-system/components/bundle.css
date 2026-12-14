@@ -1,0 +1,59 @@
+body { margin: 0; font-family: var(--font-sans); background: var(--surface); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+.cc-row { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; padding: var(--space-6); }
+.cc-col { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); max-width: 390px; box-sizing: border-box; }
+
+/* PratoCard */
+.cc-card { width: 358px; height: 316px; box-sizing: border-box; overflow: hidden; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 20px; display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--ink); transition: background-color 160ms ease; }
+.cc-card:active { background-color: var(--surface); }
+.cc-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cc-why { margin: 0; font-size: 15px; line-height: 22px; }
+.cc-why b { color: var(--mar); font-weight: 600; }
+.cc-rule { height: 1px; background: var(--line); }
+.cc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.cc-head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cc-badge { align-self: flex-start; margin-bottom: var(--space-2); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; padding: 3px 8px; border-radius: var(--radius-xs); border: 1px solid var(--mar); color: var(--mar); }
+.cc-dish { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 600; }
+.cc-place { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; }
+.cc-meta { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
+.cc-thumb { width: 112px; height: 112px; flex: none; border-radius: var(--radius-sm); background: var(--mar-soft); color: var(--mar); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+.cc-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+.cc-quote { margin: 0; font-size: 15px; line-height: 22px; }
+.cc-by { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ink-muted); }
+.cc-good { align-self: flex-start; margin: 0; padding: 4px 8px; border-radius: var(--radius-xs); border: 1px solid var(--aviso-line); color: var(--aviso); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; }
+
+/* NavFlutuante */
+.cc-nav { width: 358px; height: 60px; box-sizing: border-box; padding: 6px; background: var(--mar-soft); border: 1px solid var(--mar-line); border-radius: 10px; box-shadow: var(--shadow-card); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.cc-nav a { display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--mar); }
+.cc-nav a[aria-current="page"] { background: var(--mar); color: var(--on-mar); }
+
+/* Microfone */
+.cc-mic-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: 40px 0; }
+.cc-mic { position: relative; width: 72px; height: 72px; border-radius: var(--radius-pill); border: 1.5px solid var(--mar); background: var(--surface-raised); color: var(--mar); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cc-mic::before, .cc-mic::after { content: ""; position: absolute; inset: -1.5px; border-radius: var(--radius-pill); border: 1.5px solid var(--mar); animation: cc-pulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; pointer-events: none; }
+.cc-mic::after { animation-delay: 1.2s; }
+.cc-mic-hint { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
+@keyframes cc-pulse { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* Relato (post do painel) */
+.cc-post { display: flex; gap: var(--space-3); padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cc-avatar { width: 32px; height: 32px; flex: none; border-radius: var(--radius-pill); background: var(--mar-soft); color: var(--mar); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+.cc-post-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.cc-post-who { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; line-height: 18px; font-weight: 600; }
+.cc-post-who span { font-size: 12px; font-weight: 400; color: var(--ink-muted); }
+.cc-cite { padding: 6px 10px; border-left: 2px solid var(--mar); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--surface); display: flex; flex-direction: column; gap: 2px; }
+.cc-cite b { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--mar); }
+.cc-cite span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.cc-actions { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
+.cc-star { height: 36px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--mar); font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+/* Botão de ícone e campo com ícones */
+.cc-icon { width: 40px; height: 40px; flex: none; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 160ms ease; }
+.cc-icon:hover { background: var(--mar-soft); }
+.cc-icon:active { background: var(--mar-line); }
+.cc-icon-mar { color: var(--mar); }
+.cc-field { display: flex; align-items: center; gap: 2px; height: 48px; box-sizing: border-box; padding: 0 4px 0 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-raised); }
+.cc-field input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); outline: none; }
+
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cc-card, .cc-icon { transition: none; } .cc-mic::before, .cc-mic::after { animation: none; } }

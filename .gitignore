@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.angular/
+*.log
+.env
+.env.*
+!.env.example
+# Go
+/bin/
+# Capacitor
+android/app/build/
+ios/App/build/
+.DS_Store

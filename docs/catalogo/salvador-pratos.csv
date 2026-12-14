@@ -1,0 +1,19 @@
+Prato,Lugar,Carro-chefe,Relato,Listas
+Moela,Boteco da TêTê,TRUE,"Ótima, muito boa. É o motivo pra ir.",
+Arroz de polvo,Boteco do França,TRUE,O prato chefe da casa. Sinistro.,
+Xim-Xim de galinha,La Napoletana,FALSE,Perfeito.,
+Feijoada de feijão preto,La Napoletana,FALSE,Ótima.,
+Comida baiana (no geral),La Napoletana,TRUE,Não tem um prato só: tudo de comida baiana lá é bom.,
+Pizzas,La Napoletana,FALSE,Pizzaria de viés italiano. As pizzas eram a referência da casa.,
+Feijoada,Girafas,TRUE,"O feijão é ótimo, tempero muito bom. Ninguém espera isso de lá.",Subestimados
+Lambreta,Dom Lambão,TRUE,"Lambretas grandes, bem temperadas e super limpas. Caldo limpinho.",Lambretas de Salvador
+Caldo de sururu,Dom Lambão,FALSE,Ótimo.,
+Pastel de siri,Dom Lambão,FALSE,Ótimo.,
+Molho Lambão e pimenta da casa,Dom Lambão,FALSE,"Molho muito bom, pimentinha top.",
+Lambreta,Piauí,TRUE,"Sinistra, muito boa. Lugar referência.",Lambretas de Salvador
+Caranguejo,Piauí,FALSE,Ótimos.,
+Farofa de charque,Piauí,FALSE,"Muito boa, nossa senhora.",
+Cupim assado,Point do Bode,TRUE,"Desmancha, manteiguinha. Vem com vinagrete, farofa d'água e arroz branco soltinho.",
+Bode assado,Point do Bode,FALSE,"Maravilhoso, mas o diferencial é o cupim.",
+Aipim com manteiga de garrafa,Point do Bode,FALSE,Porção que vem se você pedir. Uma delícia.,
+Feijoada,Gilson's,TRUE,"Feijão carioca com todas as carnes possíveis. Muito gostosa. A de um serve dois, uns R$ 60. Vale muito a pena.",
