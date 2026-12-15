@@ -10,6 +10,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(),
-    provideIonicAngular(),
+    // "Reduzir movimento" ligado: o Ionic anima por JavaScript, então a regra de CSS não o alcança.
+    provideIonicAngular({ animated: !matchMedia('(prefers-reduced-motion: reduce)').matches }),
   ],
 };

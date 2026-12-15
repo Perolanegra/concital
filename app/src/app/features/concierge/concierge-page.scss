@@ -26,7 +26,8 @@
   }
 
   // Sugestão nova entra pela direita: 24px e opacidade, 320ms, curva do design system.
-  &__suggestion {
+  // Só quando a sugestão troca (animate.enter): ao voltar para a tela, ela já está no lugar.
+  &__suggestion--entering {
     animation: concierge-page-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 

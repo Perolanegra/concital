@@ -1,4 +1,9 @@
 // Bloco prato-page (BEM): o detalhe do prato, sem o menu flutuante (a tela inteira é do prato).
+// Opaca, com o mesmo degradê do shell: no iOS ela desliza por cima da tela anterior, sem deixá-la aparecer.
+:host {
+  background: var(--screen-background);
+}
+
 ion-content {
   --padding-top: calc(var(--space-6) + env(safe-area-inset-top));
   --padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom));
