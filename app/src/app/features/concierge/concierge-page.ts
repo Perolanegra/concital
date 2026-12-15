@@ -25,7 +25,7 @@ const SALUTATION_MS = 60_000;
   host: { class: 'concierge-page' },
   template: `
     <ion-content>
-      <div class="page">
+      <div class="page concierge-page__body">
         <header class="concierge-page__intro">
           <p class="concierge-page__greeting">{{ greeting() }}</p>
           <h1 class="concierge-page__display">Onde comer hoje?</h1>
@@ -38,9 +38,11 @@ const SALUTATION_MS = 60_000;
         } @else if (catalog.error(); as error) {
           <p class="page__empty">{{ error }}</p>
         }
+        <div class="concierge-page__mic">
+          <app-microfone (speak)="voiceSoon()" />
+        </div>
       </div>
     </ion-content>
-    <app-microfone class="concierge-page__mic" (speak)="voiceSoon()" />
   `,
   styleUrls: ['../page.scss', './concierge-page.scss'],
 })
