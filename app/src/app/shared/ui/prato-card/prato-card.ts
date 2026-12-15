@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { topReport, type Dish, type Place } from '../../../core/catalog/catalog.model';
+import type { Dish } from '../../../catalog/domain/dish';
+import type { Place } from '../../../catalog/domain/place';
 
 /**
  * PratoCard (design system): o prato, o lugar, o relato com mais estrelas e o bom saber. Altura fixa,
@@ -9,7 +10,7 @@ import { topReport, type Dish, type Place } from '../../../core/catalog/catalog.
   selector: 'app-prato-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'cc-card',
+    class: 'cc-prato-card',
     role: 'link',
     tabindex: '0',
     '[attr.aria-label]': 'label()',
@@ -18,29 +19,29 @@ import { topReport, type Dish, type Place } from '../../../core/catalog/catalog.
   },
   template: `
     @if (why(); as why) {
-      <p class="cc-why"><b>Porque</b> {{ why }}</p>
-      <div class="cc-rule"></div>
+      <p class="cc-prato-card__why"><b class="cc-prato-card__lead">Porque</b> {{ why }}</p>
+      <div class="cc-prato-card__rule"></div>
     }
-    <div class="cc-head">
-      <div class="cc-head-text">
+    <div class="cc-prato-card__head">
+      <div class="cc-prato-card__identity">
         @if (dish().signature) {
-          <span class="cc-badge">Carro-chefe</span>
+          <span class="cc-prato-card__badge">Carro-chefe</span>
         }
-        <h3 class="cc-dish">{{ dish().name }}</h3>
-        <p class="cc-place">{{ place().name }}</p>
+        <h3 class="cc-prato-card__dish">{{ dish().name }}</h3>
+        <p class="cc-prato-card__place">{{ place().name }}</p>
         @if (meta(); as meta) {
-          <p class="cc-meta">{{ meta }}</p>
+          <p class="cc-prato-card__meta">{{ meta }}</p>
         }
       </div>
-      <div class="cc-thumb" aria-hidden="true">Foto do prato</div>
+      <div class="cc-prato-card__thumb" aria-hidden="true">Foto do prato</div>
     </div>
-    <div class="cc-foot">
+    <div class="cc-prato-card__foot">
       @if (report(); as report) {
-        <p class="cc-quote">“{{ report.text }}”</p>
-        <p class="cc-by">★ Relato com mais estrelas · {{ report.author }}</p>
+        <p class="cc-prato-card__quote">“{{ report.text }}”</p>
+        <p class="cc-prato-card__by">★ Relato com mais estrelas · {{ report.author }}</p>
       }
       @if (place().goodToKnow; as good) {
-        <p class="cc-good">{{ good }}</p>
+        <p class="cc-prato-card__good">{{ good }}</p>
       }
     </div>
   `,
@@ -53,7 +54,7 @@ export class PratoCard {
   readonly why = input<string | null>(null);
   readonly open = output<void>();
 
-  protected readonly report = computed(() => topReport(this.dish()));
+  protected readonly report = computed(() => this.dish().topReport());
   /** Bairro e preço, o que houver. */
   protected readonly meta = computed(() => [this.place().neighborhood, this.dish().priceApprox].filter(Boolean).join(' · '));
   protected readonly label = computed(() => `${this.dish().name} no ${this.place().name}, ver detalhes`);

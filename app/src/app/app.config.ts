@@ -2,7 +2,6 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChang
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/provide';
-import { CatalogRepository, SeedCatalogRepository } from './core/catalog/catalog.repository';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -12,7 +11,5 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     provideIonicAngular(),
-    // Catálogo semente (JSON do CSV) até o backend em Go.
-    { provide: CatalogRepository, useClass: SeedCatalogRepository },
   ],
 };

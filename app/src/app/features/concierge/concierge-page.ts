@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { IonContent } from '@ionic/angular/ion-content';
 import { ToastController } from '@ionic/angular/toast-controller';
-import { CatalogStore } from '../../core/catalog/catalog.store';
+import { interval } from 'rxjs';
+import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { Microfone } from '../../shared/ui/microfone/microfone';
 import { PratoCard } from '../../shared/ui/prato-card/prato-card';
 
@@ -16,40 +18,37 @@ const ROTATE_MS = 5000;
   selector: 'app-concierge-page',
   imports: [IonContent, PratoCard, Microfone],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'concierge-page' },
   template: `
     <ion-content>
       <div class="page">
-        <header class="intro">
-          <h1 class="display">O que vai ser hoje?</h1>
-          <p class="subtitle">O prato certo no lugar certo, em Salvador</p>
+        <header class="concierge-page__intro">
+          <h1 class="concierge-page__display">O que vai ser hoje?</h1>
+          <p class="concierge-page__subtitle">O prato certo no lugar certo, em Salvador</p>
         </header>
         @if (current(); as item) {
           @for (shown of [item]; track shown.dish.id) {
-            <app-prato-card class="enter" [dish]="shown.dish" [place]="shown.place" />
+            <app-prato-card class="concierge-page__suggestion" [dish]="shown.dish" [place]="shown.place" />
           }
-        } @else if (store.error(); as error) {
-          <p class="empty">{{ error }}</p>
+        } @else if (catalog.error(); as error) {
+          <p class="page__empty">{{ error }}</p>
         }
       </div>
     </ion-content>
-    <app-microfone class="mic" (speak)="voiceSoon()" />
+    <app-microfone class="concierge-page__mic" (speak)="voiceSoon()" />
   `,
   styleUrls: ['../page.scss', './concierge-page.scss'],
 })
 export class ConciergePage {
-  protected readonly store = inject(CatalogStore);
+  protected readonly catalog = inject(CatalogFacade);
   private readonly toasts = inject(ToastController);
-  private readonly index = signal(0);
+  /** Quantas trocas já houve: um fluxo do tempo, não um setInterval. */
+  private readonly tick = toSignal(interval(ROTATE_MS), { initialValue: 0 });
 
   protected readonly current = computed(() => {
-    const list = this.store.signatures();
-    return list.length ? list[this.index() % list.length] : null;
+    const list = this.catalog.signatures();
+    return list.length ? list[this.tick() % list.length] : null;
   });
-
-  constructor() {
-    const timer = setInterval(() => this.index.update((i) => i + 1), ROTATE_MS);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
-  }
 
   protected async voiceSoon(): Promise<void> {
     const toast = await this.toasts.create({ message: 'Falar com o concierge chega na próxima fase.', duration: 2500, position: 'top' });

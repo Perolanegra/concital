@@ -1,0 +1,41 @@
+import { TestBed } from '@angular/core/testing';
+import { Subject, throwError } from 'rxjs';
+import { CatalogFacade } from './catalog.facade';
+import { Catalog } from '../domain/catalog';
+import { CatalogRepository } from '../domain/catalog.repository';
+import { toCatalog } from '../infrastructure/catalog.mapper';
+import type { CatalogDto } from '../infrastructure/catalog.dto';
+
+const dto: CatalogDto = {
+  city: 'Salvador',
+  places: [{ id: 'piaui', name: 'Piauí', aliases: [], neighborhood: null, address: null, payment: null, goodToKnow: null }],
+  dishes: [
+    { id: 'piaui--lambreta', name: 'Lambreta', placeId: 'piaui', signature: true, priceApprox: null, portion: null, tags: [], listIds: [], reports: [{ id: 'r1', text: 'Sinistra.', author: 'Equipe Concital', stars: 0 }] },
+  ],
+  lists: [],
+};
+
+function facadeWith(repo: CatalogRepository): CatalogFacade {
+  TestBed.configureTestingModule({ providers: [{ provide: CatalogRepository, useValue: repo }, CatalogFacade] });
+  return TestBed.inject(CatalogFacade);
+}
+
+describe('CatalogFacade', () => {
+  it('carregando → pronto, com os pares e os carros-chefes vindos do domínio', () => {
+    const source = new Subject<Catalog>();
+    const facade = facadeWith({ catalog: () => source });
+    expect(facade.state().status).toBe('loading');
+    expect(facade.items()).toEqual([]);
+    source.next(toCatalog(dto));
+    expect(facade.state().status).toBe('ready');
+    expect(facade.signatures().map((i) => i.dish.name)).toEqual(['Lambreta']);
+    expect(facade.items()[0]?.dish.topReport()?.text).toBe('Sinistra.');
+  });
+
+  it('erro do repositório vira estado de erro, sem derrubar a tela', () => {
+    const facade = facadeWith({ catalog: () => throwError(() => new Error('sem rede')) });
+    expect(facade.state()).toEqual({ status: 'error', message: 'sem rede' });
+    expect(facade.error()).toBe('sem rede');
+    expect(facade.items()).toEqual([]);
+  });
+});

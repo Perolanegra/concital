@@ -1,11 +1,12 @@
-// PratoCard: medidas e cores do design system (docs/design-system/components/bundle.css).
+// Bloco cc-prato-card (BEM). As regras do bloco ficam no :host, que leva a classe do bloco.
+// Medidas e cores do design system (docs/design-system/components/bundle.css).
 :host {
   display: flex;
   flex-direction: column;
   gap: 14px;
   box-sizing: border-box;
   width: 100%;
-  height: 316px;
+  height: 316px; // altura fixa do design system: nada pula quando as sugestões trocam
   overflow: hidden;
   padding: 20px;
   background: var(--surface-raised);
@@ -17,97 +18,112 @@
   transition: background-color 160ms ease;
   -webkit-tap-highlight-color: transparent;
 }
+
 :host(:active) {
   background-color: var(--surface);
 }
-.cc-why {
-  margin: 0;
-  font-size: 15px;
-  line-height: 22px;
-  b {
+
+.cc-prato-card {
+  &__why {
+    margin: 0;
+    font: var(--text-body);
+  }
+
+  &__lead {
     color: var(--mar);
     font-weight: 600;
   }
-}
-.cc-rule {
-  height: 1px;
-  background: var(--line);
-}
-.cc-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.cc-head-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.cc-badge {
-  align-self: flex-start;
-  margin-bottom: var(--space-2);
-  padding: 3px 8px;
-  border: 1px solid var(--mar);
-  border-radius: var(--radius-xs);
-  color: var(--mar);
-  font: var(--text-label);
-  letter-spacing: 0.02em;
-}
-.cc-dish {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 34px;
-  font-weight: 600;
-}
-.cc-place {
-  margin: 0;
-  font: var(--text-heading);
-}
-.cc-meta {
-  margin: 0;
-  font: var(--text-caption);
-  color: var(--ink-muted);
-}
-.cc-thumb {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 112px;
-  height: 112px;
-  border-radius: var(--radius-sm);
-  background: var(--mar-soft);
-  color: var(--mar);
-  font-size: 12px;
-  font-weight: 600;
-}
-.cc-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: auto;
-}
-.cc-quote {
-  margin: 0;
-  font: var(--text-body);
-}
-.cc-by {
-  margin: 0;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--ink-muted);
-}
-.cc-good {
-  align-self: flex-start;
-  margin: 4px 0 0;
-  padding: 4px 8px;
-  border: 1px solid var(--aviso-line);
-  border-radius: var(--radius-xs);
-  color: var(--aviso);
-  font: var(--text-label);
-  letter-spacing: 0.02em;
+
+  &__rule {
+    height: 1px;
+    background: var(--line);
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  &__identity {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__badge {
+    align-self: flex-start;
+    margin-bottom: var(--space-2);
+    padding: 3px 8px;
+    border: 1px solid var(--mar);
+    border-radius: var(--radius-xs);
+    color: var(--mar);
+    font: var(--text-label);
+    letter-spacing: 0.02em;
+  }
+
+  &__dish {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 600;
+  }
+
+  &__place {
+    margin: 0;
+    font: var(--text-heading);
+  }
+
+  &__meta {
+    margin: 0;
+    font: var(--text-caption);
+    color: var(--ink-muted);
+  }
+
+  &__thumb {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 112px;
+    border-radius: var(--radius-sm);
+    background: var(--mar-soft);
+    color: var(--mar);
+    font: var(--text-label);
+  }
+
+  &__foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-top: auto;
+  }
+
+  &__quote {
+    margin: 0;
+    font: var(--text-body);
+  }
+
+  &__by {
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  &__good {
+    align-self: flex-start;
+    margin: var(--space-1) 0 0;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--aviso-line);
+    border-radius: var(--radius-xs);
+    color: var(--aviso);
+    font: var(--text-label);
+    letter-spacing: 0.02em;
+  }
 }

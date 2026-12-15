@@ -1,0 +1,41 @@
+import { Injectable, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { type Observable, catchError, map, of, startWith } from 'rxjs';
+import type { Catalog, DishAtPlace } from '../domain/catalog';
+import { CatalogRepository } from '../domain/catalog.repository';
+
+/** Estado do catálogo para as telas. */
+export type CatalogState =
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly catalog: Catalog }
+  | { readonly status: 'error'; readonly message: string };
+
+const NO_ITEMS: readonly DishAtPlace[] = [];
+
+/** O que as telas usam do catálogo: o fluxo vira signals aqui, e as telas só leem. Registrada por provideCatalog(). */
+@Injectable()
+export class CatalogFacade {
+  private readonly state$: Observable<CatalogState> = inject(CatalogRepository)
+    .catalog()
+    .pipe(
+      map((catalog): CatalogState => ({ status: 'ready', catalog })),
+      catchError((e: unknown) => of<CatalogState>({ status: 'error', message: e instanceof Error ? e.message : 'não foi possível carregar o catálogo' })),
+      startWith<CatalogState>({ status: 'loading' }),
+    );
+
+  readonly state = toSignal(this.state$, { requireSync: true });
+
+  private readonly catalog = computed(() => {
+    const s = this.state();
+    return s.status === 'ready' ? s.catalog : null;
+  });
+
+  /** Todos os pares prato + lugar. */
+  readonly items = computed(() => this.catalog()?.items ?? NO_ITEMS);
+  /** Os carros-chefes. */
+  readonly signatures = computed(() => this.catalog()?.signatures() ?? NO_ITEMS);
+  readonly error = computed(() => {
+    const s = this.state();
+    return s.status === 'error' ? s.message : null;
+  });
+}

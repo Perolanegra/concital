@@ -8,8 +8,8 @@ import { IonContent } from '@ionic/angular/ion-content';
   template: `
     <ion-content>
       <div class="page">
-        <h1 class="title">Perfil</h1>
-        <p class="empty">Seu orçamento, seus bairros e o que você não come, para o concierge acertar mais</p>
+        <h1 class="page__title">Perfil</h1>
+        <p class="page__empty">Seu orçamento, seus bairros e o que você não come, para o concierge acertar mais</p>
       </div>
     </ion-content>
   `,
