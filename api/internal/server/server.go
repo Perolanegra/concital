@@ -18,8 +18,8 @@ import (
 	"github.com/Perolanegra/concital/api/internal/platform/httpx"
 )
 
-// New devolve a API pronta para servir.
-func New(pool *pgxpool.Pool, jwtSecret string) http.Handler {
+// New devolve a API pronta para servir; corsOrigins são os endereços do app em outro domínio.
+func New(pool *pgxpool.Pool, jwtSecret string, corsOrigins ...string) http.Handler {
 	tokens := identityapp.NewTokens(jwtSecret)
 	tx := func(h http.Handler) http.Handler { return httpx.Transactional(pool, h) }
 
@@ -34,5 +34,5 @@ func New(pool *pgxpool.Pool, jwtSecret string) http.Handler {
 		}
 		httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
-	return httpx.Authenticate(tokens, mux)
+	return httpx.CORS(corsOrigins, httpx.Authenticate(tokens, mux))
 }

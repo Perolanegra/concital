@@ -4,6 +4,7 @@ package config
 import (
 	"errors"
 	"os"
+	"strings"
 )
 
 // Config da API.
@@ -13,14 +14,21 @@ type Config struct {
 	Port        string
 	// JWTSecret assina os access tokens.
 	JWTSecret string
+	// CORSOrigins são os endereços do app que podem chamar a API de outro domínio.
+	CORSOrigins []string
 }
 
 // minSecret: o HS256 pede uma chave de pelo menos 32 bytes.
 const minSecret = 32
 
-// Load lê DATABASE_URL e JWT_SECRET (obrigatórias) e PORT (padrão 8080).
+// Load lê DATABASE_URL e JWT_SECRET (obrigatórias), PORT (padrão 8080) e CORS_ORIGINS (separadas por vírgula).
 func Load() (Config, error) {
 	c := Config{DatabaseURL: os.Getenv("DATABASE_URL"), Port: os.Getenv("PORT"), JWTSecret: os.Getenv("JWT_SECRET")}
+	for origin := range strings.SplitSeq(os.Getenv("CORS_ORIGINS"), ",") {
+		if origin = strings.TrimSpace(origin); origin != "" {
+			c.CORSOrigins = append(c.CORSOrigins, origin)
+		}
+	}
 	if c.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL não definida")
 	}

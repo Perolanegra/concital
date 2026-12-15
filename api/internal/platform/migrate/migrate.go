@@ -52,6 +52,16 @@ func Run(ctx context.Context, conn *pgx.Conn, files fs.FS) error {
 	return nil
 }
 
+// SetAppPassword troca a senha do papel da API. ALTER ROLE não aceita parâmetro: o Postgres monta o comando.
+func SetAppPassword(ctx context.Context, conn *pgx.Conn, password string) error {
+	var sql string
+	if err := conn.QueryRow(ctx, "SELECT format('ALTER ROLE concital_app PASSWORD %L', $1::text)", password).Scan(&sql); err != nil {
+		return err
+	}
+	_, err := conn.Exec(ctx, sql)
+	return err
+}
+
 func sorted(files fs.FS, dir string) ([]string, error) {
 	names, err := fs.Glob(files, dir+"/*.sql")
 	sort.Strings(names)

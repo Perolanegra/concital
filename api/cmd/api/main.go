@@ -1,6 +1,8 @@
 // Comando api: o servidor HTTP do Concital.
 //
 //	DATABASE_URL=postgres://concital_app:...@localhost:5433/concital?sslmode=disable JWT_SECRET=... go run ./cmd/api
+//
+// Com o argumento healthcheck, só confere se a API no ar responde (usado pelo container).
 package main
 
 import (
@@ -20,8 +22,12 @@ import (
 )
 
 func main() {
-	if err := run(); err != nil {
-		slog.Error("api parou", "err", err)
+	command, fail := run, "api parou"
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		command, fail = healthcheck, "healthcheck falhou"
+	}
+	if err := command(); err != nil {
+		slog.Error(fail, "err", err)
 		os.Exit(1)
 	}
 }
@@ -40,7 +46,14 @@ func run() error {
 	}
 	defer pool.Close()
 
-	srv := &http.Server{Addr: ":" + cfg.Port, Handler: server.New(pool, cfg.JWTSecret), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           server.New(pool, cfg.JWTSecret, cfg.CORSOrigins...),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       time.Minute,
+	}
 	errs := make(chan error, 1)
 	go func() { errs <- srv.ListenAndServe() }()
 	slog.Info("api no ar", "port", cfg.Port)
@@ -56,4 +69,22 @@ func run() error {
 		}
 		return nil
 	}
+}
+
+// healthcheck pergunta à API que roda neste container se ela e o banco respondem: a imagem não tem curl.
+func healthcheck() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	client := http.Client{Timeout: 3 * time.Second}
+	res, err := client.Get("http://127.0.0.1:" + cfg.Port + "/healthz")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = res.Body.Close() }()
+	if res.StatusCode != http.StatusOK {
+		return errors.New(res.Status)
+	}
+	return nil
 }

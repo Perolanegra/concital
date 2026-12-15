@@ -23,8 +23,8 @@ Os dados ficam em `.devdb/` (fora do git); apague a pasta para recomeçar.
 |---|---|
 | `go test ./...` | testes: domínio, HTTP e, contra Postgres real embutido, SQL e RLS |
 | `go run ./cmd/devdb` | banco local de desenvolvimento |
-| `go run ./cmd/api` | a API (`DATABASE_URL`, `JWT_SECRET` com 32+ caracteres, `PORT` padrão 8080) |
-| `go run ./cmd/migrate` | papéis e migrações, como dono (`OWNER_DATABASE_URL`) |
+| `go run ./cmd/api` | a API (`DATABASE_URL`, `JWT_SECRET` com 32+ caracteres, `PORT` padrão 8080, `CORS_ORIGINS` com os endereços do app em outro domínio); `healthcheck` confere a que está no ar |
+| `go run ./cmd/migrate` | papéis e migrações, como dono (`OWNER_DATABASE_URL`); `APP_DB_PASSWORD` troca a senha do papel da API |
 | `go run ./cmd/seed` | importa `../app/public/catalogo/salvador.json`, como dono (`OWNER_DATABASE_URL`) |
 
 ## Rotas
@@ -41,7 +41,8 @@ Os dados ficam em `.devdb/` (fora do git); apague a pasta para recomeçar.
 ## Banco
 
 - **Dois papéis:** `postgres` (dono: migrações e semente) e `concital_app` (a API, sem privilégio de dono,
-  para o RLS valer). A senha `concital_app_dev` é só de desenvolvimento.
+  para o RLS valer). A senha `concital_app_dev` é só de
+  desenvolvimento: em produção, o `migrate` a troca por `APP_DB_PASSWORD`.
 - **RLS:** o catálogo é de leitura pública; a API só insere lugar, prato e relato em nome de quem está logado, e nunca
   altera um cadastro. `users` e `interactions` só mostram e
   aceitam linhas do usuário da requisição (`SET LOCAL app.current_user`). Sem login, nada.
