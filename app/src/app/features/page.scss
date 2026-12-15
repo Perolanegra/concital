@@ -1,11 +1,11 @@
-// Bloco page (BEM), comum às telas: margem lateral de 24 px, respiro no topo, espaço no fim para o menu
-// flutuante. O fundo é o degradê do shell, parado; a tela rola por dentro, com a barra escondida.
+// Bloco page (BEM), comum às telas: margem lateral de 24 px, respiro no topo, espaço no fim para o
+// menu. O fundo é o degradê do shell, parado; a tela rola por dentro, com a barra escondida.
 ion-content {
   --background: transparent;
   --padding-start: var(--space-6);
   --padding-end: var(--space-6);
   --padding-top: calc(var(--space-8) + env(safe-area-inset-top));
-  --padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  --padding-bottom: calc(var(--menu-space) + var(--space-4));
 
   &::part(scroll) {
     scrollbar-width: none;

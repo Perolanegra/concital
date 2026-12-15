@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { IonApp } from '@ionic/angular/ion-app';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 
-/** Raiz do app. O tema (data-theme="noite", o padrão do design system) vem do index.html. */
+/** Raiz do app. O tema vem dos tokens do design system (styles.scss). */
 @Component({
   selector: 'app-root',
   imports: [IonApp, IonRouterOutlet],

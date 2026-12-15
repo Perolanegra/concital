@@ -1,8 +1,11 @@
 # Concital — design system
 
+> **Versão 3, em uso no app,** que lê `tokens.css` direto desta pasta. Para ver os componentes, abra
+> `components/<Componente>/preview.html` no navegador; a tela inteira está em `telas/tela-inicial.html`.
+
 O Concital é um concierge digital de Salvador: indica o prato certo no lugar certo, com base em relatos de quem foi. A marca é **elegante, mas próxima**. Fica num meio-termo entre o concierge de hotel e o boteco: cuidadosa na forma e simples no jeito de falar. Tudo nela precisa parecer fluido e intuitivo.
 
-Esta versão reflete o protótipo das telas de concierge, detalhe do prato e relatos. Ainda não há logo, ícones próprios nem fontes licenciadas: veja "O que falta" no fim.
+Esta versão reflete a direção nova da tela inicial: tema claro Milho com dendê, a bola do concierge e o menu em losango. As telas de detalhe do prato e de relatos ainda não foram redesenhadas nessa direção; os componentes delas já usam os tokens novos. Veja "O que falta" no fim.
 
 ## Voz e conteúdo
 
@@ -14,40 +17,49 @@ Esta versão reflete o protótipo das telas de concierge, detalhe do prato e rel
 - **A voz da comunidade é o relato com mais estrelas.** É ele que aparece no card e alimenta o concierge, sempre com o autor.
 - **Sem exagero:** nada de "imperdível", pontos de exclamação em série ou emoji.
 
+## A bola é o concierge
+
+- **O concierge tem um corpo: a bola.** Onde ele sugere, fala, ouve ou pensa, a bola aparece. Na tela inicial ela é grande e diz o prato e o lugar; nas outras telas pode ser média ou pequena.
+- **Toda interação com o concierge mostra a bola de algum jeito.** O tamanho muda com o peso do momento. O que não muda: é redonda, sem contorno, tem a sombra da cor do dendê e o fundo dela está sempre se mexendo.
+- **O fundo da bola é provisório.** Hoje é um degradê de dendê que passa por cobre e açafrão, com faixas de luz girando e um reflexo fino. Ele pode mudar depois sem mexer no resto: mora nos tokens `bola-*` e em três classes do componente BolaConcierge. A ideia fica; o desenho do fundo, não necessariamente.
+- **Tamanhos:** `size-bola-hero` (236 px) na tela inicial; `size-bola-media` (120 px) e `size-bola-pequena` (44 px) são propostas para as próximas telas.
+
 ## Fundamentos visuais
 
-- **Cor: Azulejo à noite.** O tema padrão é escuro, no azul profundo dos azulejos do Pelourinho (`surface`), com cards um tom acima (`surface-raised`). O texto nunca é preto nem branco puro: `ink` é um branco azulado, `ink-muted` um azul acinzentado. O dendê é a cor de ação (`destaque`): ícones do menu, "Porque" do concierge, links, microfone e foco. O dendê também marca a comida (`dende`, `dende-fill` nas estrelas): selo de carro-chefe, estrelas e bom saber. `soft` é o fundo das fotos, do avatar e do hover.
-- **Fundo com degradê.** As telas não são chapadas: o fundo sobe do canto de baixo à direita (`#2b57b2`) para o de cima à esquerda (`#0a1c47`), com um calor leve de dendê no canto de baixo. Classe `.cc-screen` no bundle. É o único degradê de fundo; nos componentes, só o relato com mais estrelas tem degradê.
-- **Pertencer à tela, não colar nela.** Nada de relevo, luz interna ou contorno grosso em elementos que flutuam. Microfone, item ativo do menu, aba ativa e chips usam preenchimento translúcido (`tint-destaque`, `glass`) em vez de contorno; o menu usa `glass-nav` com desfoque. A separação vem da sombra macia em duas camadas.
-- **Tema claro (Azulejo claro).** Gira em torno do noturno, com os mesmos nomes de token: fundo azul bem clarinho, texto azul-marinho e o azulejo como `destaque`. Ainda em ajuste; o noturno é o padrão.
-- **Sem botões dentro dos cards.** O card inteiro é o toque. Botões cheios em `destaque` são raros; ações secundárias são botões de ícone sem fundo.
-- **Tipografia.** Duas famílias. A **Montserrat** é a principal: títulos (`display` e `title` em 700), nome do prato, lugar, relatos, textos e os rótulos de seção em caixa alta (`section`: Endereço, Fotos da galera, Combina com). A **Plus Jakarta Sans** é o acento, em três lugares só: o subtítulo da tela inicial (`subtitle`, 500, `ink-muted`), a frase do concierge (`why`, "**Porque** …") e o selo de carro-chefe (`label`). Bairro, data e metadados em `caption` com `ink-muted`.
-- **Espaço.** Bastante respiro: `space-6` (24 px) de margem lateral em todas as telas, inclusive no menu flutuante e no painel de relatos; `space-6` também entre blocos.
-- **Tamanho de tela.** Tudo é desenhado em 390 × 844 (um iPhone comum). O que não cabe rola por dentro da tela, com o fundo parado e a barra de rolagem escondida; no painel de relatos, só a lista rola. O que sobra num card de altura fixa fica no meio, reservado para selos futuros.
-- **Forma.** Duas famílias de canto. O que organiza conteúdo é mais reto: `radius-md` (8) no card do concierge e na foto grande, `radius-sm` (6) em campos e no selo de carro-chefe. O que flutua e se toca é redondo: `radius-xl` (14) nos cards de relato, `radius-pill` no microfone, no menu, no item ativo e nos chips.
-- **Sombras.** `shadow-card` (duas camadas, curta e longa) nos cards; `shadow-card-hover` no toque, junto com subir 1–2 px; `shadow-float` no menu, que respira até `shadow-float-peak`.
-- **Seções do detalhe.** Endereço, Fotos da galera e Combina com ficam separados por uma linha `divider` com 20 px de respiro. Divisor, não expansor: as seções são curtas e esconder custaria toques.
-- **Chips.** Todos com a mesma altura (30 px), em pílula, preenchidos e sem contorno: `glass` para informação, `tint-destaque` para o bom saber, com ícone de alerta.
+- **Cor: Milho com dendê.** Tema claro e quente, de comida. O fundo é amarelo assumido, não bege: manteiga em cima (`surface-raised`), milho no meio (`surface`) e sol embaixo (`surface-sun`). O texto é café (`ink`, `ink-muted`), nunca preto. O vermelho do dendê (`destaque`) é a cor de ação: microfone, losango do menu, "Porque" do concierge, item ativo e links. O caramelo (`dende`) marca a comida: selo de carro-chefe, estrelas e bom saber, com `dende-fill` no preenchimento.
+- **Fundo com degradê.** As telas não são chapadas: um degradê radial sobe do pé da tela, do sol para o milho e a manteiga. Classe `.cc-screen` no bundle. O calor fica embaixo, onde estão o microfone e o menu.
+- **Duas linhas curvas de fundo.** Arcos finos de 1 px em dendê quase transparente (9% e 12%), com o mesmo centro, abaixo da tela. O de cima passa pelo selo do bom saber e some junto com ele quando os dados do prato entram na bola; o de baixo passa pelo microfone e fica sempre. Ficam atrás de tudo e nunca cruzam uma linha de texto.
+- **Onde cada cor de texto pode ficar.** `ink` e `ink-muted` valem em qualquer ponto do degradê. `destaque` e `dende` como texto só sobre `surface` e `surface-raised`: sobre `surface-sun` ficam abaixo de 4,5:1.
+- **Pertencer à tela, não colar nela.** Nada de relevo, luz interna ou contorno grosso. O que flutua se separa pela sombra, que tem a cor do próprio elemento: `shadow-bola` na bola, `shadow-acao` no microfone, `shadow-brilho` no losango. Cards e a barra do menu usam sombra em café (`shadow-card`, `shadow-float`).
+- **Sem botões dentro dos cards.** O card inteiro é o toque; a bola inteira também. Botões cheios em `destaque` são só dois: o microfone e o losango.
+- **Tipografia.** Duas famílias. A **Montserrat** é a principal: títulos (`display` e `title` em 700), a fala da bola (`bola-abre`, `bola-prato`, `bola-lugar`), lugar, relatos e textos. A **Plus Jakarta Sans** é o acento: o subtítulo da tela inicial (`subtitle`), a frase do concierge (`why`, "**Porque** …"), o selo de carro-chefe (`label`) e a segunda linha do balão de dica. Bairro, data e metadados em `caption` com `ink-muted`.
+- **Espaço.** `space-6` (24 px) de margem lateral em todas as telas, inclusive na barra do menu e no painel de relatos; `space-6` também entre blocos.
+- **Tamanho de tela.** Tudo é desenhado em 390 × 844 (um iPhone comum). O que não cabe rola por dentro da tela, com o fundo parado. Na tela inicial, as folgas e a bola encolhem antes disso (a bola até 83%), para o microfone continuar à vista no Safari do iPhone, que deixa 664 px de altura.
+- **Forma.** O que é do concierge é redondo: a bola, o microfone e as ondas (`radius-pill`). O menu é o único losango (`radius-2xl`), e a barra dele acompanha (`radius-3xl`). O que organiza conteúdo é mais reto: `radius-md` em cards e fotos, `radius-sm` em campos, `radius-xl` nos cards de relato.
+- **Seções do detalhe.** Endereço, Fotos da galera e Combina com ficam separados por uma linha `divider` com 20 px de respiro.
+- **Chips.** Todos com a mesma altura (30 px), em pílula, preenchidos e sem contorno: `glass` para informação, `tint-destaque` para o bom saber.
 - **Rolagem.** Barra de 4 px em `scroll-thumb`, arredondada, sem trilho.
-- **Contraste.** Todo texto passa de 4,5:1 sobre o seu fundo nos dois temas. Em Ionic, o tema padrão entra como `dark` e o claro como alternativo.
+- **Contraste.** Todo texto fora da bola passa de 4,5:1 sobre o seu fundo. Dentro da bola, o texto pequeno ainda não passa nas partes claras: veja "O que falta".
+- **Tema único, por enquanto.** O tema escuro Azulejo à noite e o Azulejo claro saíram: a direção atual é clara e quente. Um tema escuro pode voltar depois, com os mesmos nomes de token.
 
 ## Movimento e toque
 
-A sensação de fluidez vem daqui. Ainda não são tokens (o sistema não tem família de movimento), então valem estas regras:
+Ainda não são tokens (o sistema não tem família de movimento), então valem estas regras:
 
-- **Durações:** 160 ms para toques e hover; 240–320 ms para cards entrando e painéis subindo.
+- **Durações:** 160 ms para toques e hover; 240–320 ms para entradas e para a barra do menu abrindo.
 - **Curva:** `cubic-bezier(0.2, 0.8, 0.2, 1)`, que entra rápido e assenta devagar.
-- **Sugestões do concierge trocam sozinhas** a cada 5 s, entrando pela direita (24 px e opacidade). Sem indicador de etapas.
-- **O microfone pulsa:** duas ondas preenchidas em `tint-destaque` que saem dele e somem (2,8 s), sem linha.
-- **O menu respira:** a sombra cresce e volta a cada 4,5 s, com um brilho leve de dendê no pico. Mostra que está ativo sem chamar atenção.
+- **A bola está sempre viva:** o tom passa por cobre e açafrão a cada 10 s, as faixas de luz giram em 5 s e um reflexo fino a cruza a cada 5 s.
+- **Na tela inicial, a bola troca sozinha** num ciclo de 9 s: a frase, depois os dados do prato voando para dentro dela enquanto ela cresce 18%, depois tudo de volta. Não há hover no celular, então nada depende dele.
+- **O microfone pulsa:** duas ondas em `pulse-destaque` saem dele e somem (2,8 s), por trás do texto.
+- **O menu gira:** no toque, o losango dá duas voltas no anti-horário, o ícone pula e vira "mais", a barra abre e o "Novo relato" fica em foco por uns 3 s, com véu, halo e balão. Ao fechar, a barra recolhe e o losango volta no sentido horário.
 - **Painéis sobem de baixo** (sheet), com alça e paradas de altura.
-- **Anime posição (`transform`) e opacidade.** Nunca altura ou largura. Sombra só na respiração do menu e no toque dos cards.
+- **Anime posição (`transform`) e opacidade.** Nunca altura, largura ou desfoque.
 - **Vibração leve** (Haptics do Capacitor) ao dar estrela e ao salvar. Nunca em rolagem.
 - **Respeite "reduzir movimento":** com ele ligado, nada se move.
 
 ## Como usar no app (Angular + Ionic + Capacitor)
 
-Os tokens viram variáveis CSS com o mesmo nome (`--mar`, `--surface`, `--radius-md`...). No Ionic, aponte as variáveis dele para as nossas, num único lugar:
+Os tokens viram variáveis CSS com o mesmo nome (`--destaque`, `--surface`, `--radius-md`...). No Ionic, aponte as variáveis dele para as nossas, num único lugar:
 
 | Variável do Ionic | Token do Concital |
 | --- | --- |
@@ -64,22 +76,29 @@ Peças do Ionic que já entregam o comportamento: o modal em formato *sheet* (co
 
 ## Componentes
 
-- **PratoCard** — a sugestão do concierge: prato, lugar, miniatura, relato com mais estrelas e bom saber. Altura fixa, card inteiro tocável.
-- **NavFlutuante** — o menu em pílula translúcida, solto da borda, que respira; item ativo num círculo `tint-destaque`.
-- **Microfone** — o círculo translúcido com ondas, fixo acima do menu.
-- **RelatoDestaque** — o relato com mais estrelas no detalhe: card com degradê de dendê, abre o painel.
+- **BolaConcierge** — a presença do concierge, em três tamanhos; na tela inicial, fala o prato e o lugar e recebe os dados do prato.
+- **Microfone** — o círculo cheio em `destaque` com ondas, entre a bola e o menu.
+- **MenuLosango** — o menu: um losango com garfo e faca que gira, abre a barra e vira o botão de novo relato.
+- **PratoCard** — o card de prato, lugar, relato e bom saber. Saiu da tela inicial; fica para listas.
+- **RelatoDestaque** — o relato com mais estrelas no detalhe: abre o painel.
 - **Chip** — pílulas de informação e de bom saber, todas da mesma altura.
-- **Relato** — cada post do painel, como card solto, com estrela, responder e citação da mensagem respondida.
+- **Relato** — cada post do painel, como card solto, com estrela, responder e citação.
 - **CampoResposta** — o campo com os ícones de limpar e enviar dentro dele.
 
 ## Iconografia e marca
 
 Ainda não há logo: o nome "Concital" aparece em Montserrat 700, cor `ink`. Ícones de contorno com traço de 1,75 px, na cor do texto ao lado; até haver um conjunto próprio, use os Ionicons no estilo *outline*.
 
+O primeiro ícone próprio é o do menu: um garfo de três dentes e uma faca de lâmina curva, cruzados em X, que viram um "mais" quando o menu abre. É comida, não briga: nada de espadas. Os próximos ícones próprios seguem o mesmo traço, redondo e branco sobre `destaque`.
+
 ## O que falta
 
+- **Contraste do texto dentro da bola.** Sobre o degradê atual, o texto pequeno em branco fica perto de 3:1. Resolver junto com o fundo definitivo da bola.
+- **Fundo definitivo da bola.** O atual é provisório.
+- **A bola nas outras telas:** média e pequena são propostas, sem tela desenhada.
+- **Tela de novo relato:** o "mais" do menu ainda não leva a lugar nenhum.
+- **Detalhe do prato e relatos** redesenhados no tema novo; hoje só os componentes trocaram de cor.
 - Logo e símbolo.
 - Fotos dos pratos: padrão de enquadramento e luz.
-- Selos do meio do card (listas, faixa de preço, ocasião).
-- Telas: microfone em ação e onboarding.
+- Telas: microfone em ação, Explorar, Salvos, Perfil e onboarding.
 - Montserrat e Plus Jakarta Sans como arquivos, em vez do Google Fonts.

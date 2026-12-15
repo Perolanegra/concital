@@ -1,5 +1,7 @@
 # PratoCard
 
+**Não aparece mais na tela inicial,** onde a bola do concierge faz esse papel. Fica guardado para listas (Explorar, Salvos), ainda não desenhadas no tema novo.
+
 Mostra uma sugestão do concierge: um prato, o lugar e o relato com mais estrelas. O card inteiro é o toque que abre o detalhe; não há botões dentro dele.
 
 **Altura fixa (316 px).** Medida pela sugestão mais longa (com bom saber), para que nada na tela pule quando as sugestões trocam sozinhas. O conteúdo de cima fica no topo e o rodapé fica preso embaixo; o espaço que sobra aparece no meio, reservado para selos futuros.
@@ -10,4 +12,4 @@ Mostra uma sugestão do concierge: um prato, o lugar e o relato com mais estrela
 
 **Troca automática:** as sugestões passam sozinhas a cada 5 s, entrando pela direita (24 px e opacidade, 320 ms). Sem indicador de etapas e sem botão "Próxima". Com "reduzir movimento" ligado, troca sem animação.
 
-**Toque:** o fundo ganha um leve cinza (`soft`) em 160 ms e abre o detalhe.
+**Toque:** o fundo escurece um pouco (`soft`) em 160 ms e abre o detalhe.
