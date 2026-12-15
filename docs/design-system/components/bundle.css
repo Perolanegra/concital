@@ -16,7 +16,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--surface); col
 .cc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .cc-head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cc-badge { align-self: flex-start; font-family: var(--font-accent); margin-bottom: var(--space-2); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; padding: 3px 8px; border-radius: var(--radius-xs); border: 1px solid var(--dende); color: var(--dende); }
-.cc-dish { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 600; }
+.cc-dish { margin: 0; font-family: var(--font-display); font-size: 29px; line-height: 34px; font-weight: 800; letter-spacing: -0.01em; }
 .cc-place { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; }
 .cc-meta { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
 .cc-thumb { width: 112px; height: 112px; flex: none; border-radius: var(--radius-sm); background: var(--soft); color: var(--dende); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
@@ -39,9 +39,9 @@ body { margin: 0; font-family: var(--font-sans); background: var(--surface); col
 .cc-bola__brilho { position: absolute; top: -25%; left: 0; width: 30%; height: 150%; background: linear-gradient(90deg, rgba(255,250,232,0) 0%, rgba(255,250,232,0) 22%, rgba(255,250,232,0.26) 22%, rgba(255,250,232,0.26) 48%, rgba(255,250,232,0) 48%, rgba(255,250,232,0) 64%, rgba(255,250,232,0.16) 64%, rgba(255,250,232,0.16) 72%, rgba(255,250,232,0) 72%, rgba(255,250,232,0) 100%); transform: translateX(-160%) skewX(-24deg); animation: cc-bola-brilho 5s ease-in-out infinite; }
 .cc-bola__luz { position: absolute; inset: 0; background: radial-gradient(circle at 32% 24%, rgba(255,242,214,0.5) 0%, rgba(255,242,214,0) 36%), radial-gradient(circle at 50% 50%, rgba(70,18,6,0) 50%, rgba(70,18,6,0.5) 100%); }
 .cc-bola__fala { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; font-family: var(--font-display); text-shadow: var(--shadow-bola-texto); }
-.cc-bola__abre { font-size: 17px; line-height: 22px; font-weight: 600; }
-.cc-bola__prato { font-size: 38px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
-.cc-bola__lugar { font-size: 20px; line-height: 26px; font-weight: 600; }
+.cc-bola__abre { font-size: 18px; line-height: 22px; font-weight: 800; }
+.cc-bola__prato { font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.01em; }
+.cc-bola__lugar { font-size: 21px; line-height: 26px; font-weight: 800; }
 .cc-bola-legenda { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); text-align: center; }
 .cc-bola-legenda b { display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); }
 @keyframes cc-bola-giro { from { transform: translateX(0); } to { transform: translateX(-50%); } }
