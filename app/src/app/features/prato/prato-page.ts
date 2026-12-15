@@ -1,15 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonBackButton } from '@ionic/angular/ion-back-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonModal } from '@ionic/angular/ion-modal';
+import { NavController } from '@ionic/angular/nav-controller';
 import { ToastController } from '@ionic/angular/toast-controller';
 import { map } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import type { DishAtPlace } from '../../catalog/domain/catalog';
+import type { Report } from '../../catalog/domain/report';
 import { Chip, type ChipTone } from '../../shared/ui/chip/chip';
 import { RelatoDestaque } from '../../shared/ui/relato-destaque/relato-destaque';
+import { Botao } from '../../shared/ui/botao/botao';
+import { StarAction } from '../star-action';
 import { RelatosSheet } from './relatos-sheet';
 
 interface InfoChip {
@@ -30,14 +34,15 @@ const SHEET_STOPS = [0, SHEET_OPEN];
  */
 @Component({
   selector: 'app-prato-page',
-  imports: [IonContent, IonBackButton, IonModal, Chip, RelatoDestaque, RelatosSheet],
+  imports: [RouterLink, IonContent, IonBackButton, IonModal, Botao, Chip, RelatoDestaque, RelatosSheet],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [StarAction],
   host: { class: 'prato-page', 'data-screen': 'detail' },
   template: `
     <ion-content>
       <div class="page">
-        <div class="prato-page__bar">
-          <ion-back-button class="prato-page__back" defaultHref="/concierge" text="" aria-label="Voltar" />
+        <div class="detail__bar">
+          <ion-back-button class="detail__back" defaultHref="/concierge" text="" aria-label="Voltar" />
           @if (view().status === 'ready') {
             <button type="button" class="prato-page__save" aria-label="Salvar prato" (click)="soon('Salvar')">
               <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="prato-page__stroke" d="M6 3h12v18l-6-4-6 4z" /></svg>
@@ -63,7 +68,7 @@ const SHEET_STOPS = [0, SHEET_OPEN];
             }
             <h1 class="prato-page__dish">{{ item.dish.name }}</h1>
             <p class="prato-page__place">
-              {{ item.place.name }}
+              <a class="prato-page__place-link" [routerLink]="['/lugar', item.place.id]">{{ item.place.name }}</a>
               @if (item.place.neighborhood; as hood) {
                 <span class="prato-page__hood">· {{ hood }}</span>
               }
@@ -79,33 +84,37 @@ const SHEET_STOPS = [0, SHEET_OPEN];
           }
 
           @if (top(); as top) {
-            <app-relato-destaque [report]="top" [total]="item.dish.reports.length" (open)="sheetOpen.set(true)" />
+            <app-relato-destaque [report]="top" [total]="item.dish.reports.length" [rating]="item.dish.rating()" (open)="sheetOpen.set(true)" />
           }
 
           @if (address(); as lines) {
-            <section class="prato-page__section" aria-labelledby="prato-endereco">
-              <h2 class="prato-page__section-title" id="prato-endereco">Endereço</h2>
+            <section class="detail__section" aria-labelledby="prato-endereco">
+              <h2 class="detail__section-title" id="prato-endereco">Endereço</h2>
               @for (line of lines; track line) {
                 <p class="prato-page__line">{{ line }}</p>
               }
             </section>
           }
 
+          <a app-botao routerLink="/relato" [queryParams]="{ prato: item.dish.id }">Contar como foi</a>
+
           <ion-modal class="prato-page__sheet" [isOpen]="sheetOpen()" [initialBreakpoint]="sheetOpenAt" [breakpoints]="sheetStops" [handle]="true" [expandToScroll]="false" (didDismiss)="sheetOpen.set(false)">
             <ng-template>
-              <app-relatos-sheet [dish]="item.dish" />
+              <app-relatos-sheet [dish]="item.dish" (star)="star($event)" (tell)="tell(item.dish.id, $event)" />
             </ng-template>
           </ion-modal>
         }
       </div>
     </ion-content>
   `,
-  styleUrls: ['../page.scss', './prato-page.scss'],
+  styleUrls: ['../page.scss', '../detail.scss', './prato-page.scss'],
 })
 export class PratoPage {
   private readonly catalog = inject(CatalogFacade);
   private readonly toasts = inject(ToastController);
   private readonly route = inject(ActivatedRoute);
+  private readonly nav = inject(NavController);
+  private readonly stars = inject(StarAction);
   /** O id do prato na rota. No outlet do Ionic o paramMap não emite na hora: o valor inicial vem do snapshot. */
   private readonly dishId = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
     initialValue: this.route.snapshot.paramMap.get('id') ?? '',
@@ -153,9 +162,19 @@ export class PratoPage {
     return lines.length ? lines : null;
   });
 
-  /** Salvar precisa do login: por enquanto, avisa. */
+  /** Sem login, fecha o painel: a pessoa vai para Entrar e volta a este prato. */
+  protected star(report: Report): void {
+    if (!this.stars.toggle(report)) this.sheetOpen.set(false);
+  }
+
+  /** O que a pessoa começou a escrever no painel segue para o novo relato deste prato. */
+  protected tell(prato: string, texto: string): void {
+    this.sheetOpen.set(false);
+    void this.nav.navigateForward('/relato', { queryParams: { prato, texto } });
+  }
+
   protected async soon(action: string): Promise<void> {
-    const toast = await this.toasts.create({ message: `${action} chega com o login.`, duration: 2500, position: 'top' });
+    const toast = await this.toasts.create({ message: `${action} chega em breve.`, duration: 2500, position: 'top' });
     await toast.present();
   }
 }

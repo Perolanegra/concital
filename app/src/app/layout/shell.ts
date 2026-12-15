@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { type ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { NavController } from '@ionic/angular/nav-controller';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { Platform } from '@ionic/angular/platform';
-import { ToastController } from '@ionic/angular/toast-controller';
 import { filter, map } from 'rxjs';
 import { MenuLosango } from '../shared/ui/menu-losango/menu-losango';
 import { ScreenTransition } from './screen-transition';
@@ -21,7 +21,7 @@ import { ScreenTransition } from './screen-transition';
   template: `
     <ion-router-outlet [animation]="transition" [swipeGesture]="isIos && !showNav()" />
     @if (showNav()) {
-      <app-menu-losango animate.enter="shell__nav--entering" animate.leave="shell__nav--leaving" (newReport)="reportSoon()" />
+      <app-menu-losango animate.enter="shell__nav--entering" animate.leave="shell__nav--leaving" (newReport)="openReport()" />
     }
   `,
   styles: `
@@ -53,7 +53,7 @@ import { ScreenTransition } from './screen-transition';
 })
 export class Shell {
   private readonly router = inject(Router);
-  private readonly toasts = inject(ToastController);
+  private readonly nav = inject(NavController);
   protected readonly transition = inject(ScreenTransition).builder;
   protected readonly isIos = inject(Platform).is('ios');
 
@@ -66,10 +66,8 @@ export class Shell {
     { initialValue: navAllowed(this.router.routerState.snapshot.root) },
   );
 
-  /** A tela de novo relato ainda não existe, e contar como foi precisa do login: por enquanto, avisa. */
-  protected async reportSoon(): Promise<void> {
-    const toast = await this.toasts.create({ message: 'Contar como foi chega com o login.', duration: 2500, position: 'top' });
-    await toast.present();
+  protected openReport(): void {
+    void this.nav.navigateForward('/relato');
   }
 }
 
