@@ -4,9 +4,6 @@ Concierge digital de Salvador que indica o prato certo no lugar certo, com base 
 O plano completo está em `docs/plano.md`, e o design system em `docs/design-system/`. Leia os dois antes de
 mudar telas, dados ou o concierge.
 
-A direção visual nova (v3, Milho com dendê) está em `docs/design-system-v3/` e ainda não foi aplicada no app. Antes
-de mexer em tela, leia "Design system v3" em `docs/proximos-passos.md`.
-
 ## Regras de produto
 
 - **Prato antes do lugar,** em todo card e em toda frase.
@@ -50,10 +47,11 @@ de mexer em tela, leia "Design system v3" em `docs/proximos-passos.md`.
   como variáveis CSS com o mesmo nome (`--destaque`, `--surface`, `--radius-md`...). As variáveis do Ionic apontam
   para eles, num lugar só (tabela no README do design system). Nada de cor ou medida solta no código.
 - **Movimento:** anime só `transform` e `opacity`; 160 ms para toque, 240–320 ms para entradas, curva
-  `cubic-bezier(0.2, 0.8, 0.2, 1)`; respeite "reduzir movimento"; vibração leve (Haptics) só ao dar estrela
-  e ao salvar.
-- **Acessibilidade:** texto com contraste de pelo menos 4,5:1 nos dois temas; botões só de ícone têm
-  `aria-label`.
+  `cubic-bezier(0.2, 0.8, 0.2, 1)`; respeite "reduzir movimento" (em código, `REDUCED_MOTION`).
+  Exceções do design system: a abertura do menu em losango (uns 1,5 s) e a bola do concierge, que está sempre viva.
+  Vibração leve (Haptics) só ao dar estrela e ao salvar.
+- **Acessibilidade:** texto com contraste de pelo menos 4,5:1 (pendência conhecida: o texto pequeno dentro da bola,
+  até o fundo definitivo dela); botões só de ícone têm `aria-label`.
 - **Idiomas:**
   - **em inglês:** código e identificadores, nomes de branch, mensagens de commit, títulos e descrições de PR;
   - **em português (pt-BR):** comentários e doc blocks no código, a documentação em `docs/` e os textos do app.
