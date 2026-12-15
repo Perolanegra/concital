@@ -1,0 +1,57 @@
+# Verificação de cada pull request para a main: o app (testes e build) e a API (vet e testes).
+# O merge na main só deve acontecer com os dois jobs passando.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: App (Angular)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      NG_CLI_ANALYTICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Testes
+        run: npm test -- --watch=false
+      - name: Testes dos scripts
+        run: npm run test:scripts
+      - name: Build
+        run: npm run build
+
+  api:
+    name: API (Go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - name: Vet
+        run: go vet ./...
+      - name: Testes (com Postgres embutido)
+        run: go test ./...
