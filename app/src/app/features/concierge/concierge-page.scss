@@ -1,10 +1,16 @@
-// Bloco concierge-page (BEM): o topo, a sugestão que troca sozinha e o microfone fixo.
+// Bloco concierge-page (BEM): o topo, a sugestão que troca sozinha e o microfone.
 .concierge-page {
+  // Ocupa a tela toda, para o microfone ficar no pé dela.
+  &__body {
+    gap: 0;
+    min-height: 100%;
+  }
+
   &__intro {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-8);
   }
 
   &__greeting {
@@ -31,19 +37,30 @@
     animation: concierge-page-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
-  // Microfone em posição fixa acima do menu flutuante (20 px de margem + 60 px de menu + 50 px de folga):
-  // não acompanha a altura do card de cima.
+  // O microfone fica no pé da tela, 50 px acima do menu, e não acompanha a altura do card. Em telas baixas as
+  // folgas de cima e de baixo encolhem juntas, até 8 px; se nem assim couber, ele desce e a tela rola. Nunca
+  // cobre o card.
   &__mic {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(130px + env(safe-area-inset-bottom));
-    z-index: 5;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--space-2);
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1 1 0;
+    }
+
+    &::after {
+      max-height: calc(50px - var(--space-2));
+    }
   }
 }
 
+// Só o espaço do menu flutuante: 60 px de altura e 20 px de margem.
 ion-content {
-  --padding-bottom: calc(280px + env(safe-area-inset-bottom));
+  --padding-bottom: calc(80px + env(safe-area-inset-bottom));
 }
 
 @keyframes concierge-page-enter {
