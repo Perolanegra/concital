@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Prepara a VPS para o Concital, como root. Pode rodar de novo: é assim que se atualizam os arquivos de /opt/concital.
+#
+#   DOMAIN=concital.sacpp.site CERTBOT_EMAIL=... DEPLOY_PUBLIC_KEY="ssh-ed25519 ..." ./deploy/bootstrap-host
+#
+# A máquina já serve o DepiRoll: este script só acrescenta o que é do Concital. Não mexe em firewall, SSH, Docker nem
+# nos sites que existem, e desfaz o site novo se o Nginx o recusar.
+set -Eeuo pipefail
+
+die() {
+  echo "erro: $*" >&2
+  exit 1
+}
+
+[[ "$(id -u)" -eq 0 ]] || die "execute como root"
+: "${DOMAIN:?defina DOMAIN}" "${CERTBOT_EMAIL:?defina CERTBOT_EMAIL}" "${DEPLOY_PUBLIC_KEY:?defina DEPLOY_PUBLIC_KEY}"
+[[ "$DOMAIN" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || die "DOMAIN inválido: $DOMAIN"
+[[ "$DEPLOY_PUBLIC_KEY" == "ssh-ed25519 "* && "$DEPLOY_PUBLIC_KEY" != *$'\n'* ]] || die "DEPLOY_PUBLIC_KEY deve ser uma chave ssh-ed25519"
+ssh-keygen -l -f <(echo "$DEPLOY_PUBLIC_KEY") >/dev/null || die "DEPLOY_PUBLIC_KEY inválida"
+for tool in docker nginx certbot restic curl flock openssl sudo visudo; do
+  command -v "$tool" >/dev/null || die "falta instalar: $tool"
+done
+docker compose version >/dev/null || die "falta o plugin Compose do Docker"
+nginx -t || die "o Nginx já estava com erro antes do Concital"
+
+source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+home=/opt/concital
+
+# Arquivos e senhas, todos do root.
+install -d -m 0755 "$home" "$home/bin"
+install -m 0644 "$source_dir/compose.yml" "$home/compose.yml"
+install -m 0755 "$source_dir"/bin/* "$home/bin/"
+"$home/bin/configure"
+
+# Usuário do deploy: fora do grupo docker, e a chave dele só roda o deploy-release.
+id concital >/dev/null 2>&1 || useradd --system --create-home --shell /bin/bash concital
+install -d -m 0700 -o concital -g concital /home/concital/.ssh
+# O sshd é quem expande SSH_ORIGINAL_COMMAND, na hora do deploy.
+# shellcheck disable=SC2016
+printf 'restrict,command="sudo %s/bin/deploy-release \\"$SSH_ORIGINAL_COMMAND\\"" %s\n' "$home" "$DEPLOY_PUBLIC_KEY" \
+  > /home/concital/.ssh/authorized_keys
+chown concital:concital /home/concital/.ssh/authorized_keys
+chmod 0600 /home/concital/.ssh/authorized_keys
+sudoers="$(mktemp)"
+trap 'rm -f -- "$sudoers"' EXIT
+echo "concital ALL=(root) NOPASSWD: $home/bin/deploy-release" > "$sudoers"
+visudo -cf "$sudoers" >/dev/null
+install -m 0440 "$sudoers" /etc/sudoers.d/concital
+
+# Nginx e certificado.
+site=/etc/nginx/sites-available/concital.conf
+enabled=/etc/nginx/sites-enabled/concital.conf
+activate_site() {
+  sed "s/__DOMAIN__/$DOMAIN/g" "$source_dir/nginx/$1" > "$site"
+  ln -sfn "$site" "$enabled"
+  if ! nginx -t; then
+    rm -f -- "$enabled"
+    die "o Nginx recusou o site do Concital; ele foi desligado e os outros continuam no ar"
+  fi
+  systemctl reload nginx
+}
+if [[ ! -d "/etc/letsencrypt/live/$DOMAIN" ]]; then
+  activate_site concital-http.conf
+  certbot certonly --nginx --non-interactive --agree-tos --email "$CERTBOT_EMAIL" \
+    --deploy-hook "systemctl reload nginx" -d "$DOMAIN"
+fi
+activate_site concital.conf
+
+# Backup diário (só age depois que secrets/backup.env existir).
+install -m 0644 "$source_dir"/systemd/concital-backup.* /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now concital-backup.timer
+
+echo "pronto: o próximo deploy da main já pode ser ativado"

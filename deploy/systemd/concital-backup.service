@@ -1,0 +1,15 @@
+[Unit]
+Description=Backup do banco do Concital
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+# Sem o backup configurado ou sem versão no ar, não faz nada.
+ConditionPathExists=/opt/concital/secrets/backup.env
+ConditionPathExists=/opt/concital/active_sha
+
+[Service]
+Type=oneshot
+ExecStart=/opt/concital/bin/backup
+# O Restic guarda o cache aqui.
+Environment=XDG_CACHE_HOME=/var/cache
+Nice=10

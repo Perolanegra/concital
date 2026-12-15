@@ -13,6 +13,7 @@ comentado no PR.
 | Caminho | O que é |
 |---|---|
 | [`docs/plano.md`](docs/plano.md) | Plano de design e implementação: visão do MVP, stack, modelo de dados, telas, como o concierge funciona, fases e decisões em aberto |
+| [`docs/deploy-vps.md`](docs/deploy-vps.md) | Produção da API: preparar a VPS, ligar o deploy, backup e restauração |
 | [`docs/catalogo/salvador-pratos.csv`](docs/catalogo/salvador-pratos.csv) | Catálogo semente: 18 pratos em 8 lugares (aba Pratos da planilha) |
 | [`docs/design-system/`](docs/design-system/README.md) | Design system v3, Milho com dendê: voz, tokens, movimento e os componentes (bola do concierge, menu em losango, microfone, cards e relatos), com preview em HTML e o protótipo da tela inicial em `telas/tela-inicial.html` |
 
@@ -29,7 +30,7 @@ comentado no PR.
 |---|---|
 | 0. Conteúdo: chegar a ~30 pratos e testar com amigos | em andamento (18 pratos) |
 | 1. Padrões e design system | padrões em `docs/arquitetura.md`; design system v3 aplicado no app (pendências de desenho em `docs/proximos-passos.md`) |
-| 2. Fundação: repositório, app, backend Go, esquema Postgres e importação da planilha | app e API em Go (catálogo, login, relatos, RLS) prontos; falta hospedar a API; ver `docs/proximos-passos.md` |
+| 2. Fundação: repositório, app, backend Go, esquema Postgres e importação da planilha | app e API em Go (catálogo, login, relatos, RLS) prontos; falta ligar o deploy da API (`docs/deploy-vps.md`); ver `docs/proximos-passos.md` |
 | 3. Catálogo navegável | em andamento: detalhe do prato, do lugar e painel de relatos prontos; faltam filtros do Explorar e salvar |
 | 4. Concierge | não iniciada |
 | 5. Comunidade | antecipada e em andamento: novo relato, nota e estrela prontos; faltam responder, moderação com tela e atualização de preço |

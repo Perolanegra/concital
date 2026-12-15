@@ -57,6 +57,14 @@
               "extractLicenses": false,
               "sourceMap": true
             },
+            "site": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.site.ts"
+                }
+              ]
+            },
             "api": {
               "optimization": false,
               "extractLicenses": false,
