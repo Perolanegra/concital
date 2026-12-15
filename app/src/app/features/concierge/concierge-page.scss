@@ -1,7 +1,12 @@
-// Bloco concierge-page (BEM): o topo, a sugestão que troca sozinha e o microfone.
+// Bloco concierge-page (BEM): o topo, a bola com a sugestão, os dados do prato e o microfone.
+// As folgas verticais são as do design system em 844 px de altura e encolhem até a do iPhone no Safari (664 px).
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
 .concierge-page {
-  // Ocupa a tela toda, para o microfone ficar no pé dela.
+  // Ocupa a tela toda, para o microfone ficar no pé dela. As linhas curvas ficam atrás de tudo.
   &__body {
+    isolation: isolate;
+    align-items: center;
     gap: 0;
     min-height: 100%;
   }
@@ -9,8 +14,8 @@
   &__intro {
     display: flex;
     flex-direction: column;
+    align-self: stretch;
     gap: var(--space-1);
-    margin-bottom: var(--space-8);
   }
 
   &__greeting {
@@ -31,15 +36,136 @@
     color: var(--ink-muted);
   }
 
-  // Sugestão nova entra pela direita: 24px e opacidade, 320ms, curva do design system.
-  // Só quando a sugestão troca (animate.enter): ao voltar para a tela, ela já está no lugar.
-  &__suggestion--entering {
-    animation: concierge-page-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  // Por cima dos dados que voam para dentro dela.
+  &__ball {
+    z-index: 1;
+    margin-top: clamp(var(--space-4), 6.5svh - 27px, 28px);
   }
 
-  // O microfone fica no pé da tela, 50 px acima do menu, e não acompanha a altura do card. Em telas baixas as
-  // folgas de cima e de baixo encolhem juntas, até 8 px; se nem assim couber, ele desce e a tela rola. Nunca
-  // cobre o card.
+  &__facts {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: clamp(var(--space-2), 4.4svh - 21px, var(--space-4));
+    text-align: center;
+  }
+
+  // Cada dado voa para dentro da bola e volta, um depois do outro.
+  &__fact {
+    margin: 0;
+    transition:
+      transform 630ms $ease calc(var(--i) * 45ms),
+      opacity 630ms $ease calc(var(--i) * 45ms);
+  }
+
+  &__facts--inside &__fact {
+    transform: translateY(var(--up)) scale(0.8);
+    opacity: 0;
+  }
+
+  &__badge {
+    --i: 0;
+    --up: -70px;
+    padding: 2px 8px;
+    border: 1px solid var(--dende);
+    border-radius: var(--radius-xs);
+    color: var(--dende);
+    font: var(--text-label);
+    letter-spacing: 0.02em;
+  }
+
+  &__place {
+    --i: 1;
+    --up: -90px;
+    font: 600 15px/22px var(--font-sans);
+  }
+
+  &__hood {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  &__notice {
+    position: relative;
+    margin-top: var(--space-1);
+  }
+
+  &__good {
+    --i: 2;
+    --up: -130px;
+    display: block;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    color: var(--aviso);
+    font: 600 12px/16px var(--font-sans);
+  }
+
+  &__report {
+    --i: 3;
+    --up: -160px;
+    position: relative;
+    z-index: 1; // acima das ondas do microfone
+    margin-top: var(--space-1);
+    font: 400 13px/18px var(--font-sans);
+    color: var(--ink-muted);
+    text-wrap: balance;
+  }
+
+  &__star {
+    margin-right: 2px;
+    vertical-align: -1px;
+    fill: var(--dende);
+  }
+
+  // Linha curva de fundo: o alto de um círculo maior que a tela, no meio do elemento por onde passa. Só o arco
+  // aparece; o resto do círculo fica cortado, para não esticar a rolagem.
+  &__line {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    height: 120px;
+    overflow: hidden;
+    transform: translateX(-50%);
+    pointer-events: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      width: 860px;
+      aspect-ratio: 1;
+      box-sizing: border-box;
+      border: 1px solid color-mix(in srgb, var(--destaque) 12%, transparent);
+      border-radius: var(--radius-pill);
+      transform: translateX(-50%);
+    }
+  }
+
+  &__line--lower {
+    top: calc(var(--size-acao) / 2);
+  }
+
+  // A de cima tem o mesmo centro, então é maior; some junto com o bom saber.
+  &__line--upper {
+    transition: opacity 630ms $ease 90ms;
+
+    &::before {
+      width: 1076px;
+      border-color: color-mix(in srgb, var(--destaque) 9%, transparent);
+    }
+  }
+
+  &__facts--inside &__line--upper {
+    opacity: 0;
+  }
+
+  // O microfone fica no pé da tela, 50 px acima do menu, e não acompanha a altura do que está em cima. Em telas
+  // baixas as folgas de cima e de baixo encolhem juntas, até 8 px; se nem assim couber, ele desce e a tela rola.
+  // Nunca cobre os dados do prato.
   &__mic {
     flex: 1 0 auto;
     display: flex;
@@ -56,20 +182,13 @@
       max-height: calc(50px - var(--space-2));
     }
   }
+
+  &__speak {
+    position: relative;
+  }
 }
 
-// Só o espaço do menu flutuante: 60 px de altura e 20 px de margem.
 ion-content {
-  --padding-bottom: calc(80px + env(safe-area-inset-bottom));
-}
-
-@keyframes concierge-page-enter {
-  from {
-    transform: translateX(24px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
+  --padding-top: calc(clamp(var(--space-4), 8.9svh - 43px, var(--space-8)) + env(safe-area-inset-top));
+  --padding-bottom: var(--menu-space);
 }

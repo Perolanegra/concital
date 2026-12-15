@@ -5,12 +5,13 @@ import { NavController } from '@ionic/angular/nav-controller';
 import { ToastController } from '@ionic/angular/toast-controller';
 import { distinctUntilChanged, interval, map, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
+import { REDUCED_MOTION } from '../../shared/reduced-motion';
+import { type BallPhase, BolaConcierge } from '../../shared/ui/bola-concierge/bola-concierge';
 import { Microfone } from '../../shared/ui/microfone/microfone';
-import { PratoCard } from '../../shared/ui/prato-card/prato-card';
 import { salutationAt } from './salutation';
 
-/** As sugestões trocam sozinhas neste intervalo (design system). */
-const ROTATE_MS = 5000;
+/** Cada sugestão dura um ciclo de 9 s (design system): metade na frase, metade com os dados dentro da bola. */
+const PHASE_MS = 4500;
 /** A saudação confere a hora a cada minuto. */
 const SALUTATION_MS = 60_000;
 
@@ -20,7 +21,7 @@ const SALUTATION_MS = 60_000;
  */
 @Component({
   selector: 'app-concierge-page',
-  imports: [IonContent, PratoCard, Microfone],
+  imports: [IonContent, BolaConcierge, Microfone],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'concierge-page' },
   template: `
@@ -32,14 +33,38 @@ const SALUTATION_MS = 60_000;
           <p class="concierge-page__subtitle">Perto de você, o melhor pra hoje</p>
         </header>
         @if (current(); as item) {
-          @for (shown of [item]; track shown.dish.id) {
-            <app-prato-card animate.enter="concierge-page__suggestion--entering" [dish]="shown.dish" [place]="shown.place" (open)="openDish(shown.dish.id)" />
-          }
+          <app-bola-concierge class="concierge-page__ball" [dish]="item.dish" [place]="item.place" [phase]="phase()" (open)="openDish(item.dish.id)" />
+          <div class="concierge-page__facts" [class.concierge-page__facts--inside]="phase() === 'facts'">
+            @if (item.dish.signature) {
+              <span class="concierge-page__fact concierge-page__badge">Carro-chefe</span>
+            }
+            <p class="concierge-page__fact concierge-page__place">
+              {{ item.place.name }}
+              @if (item.place.neighborhood; as hood) {
+                <span class="concierge-page__hood">· {{ hood }}</span>
+              }
+            </p>
+            @if (item.place.goodToKnow; as good) {
+              <div class="concierge-page__notice">
+                <span class="concierge-page__line concierge-page__line--upper"></span>
+                <span class="concierge-page__fact concierge-page__good">{{ good }}</span>
+              </div>
+            }
+            @if (item.dish.topReport(); as report) {
+              <p class="concierge-page__fact concierge-page__report">
+                <svg class="concierge-page__star" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" /></svg>
+                “{{ report.text }}” · {{ report.author }}
+              </p>
+            }
+          </div>
         } @else if (catalog.error(); as error) {
           <p class="page__empty">{{ error }}</p>
         }
         <div class="concierge-page__mic">
-          <app-microfone (speak)="voiceSoon()" />
+          <div class="concierge-page__speak">
+            <span class="concierge-page__line concierge-page__line--lower"></span>
+            <app-microfone (speak)="voiceSoon()" />
+          </div>
         </div>
       </div>
     </ion-content>
@@ -50,8 +75,9 @@ export class ConciergePage {
   protected readonly catalog = inject(CatalogFacade);
   private readonly toasts = inject(ToastController);
   private readonly nav = inject(NavController);
-  /** Quantas trocas já houve: um fluxo do tempo, não um setInterval. */
-  private readonly tick = toSignal(interval(ROTATE_MS), { initialValue: 0 });
+  private readonly still = inject(REDUCED_MOTION);
+  /** Quantas fases já passaram: um fluxo do tempo, não um setInterval. */
+  private readonly tick = toSignal(interval(PHASE_MS), { initialValue: 0 });
   /** Bom dia, boa tarde ou boa noite, acompanhando o relógio. */
   private readonly salutation = toSignal(
     timer(SALUTATION_MS, SALUTATION_MS).pipe(
@@ -69,10 +95,13 @@ export class ConciergePage {
 
   protected readonly current = computed(() => {
     const list = this.catalog.signatures();
-    return list.length ? list[this.tick() % list.length] : null;
+    return list.length ? list[Math.floor(this.tick() / 2) % list.length] : null;
   });
 
-  /** Tocar no card abre o detalhe do prato. */
+  /** Com "reduzir movimento", a bola fica na frase: os dados do prato já estão todos do lado de fora. */
+  protected readonly phase = computed((): BallPhase => (this.tick() % 2 === 1 && !this.still ? 'facts' : 'phrase'));
+
+  /** Tocar na bola abre o detalhe do prato. */
   protected openDish(id: string): void {
     void this.nav.navigateForward(['/prato', id]);
   }

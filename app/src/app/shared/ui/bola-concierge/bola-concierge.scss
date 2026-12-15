@@ -1,0 +1,317 @@
+// Bloco cc-bola (BEM): as regras do bloco no :host, que leva a classe.
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+// As medidas são as do design system, em 390 × 844. Em telas mais baixas (o iPhone no Safari, por exemplo) a bola e
+// o que está escrito nela encolhem juntos, até 83%, para o microfone continuar à vista.
+@function u($px) {
+  @return calc($px * var(--bola-u));
+}
+
+// Um tom da bola: luz em cima à esquerda, borda escura.
+@function tom($luz, $corpo, $sombra) {
+  @return radial-gradient(75% 75% at 34% 28%, var($luz) 0%, var($corpo) 48%, var($sombra) 100%);
+}
+
+@function claro($alpha) {
+  @return color-mix(in srgb, var(--surface-raised) $alpha, transparent);
+}
+
+@function escuro($alpha) {
+  @return color-mix(in srgb, var(--bola-cobre-sombra) $alpha, transparent);
+}
+
+:host {
+  --bola: clamp(calc(var(--size-bola-hero) * 0.83), 28svh, var(--size-bola-hero));
+  --bola-u: calc(var(--bola) / 236); // 1 px do desenho
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: none;
+  width: var(--bola);
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: tom(--bola-luz, --bola-corpo, --bola-sombra);
+  box-shadow: var(--shadow-bola);
+  color: var(--on-bola);
+  text-align: center;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  transition: transform 720ms $ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+// Com os dados do prato dentro, cresce 18% para baixo.
+:host(.cc-bola--grown) {
+  transform: scale(1.18);
+}
+
+.cc-bola {
+  // O fundo provisório: três tons, faixas de luz que correm e um reflexo. Trocá-lo não mexe no resto.
+  &__fundo,
+  &__tom,
+  &__luz {
+    position: absolute;
+    inset: 0;
+  }
+
+  &__fundo {
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  &__tom {
+    opacity: 0;
+  }
+
+  &__tom--cobre {
+    background: tom(--bola-cobre-luz, --bola-cobre-corpo, --bola-cobre-sombra);
+    animation: cc-bola-cobre 10s ease-in-out infinite;
+  }
+
+  &__tom--acafrao {
+    background: tom(--bola-acafrao-luz, --bola-acafrao-corpo, --bola-acafrao-sombra);
+    animation: cc-bola-acafrao 10s ease-in-out infinite;
+  }
+
+  // Duas repetições da mesma faixa: ao andar metade, o ciclo recomeça sem emenda.
+  &__giro {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 400%;
+    background: linear-gradient(90deg, claro(0%) 0%, claro(30%) 20%, claro(0%) 42%, escuro(0%) 56%, escuro(45%) 78%, escuro(0%) 100%) 0 0 / 50% 100%;
+    animation: cc-bola-giro 5s linear infinite;
+  }
+
+  &__brilho {
+    position: absolute;
+    inset: -25% auto -25% 0;
+    width: 30%;
+    background: linear-gradient(90deg, transparent 22%, claro(26%) 22% 48%, transparent 48% 64%, claro(16%) 64% 72%, transparent 72%);
+    transform: translateX(-160%) skewX(-24deg);
+    animation: cc-bola-brilho 5s ease-in-out infinite;
+  }
+
+  &__luz {
+    background:
+      radial-gradient(circle at 32% 24%, claro(45%) 0%, claro(0%) 36%),
+      radial-gradient(circle, escuro(0%) 50%, escuro(70%) 100%);
+  }
+
+  &__fala,
+  &__dados {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-inline: u(20);
+    font-family: var(--font-display);
+    text-shadow: var(--shadow-bola-texto);
+    text-wrap: balance;
+  }
+
+  // A fala. Os tamanhos são os de bola-abre, bola-prato e bola-lugar.
+  &__fala--entering {
+    animation: cc-bola-fala-in 540ms $ease both;
+  }
+
+  &__fala--leaving {
+    animation: cc-bola-fala-out 540ms $ease both;
+  }
+
+  &__abre {
+    font-size: u(17);
+    line-height: u(22);
+    font-weight: 600;
+  }
+
+  &__prato {
+    font-size: u(38);
+    line-height: u(44);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  // Nome comprido: o tamanho de display.
+  &__prato--long {
+    font-size: u(30);
+    line-height: u(36);
+  }
+
+  &__lugar {
+    font-size: u(20);
+    line-height: u(26);
+    font-weight: 600;
+  }
+
+  // Com nome comprido, o lugar desce para onde a bola já é estreita.
+  &__lugar--compact {
+    font-size: u(17);
+    line-height: u(22);
+  }
+
+  // Os dados do prato, um depois do outro.
+  &__dados--leaving {
+    animation: cc-bola-dados-out 360ms $ease both;
+  }
+
+  &__dado--entering {
+    animation: cc-bola-dado-in 720ms $ease calc(400ms + var(--i) * 60ms) both;
+  }
+
+  &__selo,
+  &__aviso {
+    border-radius: var(--radius-pill);
+    font-size: u(10);
+    line-height: u(14);
+    text-shadow: none;
+  }
+
+  &__selo {
+    --i: 0;
+    padding: 2px 8px;
+    background: var(--dende-fill);
+    color: var(--ink);
+    font-family: var(--font-accent);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  &__nome {
+    --i: 1;
+    margin-top: u(5);
+    font-size: u(22);
+    line-height: u(26);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  &__onde {
+    --i: 2;
+    font-size: u(12);
+    line-height: u(16);
+    font-weight: 600;
+  }
+
+  &__relato {
+    --i: 3;
+    display: flex;
+    gap: u(5);
+    max-width: u(168);
+    margin-top: u(7);
+    font-size: u(11);
+    line-height: u(15);
+    text-align: left;
+    text-wrap: wrap;
+  }
+
+  // O relato inteiro está do lado de fora e no detalhe: aqui, três linhas.
+  &__citacao {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  &__estrela {
+    flex: none;
+    width: u(12);
+    height: u(12);
+    margin-top: u(1);
+    fill: var(--dende-fill);
+  }
+
+  &__aviso {
+    --i: 4;
+    margin-top: u(8);
+    padding: 3px 9px;
+    background: var(--surface-raised);
+    color: var(--aviso);
+    font-weight: 600;
+  }
+
+  &__ver {
+    --i: 5;
+    margin-top: u(8);
+    font-size: u(11);
+    line-height: u(14);
+    font-weight: 700;
+
+    &::after {
+      content: ' ›';
+    }
+  }
+}
+
+@keyframes cc-bola-cobre {
+  0%,
+  26%,
+  80%,
+  100% {
+    opacity: 0;
+  }
+  36%,
+  72% {
+    opacity: 1;
+  }
+}
+
+@keyframes cc-bola-acafrao {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  70%,
+  90% {
+    opacity: 1;
+  }
+}
+
+@keyframes cc-bola-giro {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes cc-bola-brilho {
+  0%,
+  40% {
+    transform: translateX(-160%) skewX(-24deg);
+  }
+  82%,
+  100% {
+    transform: translateX(520%) skewX(-24deg);
+  }
+}
+
+@keyframes cc-bola-fala-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+@keyframes cc-bola-fala-out {
+  to {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+}
+
+@keyframes cc-bola-dado-in {
+  from {
+    transform: translateY(22px);
+    opacity: 0;
+  }
+}
+
+@keyframes cc-bola-dados-out {
+  to {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
