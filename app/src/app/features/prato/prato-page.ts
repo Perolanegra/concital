@@ -91,7 +91,7 @@ const SHEET_STOPS = [0, SHEET_OPEN];
             </section>
           }
 
-          <ion-modal class="prato-page__sheet" [isOpen]="sheetOpen()" [initialBreakpoint]="sheetOpenAt" [breakpoints]="sheetStops" [handle]="true" (didDismiss)="sheetOpen.set(false)">
+          <ion-modal class="prato-page__sheet" [isOpen]="sheetOpen()" [initialBreakpoint]="sheetOpenAt" [breakpoints]="sheetStops" [handle]="true" [expandToScroll]="false" (didDismiss)="sheetOpen.set(false)">
             <ng-template>
               <app-relatos-sheet [dish]="item.dish" />
             </ng-template>
