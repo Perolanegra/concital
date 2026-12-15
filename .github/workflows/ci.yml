@@ -60,6 +60,12 @@ jobs:
           path: .nx/cache
           key: nx-${{ runner.os }}-${{ github.sha }}
           restore-keys: nx-${{ runner.os }}-
+      # Os testes da API sobem um Postgres embutido; sem o cache, cada execução dependeria do download dele.
+      - name: Cache do Postgres embutido
+        uses: actions/cache@v4
+        with:
+          path: ~/.embedded-postgres-go
+          key: embedded-postgres-${{ runner.os }}-${{ hashFiles('api/go.sum') }}
       # Base e head do "affected": no PR, a main; na main, o último push que passou.
       - uses: nrwl/nx-set-shas@v4
       - name: Projetos afetados
