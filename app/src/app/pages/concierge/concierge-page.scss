@@ -1,0 +1,40 @@
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.display {
+  margin: 0;
+  font: var(--text-display);
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  margin: 0;
+  font: var(--text-subtitle);
+  color: var(--ink-muted);
+}
+// Sugestão nova entra pela direita: 24px e opacidade, 320ms, curva do design system.
+.enter {
+  animation: cc-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes cc-enter {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+// Microfone em posição fixa, acima do menu flutuante (60px de menu + 20px de margem + folga).
+.mic {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(108px + env(safe-area-inset-bottom));
+  z-index: 5;
+}
+ion-content {
+  --padding-bottom: calc(260px + env(safe-area-inset-bottom));
+}

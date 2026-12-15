@@ -1,1 +1,33 @@
-/* You can add global styles to this file, and also import other style files */
+// Tokens do design system: a fonte única é docs/design-system/tokens.css (não copie os valores).
+@use '../../docs/design-system/tokens';
+
+// Ionic (standalone): o núcleo e os utilitários usados.
+@use '@ionic/angular/css/core';
+@use '@ionic/angular/css/normalize';
+@use '@ionic/angular/css/structure';
+@use '@ionic/angular/css/typography';
+
+@use './theme/ionic';
+
+body {
+  font-family: var(--font-sans);
+  background: var(--surface);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+// Foco do teclado: 2px de mar com 2px de folga (design system).
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+// Reduzir movimento: nada se move.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

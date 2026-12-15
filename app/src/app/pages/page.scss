@@ -1,0 +1,24 @@
+// Comum às telas: margem lateral e respiro do design system, e espaço no fim para o menu flutuante.
+ion-content {
+  --padding-start: var(--space-4);
+  --padding-end: var(--space-4);
+  --padding-top: calc(var(--space-8) + env(safe-area-inset-top));
+  --padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 420px;
+  margin: 0 auto;
+}
+.title {
+  margin: 0;
+  font: var(--text-title);
+  letter-spacing: -0.02em;
+}
+.empty {
+  margin: 0;
+  font: var(--text-body);
+  color: var(--ink-muted);
+}
