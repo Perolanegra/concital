@@ -2,13 +2,15 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { type ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
+import { Platform } from '@ionic/angular/platform';
 import { filter, map } from 'rxjs';
 import { NavFlutuante } from '../shared/ui/nav-flutuante/nav-flutuante';
+import { ScreenTransition } from './screen-transition';
 
 /**
  * As quatro áreas do app (Concierge, Explorar, Salvos, Perfil) com o menu flutuante por cima. O fundo em
  * degradê fica aqui, parado; as telas rolam por dentro dele. Uma rota com `data: { nav: false }` (o detalhe do
- * prato) esconde o menu.
+ * prato) esconde o menu. No iOS, o gesto de voltar (arrastar da borda) só vale ali: as áreas do menu são irmãs.
  */
 @Component({
   selector: 'app-shell',
@@ -16,9 +18,9 @@ import { NavFlutuante } from '../shared/ui/nav-flutuante/nav-flutuante';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'shell' },
   template: `
-    <ion-router-outlet />
+    <ion-router-outlet [animation]="transition" [swipeGesture]="isIos && !showNav()" />
     @if (showNav()) {
-      <app-nav-flutuante />
+      <app-nav-flutuante animate.enter="shell__nav--entering" animate.leave="shell__nav--leaving" />
     }
   `,
   styles: `
@@ -28,10 +30,30 @@ import { NavFlutuante } from '../shared/ui/nav-flutuante/nav-flutuante';
       inset: 0;
       background: var(--screen-background);
     }
+
+    // O menu some ao abrir o detalhe e volta com as áreas, no tempo da transição das telas.
+    .shell {
+      &__nav--entering {
+        animation: shell-nav-fade 240ms ease-out both;
+      }
+
+      &__nav--leaving {
+        animation: shell-nav-fade 160ms ease-in reverse both;
+        pointer-events: none;
+      }
+    }
+
+    @keyframes shell-nav-fade {
+      from {
+        opacity: 0;
+      }
+    }
   `,
 })
 export class Shell {
   private readonly router = inject(Router);
+  protected readonly transition = inject(ScreenTransition).builder;
+  protected readonly isIos = inject(Platform).is('ios');
 
   /** O menu aparece, a não ser que a rota mais funda peça o contrário. */
   protected readonly showNav = toSignal(

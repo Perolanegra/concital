@@ -32,7 +32,7 @@ const SHEET_STOPS = [0, SHEET_OPEN];
   selector: 'app-prato-page',
   imports: [IonContent, IonBackButton, IonModal, Chip, RelatoDestaque, RelatosSheet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'prato-page' },
+  host: { class: 'prato-page', 'data-screen': 'detail' },
   template: `
     <ion-content>
       <div class="page">

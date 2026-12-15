@@ -33,6 +33,14 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
     - fundo em degradê parado no shell;
     - menu de vidro que respira, microfone translúcido com ondas;
     - Concierge com saudação pela hora ("Boa noite · Salvador", um `timer` do RxJS em signal).
+  - **Transição entre telas** (`layout/screen-motion.ts` e `screen-transition.ts`), por plataforma:
+    - iOS: dissolve entre as áreas do menu; o detalhe desliza por cima, e arrastar da borda volta;
+    - Android (Material 3): "fade through" entre as áreas e "shared axis" ao abrir e voltar do detalhe;
+    - as telas são transparentes sobre o degradê do shell, então a que sai some antes de a outra aparecer. Uma tela
+      que se empilha leva `data-screen="detail"` no host e fundo opaco (`--screen-background`);
+    - com "reduzir movimento", o Ionic não anima nada (`app.config.ts`).
+  - **A corrigir:** em telas baixas (ex.: iPhone no Safari, 664 px de altura útil), o microfone fixo cobre o
+    pé do card do Concierge.
   - **Catálogo semente:** `npm run seed` gera `public/catalogo/salvador.json` a partir do CSV. O que o CSV
     não tem fica `null`.
   - **Testes:** `npm test` (10, Vitest: domínio, mapper, facade e card) e `npm run test:scripts` (4, o

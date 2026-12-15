@@ -33,7 +33,7 @@ const SALUTATION_MS = 60_000;
         </header>
         @if (current(); as item) {
           @for (shown of [item]; track shown.dish.id) {
-            <app-prato-card class="concierge-page__suggestion" [dish]="shown.dish" [place]="shown.place" (open)="openDish(shown.dish.id)" />
+            <app-prato-card animate.enter="concierge-page__suggestion--entering" [dish]="shown.dish" [place]="shown.place" (open)="openDish(shown.dish.id)" />
           }
         } @else if (catalog.error(); as error) {
           <p class="page__empty">{{ error }}</p>
