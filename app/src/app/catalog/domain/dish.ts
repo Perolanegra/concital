@@ -1,6 +1,9 @@
 import { optionalText, requiredText } from './domain-error';
 import type { Report } from './report';
 
+/** Como o painel de relatos ordena a lista. */
+export type ReportOrder = 'stars' | 'recent';
+
 export interface DishProps {
   id: string;
   name: string;
@@ -46,5 +49,18 @@ export class Dish {
   /** O relato que aparece no card: o com mais estrelas (o primeiro, no empate). */
   topReport(): Report | null {
     return this.reports.reduce<Report | null>((best, r) => (!best || r.stars > best.stars ? r : best), null);
+  }
+
+  /**
+   * Os relatos na ordem pedida. "stars": do que tem mais estrelas ao que tem menos. "recent": do mais novo ao
+   * mais antigo; sem data, vai para o fim. No empate, fica a ordem do catálogo.
+   */
+  reportsBy(order: ReportOrder): readonly Report[] {
+    const byStars = (a: Report, b: Report): number => b.stars - a.stars;
+    const byDate = (a: Report, b: Report): number => {
+      if (!a.createdAt || !b.createdAt) return Number(!a.createdAt) - Number(!b.createdAt);
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    };
+    return [...this.reports].sort(order === 'stars' ? byStars : byDate);
   }
 }

@@ -4,6 +4,8 @@ export interface ReportDto {
   text: string;
   author: string;
   stars: number;
+  /** ISO 8601; ausente ou null na semente. */
+  createdAt?: string | null;
 }
 
 export interface PlaceDto {
