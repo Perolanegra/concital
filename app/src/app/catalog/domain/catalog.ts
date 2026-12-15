@@ -41,4 +41,9 @@ export class Catalog {
   signatures(): readonly DishAtPlace[] {
     return this.items.filter((i) => i.dish.signature);
   }
+
+  /** Um prato com o lugar dele, pelo id do prato. */
+  find(dishId: string): DishAtPlace | null {
+    return this.items.find((i) => i.dish.id === dishId) ?? null;
+  }
 }

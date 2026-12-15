@@ -58,3 +58,17 @@ mudar telas, dados ou o concierge.
 Siga a ordem do plano: conteúdo (Fase 0) e padrões (Fase 1) antes do código. Cada fase tem um critério
 "para seguir"; não avance sem ele. O estado atual fica na tabela "Estado" do `README.md`: atualize-a ao
 fim de cada fase.
+
+## Fluxo de Git
+
+- **A `main` só recebe código por pull request** revisado pelo Igor: sem push direto, sem force push, histórico
+  linear (regras do GitHub "Main's security" e "Branch naming").
+- **Branch por mudança, saindo da `main`,** com prefixo: `feat/`, `fix/`, `refactor/`, `style/`, `docs/`, `test/` ou
+  `chore/` (outros nomes são recusados pelo GitHub).
+- **Commits em Conventional Commits:** `tipo(escopo): descrição`, no imperativo, em português, até 72 caracteres na
+  primeira linha (ex.: `feat(catalog): abre o detalhe do prato pelo card`).
+- **Atualizar a branch por rebase** (`git fetch origin && git rebase origin/main`) e enviar com
+  `git push --force-with-lease`, só na própria branch.
+- **Merge:** rebase quando os commits estão limpos; squash quando há commits de ruído. Merge commit, nunca.
+- **A CI roda em cada PR** (testes e build do app, vet e testes da API): não precisa rodar o build antes de abrir o PR.
+- **O Claude** abre o PR e nunca faz o merge.

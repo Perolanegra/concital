@@ -6,7 +6,9 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
 ## Feito
 
 - Documentação em `docs/`: plano, catálogo (CSV), design system v1, `README.md` e `CLAUDE.md`.
-- Repositório privado: github.com/Perolanegra/concital. Commits no formato `(feat|chore|bugfix|hotfix): …`.
+- Repositório público: github.com/Perolanegra/concital. Fluxo de Git no `CLAUDE.md`: branch com prefixo, Conventional
+  Commits, PR revisado, histórico linear. A CI (`.github/workflows/ci.yml`) roda testes e build do app e da API em
+  cada PR; não é preciso rodar o build antes de abrir o PR.
 - **App** (`app/`): Angular 21, Ionic 9.1, Capacitor 9.2 e `@capacitor/haptics`.
   - **Tema:** os tokens vêm direto de `docs/design-system/tokens.css` (fonte única, por `@use`); as
     variáveis do Ionic apontam para eles em `src/theme/ionic.scss`. Há tema claro e escuro, seguindo o
@@ -56,11 +58,15 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
 
 1. **Login:** JWT próprio + argon2id (modelo DepiRoll), preenchendo o `app.current_user` do RLS.
 2. **Fase 3, catálogo navegável** (referência visual em `docs/design-system/telas/`):
-   - detalhe do prato (`detalhe-do-prato.png`: Chip, RelatoDestaque, seções Endereço e Fotos da galera; salvar e "fui");
+   - ~~detalhe do prato~~ feito (rota `/prato/:id`, aberta pelo card do Concierge e do Explorar, sem o menu):
+     Chip, RelatoDestaque e Endereço. Só aparece o que o catálogo tem: Fotos da galera, Combina com e a média de
+     estrelas do prato esperam dados (fotos, pares e nota não existem no catálogo); salvar e "fui" esperam o login;
    - detalhe do lugar;
    - filtros do Explorar por bairro, lista e tipo;
    - salvar com vibração (Haptics).
-3. **Painel de relatos** (`relatos.png`: sheet do Ionic, Relato e CampoResposta, ordenar por Mais estrelas / Recentes).
+3. ~~Painel de relatos~~ feito: sheet do Ionic aberto pelo RelatoDestaque, Relato e CampoResposta, ordenar por Mais
+   estrelas / Recentes (`Dish.reportsBy`). Os relatos ganharam `createdAt` opcional (a semente não tem: "Recentes" põe
+   os sem data no fim). Dar estrela e responder esperam o login e a comunidade (Fase 5): hoje, um aviso.
 
 ## Bloqueios
 

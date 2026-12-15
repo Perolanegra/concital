@@ -26,7 +26,8 @@ O concierge sugere de 3 a 5 opções, explica cada uma e só recomenda o que est
 | 0. Conteúdo: chegar a ~30 pratos e testar com amigos | em andamento (18 pratos) |
 | 1. Padrões e design system | design system v1 importado; faltam os padrões de código do app e do backend |
 | 2. Fundação: repositório, app, backend Go, esquema Postgres e importação da planilha | app (tema, componentes, telas, catálogo) e API em Go (catálogo, migrações, RLS) prontos; falta o app ler a API e o login; ver `docs/proximos-passos.md` |
-| 3 a 5. Catálogo navegável, concierge e comunidade | não iniciadas |
+| 3. Catálogo navegável | em andamento: detalhe do prato e painel de relatos prontos; faltam detalhe do lugar, filtros do Explorar e salvar |
+| 4 e 5. Concierge e comunidade | não iniciadas |
 
 ## Pontos de atenção (plano × design system × planilha)
 

@@ -40,6 +40,11 @@ export class CatalogFacade {
   readonly items = computed(() => this.catalog()?.items ?? NO_ITEMS);
   /** Os carros-chefes. */
   readonly signatures = computed(() => this.catalog()?.signatures() ?? NO_ITEMS);
+  /** Um prato com o lugar, pelo id; null enquanto carrega ou se não existir. Lido dentro de computed, acompanha o catálogo. */
+  find(dishId: string): DishAtPlace | null {
+    return this.catalog()?.find(dishId) ?? null;
+  }
+
   readonly error = computed(() => {
     const s = this.state();
     return s.status === 'error' ? s.message : null;
