@@ -4,6 +4,10 @@ Concierge digital de Salvador: indica **o prato certo no lugar certo**, com base
 A unidade é o par prato + lugar ("vai no Boteco do França e pede o arroz de polvo"), não a nota do lugar.
 O concierge sugere de 3 a 5 opções, explica cada uma e só recomenda o que está no catálogo, com relato real.
 
+**Versão publicada:** [perolanegra.github.io/concital](https://perolanegra.github.io/concital/), atualizada a cada merge
+na `main`. Cada PR ganha a própria prévia em `perolanegra.github.io/concital/pr-preview/pr-<número>/`, com o link
+comentado no PR.
+
 ## Onde está cada coisa
 
 | Caminho | O que é |
