@@ -1,0 +1,23 @@
+{
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "name": "app",
+  "projectType": "application",
+  "sourceRoot": "app/src",
+  "implicitDependencies": ["design-system"],
+  "targets": {
+    "build": {
+      "command": "npm run build",
+      "options": { "cwd": "app" },
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "test": {
+      "command": "npm test -- --watch=false && npm run test:scripts",
+      "options": { "cwd": "app" }
+    },
+    "serve": {
+      "command": "npm start",
+      "options": { "cwd": "app" },
+      "continuous": true
+    }
+  }
+}

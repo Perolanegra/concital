@@ -1,0 +1,12 @@
+{
+  "name": "concital",
+  "private": true,
+  "description": "Concital: app (Angular) e API (Go), orquestrados pelo Nx (cache e affected).",
+  "scripts": {
+    "affected": "nx affected -t test build vet",
+    "graph": "nx graph"
+  },
+  "devDependencies": {
+    "nx": "24.1.1"
+  }
+}

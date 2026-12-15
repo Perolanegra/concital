@@ -11,3 +11,8 @@ dist/
 android/app/build/
 ios/App/build/
 .DS_Store
+
+# Nx
+/node_modules
+.nx/cache
+.nx/workspace-data

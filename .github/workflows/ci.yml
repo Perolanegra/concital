@@ -1,5 +1,5 @@
-# Verificação de cada pull request para a main: o app (testes e build) e a API (vet e testes).
-# O merge na main só deve acontecer com os dois jobs passando.
+# Verificação de cada pull request para a main, pelo Nx: só roda o que a mudança afetou (app, API ou os dois),
+# com o cache do Nx guardado entre execuções. O merge na main só deve acontecer com a CI passando.
 name: CI
 
 on:
@@ -14,44 +14,42 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
+
+env:
+  NG_CLI_ANALYTICS: 'false'
+  NX_NO_CLOUD: 'true'
 
 jobs:
-  app:
-    name: App (Angular)
+  affected:
+    name: Nx affected (vet, test, build)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
-    env:
-      NG_CLI_ANALYTICS: 'false'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: app/package-lock.json
-      - run: npm ci
-      - name: Testes
-        run: npm test -- --watch=false
-      - name: Testes dos scripts
-        run: npm run test:scripts
-      - name: Build
-        run: npm run build
-
-  api:
-    name: API (Go)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: api
-    steps:
-      - uses: actions/checkout@v4
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
       - uses: actions/setup-go@v5
         with:
           go-version-file: api/go.mod
           cache-dependency-path: api/go.sum
-      - name: Vet
-        run: go vet ./...
-      - name: Testes (com Postgres embutido)
-        run: go test ./...
+      - name: Dependências (raiz e app)
+        run: npm ci && npm ci --prefix app
+      - name: Cache do Nx
+        uses: actions/cache@v4
+        with:
+          path: .nx/cache
+          key: nx-${{ runner.os }}-${{ github.sha }}
+          restore-keys: nx-${{ runner.os }}-
+      # Base e head do "affected": no PR, a main; na main, o último push que passou.
+      - uses: nrwl/nx-set-shas@v4
+      - name: Projetos afetados
+        run: npx nx show projects --affected
+      - name: Vet, testes e build do que mudou
+        run: npx nx affected -t vet test build --output-style=static
