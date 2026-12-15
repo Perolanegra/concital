@@ -9,4 +9,8 @@ var (
 	ErrInvalid = errors.New("dado inválido")
 	// ErrNotFound: o recurso não existe (404).
 	ErrNotFound = errors.New("não encontrado")
+	// ErrUnauthorized: falta login, ou o login não vale (401).
+	ErrUnauthorized = errors.New("não autenticado")
+	// ErrConflict: já existe (409).
+	ErrConflict = errors.New("já existe")
 )

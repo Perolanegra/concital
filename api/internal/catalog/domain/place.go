@@ -11,6 +11,8 @@ type PlaceProps struct {
 	Address      *string
 	Payment      *string
 	GoodToKnow   *string
+	// Reports: os relatos só do lugar, sem prato.
+	Reports []Report
 }
 
 // Place é um lugar de Salvador. O que ainda não se sabe fica nil.
@@ -22,6 +24,7 @@ type Place struct {
 	address      *string
 	payment      *string
 	goodToKnow   *string
+	reports      []Report
 }
 
 // NewPlace cria um lugar válido.
@@ -42,6 +45,7 @@ func NewPlace(p PlaceProps) (Place, error) {
 		address:      optionalText(p.Address),
 		payment:      optionalText(p.Payment),
 		goodToKnow:   optionalText(p.GoodToKnow),
+		reports:      slices.Clone(p.Reports),
 	}, nil
 }
 
@@ -51,6 +55,7 @@ func (p Place) Aliases() []string     { return slices.Clone(p.aliases) }
 func (p Place) Neighborhood() *string { return p.neighborhood }
 func (p Place) Address() *string      { return p.address }
 func (p Place) Payment() *string      { return p.payment }
+func (p Place) Reports() []Report     { return slices.Clone(p.reports) }
 
 // GoodToKnow é o que pode estragar a ida (ex.: só Pix e dinheiro): aparece no card.
 func (p Place) GoodToKnow() *string { return p.goodToKnow }

@@ -39,6 +39,16 @@ func WithTx(ctx context.Context, pool *pgxpool.Pool, userID string, fn func(cont
 	return tx.Commit(ctx)
 }
 
+// ActAs troca o usuário da transação: no cadastro e no login, ele só é conhecido depois que ela abriu.
+func ActAs(ctx context.Context, userID string) error {
+	q, err := From(ctx)
+	if err != nil {
+		return err
+	}
+	_, err = q.Exec(ctx, "SELECT set_config('app.current_user', $1, true)", userID)
+	return err
+}
+
 // From devolve a transação da requisição.
 func From(ctx context.Context) (Querier, error) {
 	q, ok := ctx.Value(txKey{}).(Querier)

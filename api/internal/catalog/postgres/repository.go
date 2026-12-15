@@ -25,11 +25,11 @@ func (Repository) Catalog(ctx context.Context) (domain.Catalog, error) {
 	if err != nil {
 		return domain.Catalog{}, err
 	}
-	places, err := readPlaces(ctx, q)
+	reports, placeReports, err := readReports(ctx, q)
 	if err != nil {
 		return domain.Catalog{}, err
 	}
-	reports, err := readReports(ctx, q)
+	places, err := readPlaces(ctx, q, placeReports)
 	if err != nil {
 		return domain.Catalog{}, err
 	}
@@ -48,7 +48,7 @@ func (Repository) Catalog(ctx context.Context) (domain.Catalog, error) {
 	return domain.NewCatalog(City, places, dishes, lists)
 }
 
-func readPlaces(ctx context.Context, q db.Querier) ([]domain.Place, error) {
+func readPlaces(ctx context.Context, q db.Querier, reports map[string][]domain.Report) ([]domain.Place, error) {
 	rows, err := q.Query(ctx, `SELECT id, name, aliases, neighborhood, address, payment, good_to_know FROM places ORDER BY name`)
 	if err != nil {
 		return nil, err
@@ -60,6 +60,7 @@ func readPlaces(ctx context.Context, q db.Querier) ([]domain.Place, error) {
 		if err := rows.Scan(&p.ID, &p.Name, &p.Aliases, &p.Neighborhood, &p.Address, &p.Payment, &p.GoodToKnow); err != nil {
 			return nil, err
 		}
+		p.Reports = reports[p.ID]
 		place, err := domain.NewPlace(p)
 		if err != nil {
 			return nil, err
@@ -69,26 +70,35 @@ func readPlaces(ctx context.Context, q db.Querier) ([]domain.Place, error) {
 	return out, rows.Err()
 }
 
-func readReports(ctx context.Context, q db.Querier) (map[string][]domain.Report, error) {
-	rows, err := q.Query(ctx, `SELECT id, dish_id, body, author_name, stars FROM reports ORDER BY created_at, id`)
+// readReports separa os relatos por prato e, os que não têm prato, por lugar. A data só vale para os da comunidade: a
+// dos relatos da semente é a da importação. Em report_stars o RLS só deixa ver as estrelas de quem pediu.
+func readReports(ctx context.Context, q db.Querier) (byDish, byPlace map[string][]domain.Report, err error) {
+	rows, err := q.Query(ctx, `SELECT r.id, r.dish_id, r.place_id, r.body, r.author_name, r.stars, r.rating, r.price_cents,
+			CASE WHEN r.user_id IS NOT NULL THEN r.created_at END, EXISTS (SELECT FROM report_stars s WHERE s.report_id = r.id)
+		FROM reports r ORDER BY r.created_at, r.id`)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer rows.Close()
-	out := map[string][]domain.Report{}
+	byDish, byPlace = map[string][]domain.Report{}, map[string][]domain.Report{}
 	for rows.Next() {
-		var id, dishID, body, author string
-		var stars int
-		if err := rows.Scan(&id, &dishID, &body, &author, &stars); err != nil {
-			return nil, err
+		var p domain.ReportProps
+		var dishID *string
+		var placeID string
+		if err := rows.Scan(&p.ID, &dishID, &placeID, &p.Text, &p.Author, &p.Stars, &p.Rating, &p.PriceCents, &p.CreatedAt, &p.Starred); err != nil {
+			return nil, nil, err
 		}
-		r, err := domain.NewReport(id, body, author, stars)
+		r, err := domain.NewReport(p)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		out[dishID] = append(out[dishID], r)
+		if dishID != nil {
+			byDish[*dishID] = append(byDish[*dishID], r)
+		} else {
+			byPlace[placeID] = append(byPlace[placeID], r)
+		}
 	}
-	return out, rows.Err()
+	return byDish, byPlace, rows.Err()
 }
 
 func readListDishes(ctx context.Context, q db.Querier) (byDish, byList map[string][]string, err error) {
@@ -110,7 +120,7 @@ func readListDishes(ctx context.Context, q db.Querier) (byDish, byList map[strin
 }
 
 func readDishes(ctx context.Context, q db.Querier, reports map[string][]domain.Report, lists map[string][]string) ([]domain.Dish, error) {
-	rows, err := q.Query(ctx, `SELECT id, place_id, name, signature, price_approx, portion, tags FROM dishes ORDER BY position, id`)
+	rows, err := q.Query(ctx, `SELECT id, place_id, name, signature, price_approx, portion, tags FROM dishes ORDER BY created_by IS NOT NULL, position, created_at, id`)
 	if err != nil {
 		return nil, err
 	}

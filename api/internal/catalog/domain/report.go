@@ -1,33 +1,55 @@
 package domain
 
-// Report é o relato de alguém sobre um prato.
+import "time"
+
+// ReportProps são os dados para criar um relato.
+type ReportProps struct {
+	ID     string
+	Text   string
+	Author string
+	// Stars: quantas pessoas deram estrela ao relato.
+	Stars int
+	// Starred: quem está vendo já deu estrela.
+	Starred bool
+	// Rating: a nota de 1 a 5 de quem escreveu; nil nos relatos da semente.
+	Rating *int
+	// PriceCents: quanto a pessoa pagou no prato.
+	PriceCents *int
+	// CreatedAt: nil nos relatos da semente, que não têm data.
+	CreatedAt *time.Time
+}
+
+// Report é o relato de alguém sobre um lugar e, quase sempre, um prato dele.
 type Report struct {
-	id     string
-	text   string
-	author string
-	stars  int
+	props ReportProps
 }
 
 // NewReport cria um relato válido.
-func NewReport(id, text, author string, stars int) (Report, error) {
+func NewReport(p ReportProps) (Report, error) {
 	var err error
-	r := Report{stars: stars}
-	if r.id, err = requiredText(id, "id do relato"); err != nil {
+	if p.ID, err = requiredText(p.ID, "id do relato"); err != nil {
 		return Report{}, err
 	}
-	if r.text, err = requiredText(text, "texto do relato"); err != nil {
+	if p.Text, err = requiredText(p.Text, "texto do relato"); err != nil {
 		return Report{}, err
 	}
-	if r.author, err = requiredText(author, "autor do relato"); err != nil {
+	if p.Author, err = requiredText(p.Author, "autor do relato"); err != nil {
 		return Report{}, err
 	}
-	if stars < 0 {
-		return Report{}, invalid("estrelas inválidas no relato %s", r.id)
+	if p.Stars < 0 {
+		return Report{}, invalid("estrelas inválidas no relato %s", p.ID)
 	}
-	return r, nil
+	if p.Rating != nil && (*p.Rating < 1 || *p.Rating > 5) {
+		return Report{}, invalid("nota fora de 1 a 5 no relato %s", p.ID)
+	}
+	return Report{props: p}, nil
 }
 
-func (r Report) ID() string     { return r.id }
-func (r Report) Text() string   { return r.text }
-func (r Report) Author() string { return r.author }
-func (r Report) Stars() int     { return r.stars }
+func (r Report) ID() string            { return r.props.ID }
+func (r Report) Text() string          { return r.props.Text }
+func (r Report) Author() string        { return r.props.Author }
+func (r Report) Stars() int            { return r.props.Stars }
+func (r Report) Starred() bool         { return r.props.Starred }
+func (r Report) Rating() *int          { return r.props.Rating }
+func (r Report) PriceCents() *int      { return r.props.PriceCents }
+func (r Report) CreatedAt() *time.Time { return r.props.CreatedAt }

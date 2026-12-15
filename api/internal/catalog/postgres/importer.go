@@ -8,7 +8,7 @@ import (
 )
 
 // Import grava um catálogo já validado pelo domínio (semente da planilha). Roda como dono do banco;
-// rodar de novo atualiza o que mudou e não duplica nada.
+// rodar de novo atualiza o que mudou, não duplica nada e não mexe nas estrelas que os relatos já receberam.
 func Import(ctx context.Context, q db.Querier, c domain.Catalog) error {
 	for _, p := range c.Places() {
 		if _, err := q.Exec(ctx, `INSERT INTO places (id, name, aliases, neighborhood, address, payment, good_to_know)
@@ -28,9 +28,10 @@ func Import(ctx context.Context, q db.Querier, c domain.Catalog) error {
 			return err
 		}
 		for _, r := range d.Reports() {
-			if _, err := q.Exec(ctx, `INSERT INTO reports (id, dish_id, author_name, body, stars) VALUES ($1, $2, $3, $4, $5)
-				ON CONFLICT (id) DO UPDATE SET dish_id = $2, author_name = $3, body = $4, stars = $5`,
-				r.ID(), d.ID(), r.Author(), r.Text(), r.Stars()); err != nil {
+			if _, err := q.Exec(ctx, `INSERT INTO reports (id, dish_id, place_id, author_name, body, stars, rating)
+				VALUES ($1, $2, $3, $4, $5, $6, $7)
+				ON CONFLICT (id) DO UPDATE SET dish_id = $2, place_id = $3, author_name = $4, body = $5, rating = $7`,
+				r.ID(), d.ID(), d.PlaceID(), r.Author(), r.Text(), r.Stars(), r.Rating()); err != nil {
 				return err
 			}
 		}

@@ -1,6 +1,6 @@
 // Comando api: o servidor HTTP do Concital.
 //
-//	DATABASE_URL=postgres://concital_app:...@localhost:5433/concital?sslmode=disable go run ./cmd/api
+//	DATABASE_URL=postgres://concital_app:...@localhost:5433/concital?sslmode=disable JWT_SECRET=... go run ./cmd/api
 package main
 
 import (
@@ -15,11 +15,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	catalogapp "github.com/Perolanegra/concital/api/internal/catalog/app"
-	"github.com/Perolanegra/concital/api/internal/catalog/httpapi"
-	"github.com/Perolanegra/concital/api/internal/catalog/postgres"
 	"github.com/Perolanegra/concital/api/internal/platform/config"
-	"github.com/Perolanegra/concital/api/internal/platform/httpx"
+	"github.com/Perolanegra/concital/api/internal/server"
 )
 
 func main() {
@@ -43,19 +40,7 @@ func run() error {
 	}
 	defer pool.Close()
 
-	// Montagem das dependências por construtor: repositório → caso de uso → handler.
-	tx := func(h http.Handler) http.Handler { return httpx.Transactional(pool, h) }
-	mux := http.NewServeMux()
-	httpapi.NewHandler(catalogapp.NewService(postgres.NewRepository())).Routes(mux, tx)
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		if err := pool.Ping(r.Context()); err != nil {
-			httpx.WriteError(w, err)
-			return
-		}
-		httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
-	})
-
-	srv := &http.Server{Addr: ":" + cfg.Port, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Addr: ":" + cfg.Port, Handler: server.New(pool, cfg.JWTSecret), ReadHeaderTimeout: 5 * time.Second}
 	errs := make(chan error, 1)
 	go func() { errs <- srv.ListenAndServe() }()
 	slog.Info("api no ar", "port", cfg.Port)

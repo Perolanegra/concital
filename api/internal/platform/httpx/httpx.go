@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 
@@ -31,6 +32,18 @@ func WriteJSON(w http.ResponseWriter, status int, body any) {
 	}
 }
 
+// maxBody: nenhum pedido da API chega perto disto.
+const maxBody = 64 << 10
+
+// ReadJSON lê o corpo do pedido; corpo malformado ou grande demais é dado inválido.
+func ReadJSON[T any](w http.ResponseWriter, r *http.Request) (T, error) {
+	var body T
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&body); err != nil {
+		return body, fmt.Errorf("%w: JSON malformado", apperr.ErrInvalid)
+	}
+	return body, nil
+}
+
 // WriteError converte um erro em resposta HTTP, num lugar só.
 func WriteError(w http.ResponseWriter, err error) {
 	switch {
@@ -38,6 +51,10 @@ func WriteError(w http.ResponseWriter, err error) {
 		WriteJSON(w, http.StatusUnprocessableEntity, ErrorBody{Code: "invalid", Message: err.Error()})
 	case errors.Is(err, apperr.ErrNotFound):
 		WriteJSON(w, http.StatusNotFound, ErrorBody{Code: "not_found", Message: err.Error()})
+	case errors.Is(err, apperr.ErrUnauthorized):
+		WriteJSON(w, http.StatusUnauthorized, ErrorBody{Code: "unauthorized", Message: err.Error()})
+	case errors.Is(err, apperr.ErrConflict):
+		WriteJSON(w, http.StatusConflict, ErrorBody{Code: "conflict", Message: err.Error()})
 	default:
 		slog.Error("erro interno", "err", err)
 		WriteJSON(w, http.StatusInternalServerError, ErrorBody{Code: "internal", Message: "erro interno"})
@@ -51,7 +68,7 @@ var errRollback = errors.New("resposta de erro: desfaz a transação")
 func Transactional(pool *pgxpool.Pool, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		buf := &bufferedWriter{header: http.Header{}, status: http.StatusOK}
-		err := db.WithTx(r.Context(), pool, userID(r.Context()), func(ctx context.Context) error {
+		err := db.WithTx(r.Context(), pool, UserID(r.Context()), func(ctx context.Context) error {
 			next.ServeHTTP(buf, r.WithContext(ctx))
 			if buf.status >= http.StatusBadRequest {
 				return errRollback
@@ -65,9 +82,6 @@ func Transactional(pool *pgxpool.Pool, next http.Handler) http.Handler {
 		buf.flushTo(w)
 	})
 }
-
-// userID é o usuário logado. Sem login ainda (vem com o JWT): todos anônimos.
-func userID(context.Context) string { return "" }
 
 type bufferedWriter struct {
 	header http.Header

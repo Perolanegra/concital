@@ -49,7 +49,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Postgres no ar.\n  API:  DATABASE_URL=%s\n  dono: OWNER_DATABASE_URL=%s\nCtrl+C para parar.\n", srv.AppURL, srv.OwnerURL)
+	fmt.Printf("Postgres no ar.\n  API:  DATABASE_URL=%s JWT_SECRET=so-para-desenvolvimento-local-0123456789\n  dono: OWNER_DATABASE_URL=%s\nCtrl+C para parar.\n", srv.AppURL, srv.OwnerURL)
 	<-ctx.Done()
 	return nil
 }
