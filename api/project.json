@@ -1,0 +1,25 @@
+{
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "name": "api",
+  "projectType": "application",
+  "sourceRoot": "api",
+  "targets": {
+    "build": {
+      "command": "go build ./...",
+      "options": { "cwd": "api" }
+    },
+    "vet": {
+      "command": "go vet ./...",
+      "options": { "cwd": "api" }
+    },
+    "test": {
+      "command": "go test ./...",
+      "options": { "cwd": "api" }
+    },
+    "serve": {
+      "command": "go run ./cmd/api",
+      "options": { "cwd": "api" },
+      "continuous": true
+    }
+  }
+}

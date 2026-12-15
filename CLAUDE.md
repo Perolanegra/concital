@@ -70,5 +70,8 @@ fim de cada fase.
 - **Atualizar a branch por rebase** (`git fetch origin && git rebase origin/main`) e enviar com
   `git push --force-with-lease`, só na própria branch.
 - **Merge:** rebase quando os commits estão limpos; squash quando há commits de ruído. Merge commit, nunca.
-- **A CI roda em cada PR** (testes e build do app, vet e testes da API): não precisa rodar o build antes de abrir o PR.
+- **A CI roda em cada PR** pelo Nx (`nx affected -t vet test build`): só o que a mudança afetou, com cache. Não
+  precisa rodar o build antes de abrir o PR.
+- **Nx na raiz** (`npm install` na raiz, uma vez): projetos `app`, `api` e `design-system` (mudar os tokens afeta o
+  app). Ex.: `npx nx test app`, `npx nx serve api`, `npm run affected`.
 - **O Claude** abre o PR e nunca faz o merge.

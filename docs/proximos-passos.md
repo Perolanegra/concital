@@ -7,8 +7,9 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
 
 - Documentação em `docs/`: plano, catálogo (CSV), design system v1, `README.md` e `CLAUDE.md`.
 - Repositório público: github.com/Perolanegra/concital. Fluxo de Git no `CLAUDE.md`: branch com prefixo, Conventional
-  Commits, PR revisado, histórico linear. A CI (`.github/workflows/ci.yml`) roda testes e build do app e da API em
-  cada PR; não é preciso rodar o build antes de abrir o PR.
+  Commits, PR revisado, histórico linear. A CI (`.github/workflows/ci.yml`) usa o Nx: `nx affected -t vet test
+  build` roda só o que o PR afetou, com o cache do Nx guardado entre execuções; não é preciso rodar o build antes de
+  abrir o PR. Localmente: `npm install` na raiz e `npx nx test app`, `npx nx serve api`, `npm run affected`.
 - **App** (`app/`): Angular 21, Ionic 9.1, Capacitor 9.2 e `@capacitor/haptics`.
   - **Tema:** os tokens vêm direto de `docs/design-system/tokens.css` (fonte única, por `@use`); as
     variáveis do Ionic apontam para eles em `src/theme/ionic.scss`. Há tema claro e escuro, seguindo o
