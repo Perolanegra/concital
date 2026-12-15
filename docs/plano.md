@@ -4,7 +4,7 @@ Dec 14, 2026 · @Igor Silva
 
 ## Visão e escopo do MVP
 
-O Concital é um concierge digital que indica o prato certo no lugar certo em Salvador, com base em relatos com contexto da comunidade. O MVP valida isso com um catálogo semeado pela equipe, antes de abrir para relatos de todo mundo.
+O Concital é um concierge digital que indica o prato certo no lugar certo em Salvador, com base em relatos com contexto da comunidade. O MVP valida isso com um catálogo semeado pela equipe, como ponto de partida, que os relatos da comunidade fazem crescer.
 
 - **A unidade é o par prato + lugar**: "vai no Boteco do França e pede o arroz de polvo". A nota de estrela do lugar não é o centro.
 - **O concierge escolhe, mas não prende**: sugere de 3 a 5 opções e explica o motivo de cada uma. A pessoa continua livre para explorar e filtrar.
@@ -24,7 +24,8 @@ O backend fica em Go com Postgres, como o time já usa, e a IA roda só no servi
 | Backend | Go | É a linguagem que o time já usa. Uma API simples sobre o banco. |
 | Banco | Postgres, com busca textual em português | Filtra o catálogo por bairro, preço, lista e palavras dos relatos. O pgvector (busca por semelhança) fica para a fase da comunidade. |
 | IA | Claude API, chamada só pelo backend em Go | Recebe os candidatos já filtrados do catálogo, escolhe e explica. A chave da API nunca vai para o app. |
-| Login e fotos | A definir | O backend em Go precisa de login de usuários e de um lugar para guardar as fotos dos pratos. |
+| Login | E-mail e senha, com JWT próprio e argon2id | Sem depender de serviço externo. |
+| Fotos | A definir | Falta um lugar para guardar as fotos dos pratos. |
 
 ## Modelo de dados
 
@@ -34,7 +35,7 @@ O prato é uma entidade própria, ligada a um lugar, e os relatos ficam pendurad
 | --- | --- | --- |
 | Lugar | nome, apelidos (ex.: Bar do Ney), bairro, endereço, formas de pagamento, bom saber | tem vários Pratos |
 | Prato | nome, carro-chefe (sim/não), preço aproximado, porção (ex.: serve dois), tags | pertence a um Lugar; tem vários Relatos |
-| Relato | texto, ocasião, companhia, gasto por pessoa, nota, data | de um Usuário sobre um Prato |
+| Relato | texto, ocasião, companhia, preço pago, nota de 1 a 5, data | de um Usuário sobre um Lugar e, quando houver, um Prato dele |
 | Lista | nome, descrição (ex.: Subestimados, Lambretas de Salvador) | reúne vários Pratos |
 | Usuário | respostas do quiz: orçamento, bairros, ocasiões, o que não come | tem Interações e Relatos |
 | Interação | tipo: salvou, foi, gostou, não gostou; data | de um Usuário com um Prato |
@@ -53,7 +54,7 @@ O app abre no concierge e mostra resultados como cards de prato + lugar, com o m
 | Explorar | Pratos por bairro, por lista e por tipo | Navegar sem o concierge |
 | Detalhe do prato | Relatos, preço, porção, lugar e outras listas em que aparece | Salvar, marcar "fui" |
 | Detalhe do lugar | Carro-chefe em destaque, outros pratos e bom saber (ex.: só Pix e dinheiro) | Ver os pratos |
-| Escrever relato | Prato, ocasião, companhia, gasto e um texto curto | Publicar o relato |
+| Escrever relato | Lugar, prato (opcional), preço, nota e um texto curto | Publicar o relato |
 | Perfil | Salvos, lugares onde foi e preferências | Ajustar o perfil |
 
 Princípios de design: o prato vem antes do lugar em todo card; a linguagem é local e direta, como nos relatos da planilha; e o que pode estragar a ida, como "não aceita cartão", aparece antes de a pessoa sair de casa.
@@ -83,12 +84,16 @@ O conteúdo vem antes do código: só se programa o app depois que a planilha pr
 5. **Fase 4 – Concierge.** Quiz, conversa, recomendação com IA e o retorno de cada sugestão para o perfil.
    - Para seguir: as pessoas voltam ao app e marcam que foram aos lugares.
 6. **Fase 5 – Comunidade.** Relatos de usuários, moderação e o perfil aprendendo com as interações.
+   - Os relatos, as estrelas e o login subiram para antes da Fase 4 (decisão de 2026-12-15): a comunidade alimenta o catálogo que o concierge usa.
 
 ## Decisões em aberto
 
 - [ ] Assinar a conta de desenvolvedor da Apple (US$ 99 por ano) quando começarem as telas, para testar no iPhone com build na nuvem, TestFlight e live reload.
-- [ ] Login e armazenamento de fotos no backend em Go.
-- [ ] Relatos de usuários: moderar antes ou depois de publicar?
+- [x] Login no backend em Go: e-mail e senha, com JWT próprio e argon2id.
+- [ ] Armazenamento de fotos no backend em Go.
+- [x] Relatos de usuários: publicados na hora; a equipe esconde depois, se precisar.
+- [ ] Atualização de preço: quem aprova o pedido e para que serve a moeda de quem colabora.
+- [ ] Onde hospedar a API e o banco.
 - [ ] Fotos dos pratos: quem tira e com que padrão.
 - [ ] Nome Concital: conferir domínio, marca e lojas de apps.
 - [ ] Monetização, depois do MVP: comissão por reserva ou destaque pago para estabelecimentos.
