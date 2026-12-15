@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IonContent } from '@ionic/angular/ion-content';
+import { NavController } from '@ionic/angular/nav-controller';
 import { ToastController } from '@ionic/angular/toast-controller';
 import { distinctUntilChanged, interval, map, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
@@ -32,7 +33,7 @@ const SALUTATION_MS = 60_000;
         </header>
         @if (current(); as item) {
           @for (shown of [item]; track shown.dish.id) {
-            <app-prato-card class="concierge-page__suggestion" [dish]="shown.dish" [place]="shown.place" />
+            <app-prato-card class="concierge-page__suggestion" [dish]="shown.dish" [place]="shown.place" (open)="openDish(shown.dish.id)" />
           }
         } @else if (catalog.error(); as error) {
           <p class="page__empty">{{ error }}</p>
@@ -46,6 +47,7 @@ const SALUTATION_MS = 60_000;
 export class ConciergePage {
   protected readonly catalog = inject(CatalogFacade);
   private readonly toasts = inject(ToastController);
+  private readonly nav = inject(NavController);
   /** Quantas trocas já houve: um fluxo do tempo, não um setInterval. */
   private readonly tick = toSignal(interval(ROTATE_MS), { initialValue: 0 });
   /** Bom dia, boa tarde ou boa noite, acompanhando o relógio. */
@@ -67,6 +69,11 @@ export class ConciergePage {
     const list = this.catalog.signatures();
     return list.length ? list[this.tick() % list.length] : null;
   });
+
+  /** Tocar no card abre o detalhe do prato. */
+  protected openDish(id: string): void {
+    void this.nav.navigateForward(['/prato', id]);
+  }
 
   protected async voiceSoon(): Promise<void> {
     const toast = await this.toasts.create({ message: 'Falar com o concierge chega na próxima fase.', duration: 2500, position: 'top' });

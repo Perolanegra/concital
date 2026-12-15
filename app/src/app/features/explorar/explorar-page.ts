@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { IonContent } from '@ionic/angular/ion-content';
+import { NavController } from '@ionic/angular/nav-controller';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { PratoCard } from '../../shared/ui/prato-card/prato-card';
 
@@ -13,7 +14,7 @@ import { PratoCard } from '../../shared/ui/prato-card/prato-card';
       <div class="page">
         <h1 class="page__title">Explorar</h1>
         @for (item of catalog.items(); track item.dish.id) {
-          <app-prato-card [dish]="item.dish" [place]="item.place" />
+          <app-prato-card [dish]="item.dish" [place]="item.place" (open)="openDish(item.dish.id)" />
         } @empty {
           <p class="page__empty">{{ catalog.error() ?? 'Carregando o catálogo' }}</p>
         }
@@ -24,4 +25,10 @@ import { PratoCard } from '../../shared/ui/prato-card/prato-card';
 })
 export class ExplorarPage {
   protected readonly catalog = inject(CatalogFacade);
+  private readonly nav = inject(NavController);
+
+  /** Tocar no card abre o detalhe do prato. */
+  protected openDish(id: string): void {
+    void this.nav.navigateForward(['/prato', id]);
+  }
 }
