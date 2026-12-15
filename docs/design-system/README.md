@@ -32,7 +32,7 @@ Esta versão reflete a direção nova da tela inicial: tema claro Milho com dend
 - **Onde cada cor de texto pode ficar.** `ink` e `ink-muted` valem em qualquer ponto do degradê. `destaque` e `dende` como texto só sobre `surface` e `surface-raised`: sobre `surface-sun` ficam abaixo de 4,5:1.
 - **Pertencer à tela, não colar nela.** Nada de relevo, luz interna ou contorno grosso. O que flutua se separa pela sombra, que tem a cor do próprio elemento: `shadow-bola` na bola, `shadow-acao` no microfone, `shadow-brilho` no losango. Cards e a barra do menu usam sombra em café (`shadow-card`, `shadow-float`).
 - **Sem botões dentro dos cards.** O card inteiro é o toque; a bola inteira também. Botões cheios em `destaque` são só dois: o microfone e o losango.
-- **Tipografia.** Duas famílias. A **Montserrat** é a principal: títulos (`display` e `title` em 700), a fala da bola (`bola-abre`, `bola-prato`, `bola-lugar`), lugar, relatos e textos. A **Plus Jakarta Sans** é o acento: o subtítulo da tela inicial (`subtitle`), a frase do concierge (`why`, "**Porque** …"), o selo de carro-chefe (`label`) e a segunda linha do balão de dica. Bairro, data e metadados em `caption` com `ink-muted`.
+- **Tipografia.** Três famílias, cada uma com um papel. A **Nunito** (800, pontas redondas) é a dos títulos: o título da tela (`display`), o nome do prato (`title`) e a fala da bola (`bola-abre`, `bola-prato`, `bola-lugar`). A **Montserrat** é a do texto: lugar, relatos, metadados e rótulos. A **Plus Jakarta Sans** é o acento: o subtítulo da tela inicial (`subtitle`), a frase do concierge (`why`, "**Porque** …"), o selo de carro-chefe (`label`) e a segunda linha do balão de dica. Bairro, data e metadados em `caption` com `ink-muted`. Título nunca vai em Montserrat; texto corrido nunca vai em Nunito.
 - **Espaço.** `space-6` (24 px) de margem lateral em todas as telas, inclusive na barra do menu e no painel de relatos; `space-6` também entre blocos.
 - **Tamanho de tela.** Tudo é desenhado em 390 × 844 (um iPhone comum). O que não cabe rola por dentro da tela, com o fundo parado. Na tela inicial, as folgas e a bola encolhem antes disso (a bola até 83%), para o microfone continuar à vista no Safari do iPhone, que deixa 664 px de altura.
 - **Forma.** O que é do concierge é redondo: a bola, o microfone e as ondas (`radius-pill`). O menu é o único losango (`radius-2xl`), e a barra dele acompanha (`radius-3xl`). O que organiza conteúdo é mais reto: `radius-md` em cards e fotos, `radius-sm` em campos, `radius-xl` nos cards de relato.
@@ -87,7 +87,7 @@ Peças do Ionic que já entregam o comportamento: o modal em formato *sheet* (co
 
 ## Iconografia e marca
 
-Ainda não há logo: o nome "Concital" aparece em Montserrat 700, cor `ink`. Ícones de contorno com traço de 1,75 px, na cor do texto ao lado; até haver um conjunto próprio, use os Ionicons no estilo *outline*.
+Ainda não há logo: o nome "Concital" aparece em Nunito 800, cor `ink`. Ícones de contorno com traço de 1,75 px, na cor do texto ao lado; até haver um conjunto próprio, use os Ionicons no estilo *outline*.
 
 O primeiro ícone próprio é o do menu: um garfo de três dentes e uma faca de lâmina curva, cruzados em X, que viram um "mais" quando o menu abre. É comida, não briga: nada de espadas. Os próximos ícones próprios seguem o mesmo traço, redondo e branco sobre `destaque`.
 
@@ -101,4 +101,4 @@ O primeiro ícone próprio é o do menu: um garfo de três dentes e uma faca de 
 - Logo e símbolo.
 - Fotos dos pratos: padrão de enquadramento e luz.
 - Telas: microfone em ação, Explorar, Salvos, Perfil e onboarding.
-- Montserrat e Plus Jakarta Sans como arquivos, em vez do Google Fonts.
+- Nunito, Montserrat e Plus Jakarta Sans como arquivos, em vez do Google Fonts.

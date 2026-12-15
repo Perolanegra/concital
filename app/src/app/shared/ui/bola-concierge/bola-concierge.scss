@@ -108,9 +108,15 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     align-items: center;
     justify-content: center;
     padding-inline: u(20);
-    font-family: var(--font-display);
     text-shadow: var(--shadow-bola-texto);
     text-wrap: balance;
+  }
+
+  // A família dos títulos (Nunito 800) vale para a fala e para o nome do prato; o resto dos dados fica na do texto.
+  &__fala,
+  &__nome {
+    font-family: var(--font-display);
+    font-weight: 800;
   }
 
   // A fala. Os tamanhos são os de bola-abre, bola-prato e bola-lugar.
@@ -123,33 +129,30 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &__abre {
-    font-size: u(17);
+    font-size: u(18);
     line-height: u(22);
-    font-weight: 600;
   }
 
   &__prato {
-    font-size: u(38);
+    font-size: u(40);
     line-height: u(44);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 
   // Nome comprido: o tamanho de display.
   &__prato--long {
-    font-size: u(30);
+    font-size: u(31);
     line-height: u(36);
   }
 
   &__lugar {
-    font-size: u(20);
+    font-size: u(21);
     line-height: u(26);
-    font-weight: 600;
   }
 
   // Com nome comprido, o lugar desce para onde a bola já é estreita.
   &__lugar--compact {
-    font-size: u(17);
+    font-size: u(18);
     line-height: u(22);
   }
 
@@ -183,9 +186,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__nome {
     --i: 1;
     margin-top: u(5);
-    font-size: u(22);
+    font-size: u(23);
     line-height: u(26);
-    font-weight: 700;
     letter-spacing: -0.01em;
   }
 

@@ -28,6 +28,9 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
   - **Telas** em `src/app/features/`. O Concierge troca as sugestões com `interval()` em signal.
   - **CSS em BEM** (`cc-prato-card__dish`, `cc-menu__item[aria-current]`, `concierge-page__mic`).
   - **Design system v3 aplicado** (Milho com dendê; referência em `docs/design-system/telas/tela-inicial.html`):
+    - **títulos na Nunito 800** (`--font-display`): título da tela, nome do prato e a fala da bola. Montserrat no
+      texto, Plus Jakarta Sans no acento. Só o peso 800 da Nunito é carregado: não use a família dos títulos em outro
+      peso;
     - fundo em degradê parado no shell (`--screen-background`, em `src/theme/screen.scss`);
     - **MenuLosango:** o estado (fechado, em foco, aberto) é um fluxo do RxJS em signal. O "mais" ainda só avisa;
     - **BolaConcierge:** a frase e os dados do prato se alternam a cada 4,5 s, com `interval`. O fundo provisório mora
