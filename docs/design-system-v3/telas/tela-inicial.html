@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concital – tela inicial do concierge (protótipo)</title>
+<!--
+  Protótipo de referência da tela inicial, 390 × 844. Não é código do app.
+  A interação do menu usa radio + label só para o protótipo rodar sem script;
+  no app, o estado do menu fica num signal e as cores e medidas vêm dos tokens.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.cc-menu__toggle{position:absolute;opacity:0;pointer-events:none}
+.cc-menu__bar{position:absolute;z-index:3;left:24px;right:24px;bottom:47px;height:54px;box-sizing:border-box;padding:0 10px;border-radius:18px;background:#FFF6D9;box-shadow:0 2px 6px rgba(43,27,14,0.08),0 12px 28px rgba(43,27,14,0.16);display:grid;grid-template-columns:1fr 1fr 136px 1fr 1fr;align-items:center;justify-items:center;transform:scaleX(0.2);opacity:0;pointer-events:none;transition:transform 320ms cubic-bezier(0.2,0.8,0.2,1),opacity 180ms ease}
+.cc-menu__toggle--open:checked ~ .cc-menu__bar{transform:none;opacity:1;pointer-events:auto;transition-delay:1200ms}
+.cc-menu__item{width:48px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(0.6);transition:opacity 120ms ease,transform 160ms ease,background-color 160ms ease}
+.cc-menu__toggle--open:checked ~ .cc-menu__bar .cc-menu__item{opacity:1;transform:none;transition:opacity 220ms ease,transform 280ms cubic-bezier(0.2,0.8,0.2,1),background-color 160ms ease;transition-delay:calc(1340ms + var(--i) * 50ms),calc(1340ms + var(--i) * 50ms),0ms}
+.cc-menu__item:hover,.cc-menu__item[aria-current="page"]{background-color:rgba(181,54,12,0.14)}
+.cc-menu__diamond{position:absolute;z-index:4;left:165px;bottom:44px;width:60px;height:60px;border-radius:16px;background:#B5360C;box-shadow:0 0 18px rgba(181,54,12,0.42);transform:rotate(-45deg) scale(1);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:transform 200ms cubic-bezier(0.2,0.8,0.2,1)}
+.cc-menu__diamond::after{content:"";position:absolute;inset:-7px;border-radius:21px;box-shadow:0 0 0 3px rgba(255,246,217,0.55),0 0 34px 10px rgba(242,105,46,0.75);opacity:0}
+.cc-menu__toggle--open:checked ~ .cc-menu__diamond::after{animation:ccFocusHalo 5000ms ease forwards}
+@keyframes ccFocusHalo{0%,23%{opacity:0}30%,84%{opacity:1}100%{opacity:0}}
+.cc-menu__tip{position:absolute;left:0;right:0;bottom:150px;z-index:5;display:flex;justify-content:center;pointer-events:none}
+.cc-menu__tip-box{position:relative;padding:8px 14px 9px;border-radius:12px;background:#2B1B0E;color:#FFF6D9;text-align:center;box-shadow:0 8px 22px rgba(43,27,14,0.35);opacity:0}
+.cc-menu__tip-box::after{content:"";position:absolute;left:50%;bottom:-5px;width:12px;height:12px;margin-left:-6px;border-radius:2px;background:#2B1B0E;transform:rotate(45deg)}
+.cc-menu__toggle--open:checked ~ .cc-menu__tip .cc-menu__tip-box{animation:ccFocusTip 5000ms cubic-bezier(0.2,0.8,0.2,1) forwards}
+@keyframes ccFocusTip{0%,27%{opacity:0;transform:translateY(8px)}33%,84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(4px)}}
+.cc-menu__hit{position:absolute;left:155px;bottom:34px;width:80px;height:80px;border-radius:999px;cursor:pointer;z-index:5}
+.cc-menu__hit--new{display:none}
+.cc-menu__toggle--open:checked ~ .cc-menu__hit--new{display:block}
+.cc-menu__backdrop{position:absolute;inset:0;z-index:2;background:rgba(43,27,14,0.34);opacity:0;pointer-events:none}
+.cc-menu__toggle--open:checked ~ .cc-menu__backdrop{pointer-events:auto;animation:ccFocusVeil 5000ms ease forwards}
+@keyframes ccFocusVeil{0%{opacity:0}8%,84%{opacity:1}100%{opacity:0}}
+.cc-menu__toggle--open:checked ~ .cc-menu__hit--open{display:none}
+.cc-menu__hit:hover ~ .cc-menu__diamond{transform:rotate(-45deg) scale(1.08)}
+.cc-menu__toggle:focus-visible ~ .cc-menu__diamond{outline:2px solid #2B1B0E;outline-offset:3px}
+.cc-menu__icon{display:flex;transform:rotate(45deg) scale(1)}
+.cc-menu__toggle--open:checked ~ .cc-menu__diamond{animation:ccMenuSpin 5000ms cubic-bezier(0.3,0.1,0.2,1) forwards}
+.cc-menu__toggle--open:checked ~ .cc-menu__diamond .cc-menu__icon{animation:ccMenuIcon 5000ms cubic-bezier(0.3,0.1,0.2,1) forwards}
+/* Fechar: primeiro a barra recolhe, depois o losango gira no sentido horário e volta a ser quadrado. */
+.cc-menu__toggle--close:checked ~ .cc-menu__diamond{animation:ccMenuBack 1150ms cubic-bezier(0.3,0.1,0.2,1) forwards}
+@keyframes ccMenuBack{0%,28%{transform:rotate(-765deg) scale(1.1)}100%{transform:rotate(-45deg) scale(1)}}
+.cc-menu__toggle--close:checked ~ .cc-menu__diamond .cc-menu__icon{animation:ccMenuIconBack 1150ms cubic-bezier(0.3,0.1,0.2,1) forwards}
+@keyframes ccMenuIconBack{0%,28%{transform:rotate(0deg) scale(1)}100%{transform:rotate(45deg) scale(1)}}
+@keyframes ccMenuSpin{0%{transform:rotate(-45deg) scale(1)}14.1%,24%{transform:rotate(-765deg) scale(1)}30%,84%{transform:rotate(-765deg) scale(1.24)}100%{transform:rotate(-765deg) scale(1.1)}}
+@keyframes ccMenuIcon{0%{transform:rotate(45deg) scale(1)}14.1%{transform:rotate(0deg) scale(1)}16.8%{transform:rotate(0deg) scale(1.5)}19.2%{transform:rotate(0deg) scale(0.9)}21.6%{transform:rotate(0deg) scale(1.25)}24%,100%{transform:rotate(0deg) scale(1)}}
+.cc-mic{isolation:isolate}
+.cc-mic::before,.cc-mic::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:999px;background:rgba(181,54,12,0.26);animation:ccMicPulse 2.8s cubic-bezier(0.2,0.8,0.2,1) infinite;pointer-events:none}
+.cc-mic::after{animation-delay:1.4s}
+@keyframes ccMicPulse{0%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.cc-dial-item{transition:transform 180ms cubic-bezier(0.2,0.8,0.2,1), background-color 160ms ease}
+.cc-dial-item:hover{background-color:rgba(181,54,12,0.14)}
+.cc-dial-item[aria-current="page"]:hover{transform:scale(1.16);background-color:#B5360C}
+.cc-ball{position:relative;z-index:1;transform-origin:50% 0;animation:ccBall 9s cubic-bezier(0.2,0.8,0.2,1) infinite}
+.cc-ball__bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:0}
+.cc-ball__hue{position:absolute;inset:0}
+.cc-ball__hue--pimenta{background:radial-gradient(75% 75% at 34% 28%, #e9a04a 0%, #c26a1e 48%, #7e3a0e 100%);opacity:0;animation:ccHueB 10s ease-in-out infinite}
+.cc-ball__hue--goiaba{background:radial-gradient(75% 75% at 34% 28%, #f2b84e 0%, #d0821c 48%, #8f4a0c 100%);opacity:0;animation:ccHueC 10s ease-in-out infinite}
+.cc-ball__swirl{position:absolute;left:0;top:0;width:400%;height:100%;background-repeat:repeat-x;background-size:50% 100%;background-image:linear-gradient(90deg, rgba(255,232,176,0) 0%, rgba(255,232,176,0.34) 20%, rgba(255,232,176,0) 42%, rgba(84,22,8,0) 56%, rgba(84,22,8,0.30) 78%, rgba(84,22,8,0) 100%);animation:ccSwirl 5s linear infinite}
+.cc-ball__shade{position:absolute;inset:0;background:radial-gradient(circle at 32% 24%, rgba(255,242,214,0.5) 0%, rgba(255,242,214,0) 36%),radial-gradient(circle at 50% 50%, rgba(70,18,6,0) 50%, rgba(70,18,6,0.5) 100%)}
+/* Reflexo que cruza a bola de tempos em tempos, como um flash. */
+.cc-ball__glint{position:absolute;top:-25%;left:0;width:30%;height:150%;background:linear-gradient(90deg, rgba(255,250,232,0) 0%, rgba(255,250,232,0) 22%, rgba(255,250,232,0.26) 22%, rgba(255,250,232,0.26) 48%, rgba(255,250,232,0) 48%, rgba(255,250,232,0) 64%, rgba(255,250,232,0.16) 64%, rgba(255,250,232,0.16) 72%, rgba(255,250,232,0) 72%, rgba(255,250,232,0) 100%);transform:translateX(-160%) skewX(-24deg);animation:ccGlint 5s ease-in-out infinite}
+@keyframes ccGlint{0%,40%{transform:translateX(-160%) skewX(-24deg)}82%,100%{transform:translateX(520%) skewX(-24deg)}}
+@keyframes ccSwirl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes ccHueB{0%,26%{opacity:0}36%,72%{opacity:1}80%,100%{opacity:0}}
+@keyframes ccHueC{0%,60%{opacity:0}70%,90%{opacity:1}100%{opacity:0}}
+.cc-ball__say{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;animation:ccBallSay 9s cubic-bezier(0.2,0.8,0.2,1) infinite}
+.cc-ball__meta{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.cc-ball__in{opacity:0;animation:ccBallIn 9s cubic-bezier(0.2,0.8,0.2,1) infinite;animation-delay:calc(var(--i) * 60ms)}
+/* Linhas curvas de fundo: a de cima passa pelo selo "Só Pix e dinheiro" e some junto com ele; a de baixo passa pelo microfone. */
+.cc-orbit{position:absolute;box-sizing:border-box;border-radius:999px;pointer-events:none}
+.cc-orbit--meta{animation:ccOrbitOut 9s cubic-bezier(0.2,0.8,0.2,1) infinite;animation-delay:90ms}
+@keyframes ccOrbitOut{0%,39%{opacity:1}46%,92%{opacity:0}99%,100%{opacity:1}}
+.cc-meta{animation:ccMetaOut 9s cubic-bezier(0.2,0.8,0.2,1) infinite;animation-delay:calc(var(--i) * 45ms)}
+@keyframes ccBall{0%,40%{transform:scale(1)}48%,90%{transform:scale(1.18)}98%,100%{transform:scale(1)}}
+@keyframes ccBallSay{0%{opacity:0;transform:translateY(10px)}6%,37%{opacity:1;transform:none}43%,100%{opacity:0;transform:scale(0.86)}}
+@keyframes ccBallIn{0%,45%{opacity:0;transform:translateY(22px)}53%,87%{opacity:1;transform:none}91%,100%{opacity:0;transform:translateY(10px)}}
+@keyframes ccMetaOut{0%,39%{opacity:1;transform:none}46%,92%{opacity:0;transform:translateY(var(--up)) scale(0.8)}99%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.cc-orbit--meta,.cc-ball,.cc-ball__say,.cc-ball__in,.cc-meta,.cc-mic::before,.cc-mic::after,.cc-ball__swirl,.cc-ball__hue,.cc-ball__glint{animation:none}.cc-menu__bar,.cc-menu__item,.cc-menu__diamond{transition:none}.cc-menu__toggle--close:checked ~ .cc-menu__diamond,.cc-menu__toggle--open:checked ~ .cc-menu__backdrop,.cc-menu__toggle--open:checked ~ .cc-menu__diamond::after,.cc-menu__toggle--open:checked ~ .cc-menu__tip .cc-menu__tip-box{animation:none}.cc-menu__toggle--open:checked ~ .cc-menu__diamond{animation:none;transform:rotate(-45deg) scale(1.1)}.cc-menu__toggle--open:checked ~ .cc-menu__diamond .cc-menu__icon{animation:none;transform:rotate(0deg)}.cc-menu__toggle--close:checked ~ .cc-menu__diamond .cc-menu__icon{animation:none}}
+</style>
+<style>html{background:#2B1B0E}body{min-height:100vh;display:flex;align-items:center;justify-content:center}.cc-phone{border-radius:32px;overflow:hidden;flex:none}</style>
+</head>
+<body>
+<div class="cc-phone">
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; color: #2B1B0E; font-family: 'Montserrat', system-ui, sans-serif; background: radial-gradient(120% 58% at 50% 100%, #F7C352 0%, #FDE7A4 46%, #FFF6D9 100%)">
+<span class="cc-orbit cc-orbit--meta" aria-hidden="true" style="left: -343px; top: 502px; width: 1076px; height: 1076px; border: 1px solid rgba(181,54,12,0.09)"></span>
+<span class="cc-orbit" aria-hidden="true" style="left: -235px; top: 610px; width: 860px; height: 860px; border: 1px solid rgba(181,54,12,0.12)"></span>
+<div style="position: relative; z-index: 2; padding: 28px 24px 0; display: flex; flex-direction: column; align-items: center; text-align: center">
+<div style="align-self: stretch; text-align: left">
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #6A5230">Boa noite, Igor · Salvador</p>
+<h1 style="margin: 4px 0 0; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em">Onde comer hoje?</h1>
+<p style="margin: 4px 0 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 17px; line-height: 24px; font-weight: 500; color: #6A5230">Perto de você, o melhor pra hoje</p>
+</div>
+<a href="#" class="cc-ball" aria-label="Hoje é dia de Lambreta no Piauí. Abrir o prato" style="margin-top: 28px; width: 236px; height: 236px; box-sizing: border-box; border-radius: 999px; box-shadow: 0 2px 4px rgba(120,40,10,0.16), 0 12px 24px rgba(170,62,18,0.26), 0 32px 64px rgba(170,62,18,0.20); background: radial-gradient(75% 75% at 34% 28%, #f29a44 0%, #dc6a22 48%, #a03c12 100%); color: #ffffff; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<span class="cc-ball__bg" aria-hidden="true"><span class="cc-ball__hue cc-ball__hue--pimenta"></span><span class="cc-ball__hue cc-ball__hue--goiaba"></span><span class="cc-ball__swirl"></span><span class="cc-ball__glint"></span><span class="cc-ball__shade"></span></span>
+<span class="cc-ball__say">
+<span style="font-size: 17px; line-height: 22px; font-weight: 600; text-shadow: 0 1px 3px rgba(90,25,8,0.65)">Hoje é dia de</span>
+<span style="font-size: 38px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 1px 3px rgba(90,25,8,0.65)">Lambreta</span>
+<span style="font-size: 20px; line-height: 26px; font-weight: 600; text-shadow: 0 1px 3px rgba(90,25,8,0.65)">no Piauí</span>
+</span>
+<span class="cc-ball__meta" aria-hidden="true">
+<span class="cc-ball__in" style="--i: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: 0.02em; padding: 2px 8px; border-radius: 999px; background: #F2B544; color: #2B1B0E">Carro-chefe</span>
+<span class="cc-ball__in" style="--i: 1; margin-top: 5px; font-size: 22px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgba(90,25,8,0.65)">Lambreta</span>
+<span class="cc-ball__in" style="--i: 2; font-size: 12px; line-height: 16px; font-weight: 600; text-shadow: 0 1px 3px rgba(90,25,8,0.65)">Piauí · Pituba</span>
+<span class="cc-ball__in" style="--i: 3; margin-top: 7px; max-width: 168px; display: flex; align-items: flex-start; gap: 5px; text-align: left; font-size: 11px; line-height: 15px; text-shadow: 0 1px 3px rgba(90,25,8,0.65)"><svg width="12" height="12" viewBox="0 0 24 24" style="flex: none; margin-top: 1px"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="#F9D27A"></path></svg>“Sinistra, muito boa. Lugar referência.”</span>
+<span class="cc-ball__in" style="--i: 4; margin-top: 8px; font-size: 10px; line-height: 14px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: rgba(255,246,217,0.92); color: #8A4A00">Só Pix e dinheiro</span>
+<span class="cc-ball__in" style="--i: 5; margin-top: 8px; display: flex; align-items: center; gap: 2px; font-size: 11px; line-height: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(90,25,8,0.65)">Ver o prato<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+</span>
+</a>
+<span class="cc-meta" style="--i: 0; --up: -70px; margin-top: 16px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; padding: 2px 8px; border-radius: 4px; border: 1px solid #8A4A00; color: #8A4A00">Carro-chefe</span>
+<span class="cc-meta" style="--i: 1; --up: -90px; margin-top: 8px; font-size: 15px; line-height: 22px; font-weight: 600">Piauí <span style="font-weight: 400; color: #6A5230">· Pituba</span></span>
+<p style="margin: 8px 0 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; line-height: 22px"><b style="color: #B5360C; font-weight: 700">Porque</b> é petisco de boteco pra mesa grande</p>
+<span class="cc-meta" style="--i: 2; --up: -130px; margin-top: 12px; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(255,246,217,0.85); color: #8A4A00; font-size: 12px; line-height: 16px; font-weight: 600">Só Pix e dinheiro</span>
+<p class="cc-meta" style="--i: 3; --up: -160px; margin: 12px 0 0; display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: #6A5230"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="#8A4A00"></path></svg>“Sinistra, muito boa. Lugar referência.” · Igor</p>
+</div>
+<button type="button" class="cc-mic" aria-label="Falar com o concierge" style="position: absolute; left: 155px; top: 570px; width: 80px; height: 80px; padding: 0; border: 0; border-radius: 999px; background: #B5360C; box-shadow: 0 6px 16px rgba(181,54,12,0.38); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+<span style="position: absolute; left: 0; right: 0; top: 660px; text-align: center; font-size: 12px; line-height: 16px; color: #6A5230">Me pergunte qualquer coisa</span>
+<input type="radio" name="cc-menu" id="cc-menu-open" class="cc-menu__toggle cc-menu__toggle--open" aria-label="Abrir o menu">
+<input type="radio" name="cc-menu" id="cc-menu-close" class="cc-menu__toggle cc-menu__toggle--close" aria-label="Fechar o menu">
+<nav class="cc-menu__bar" aria-label="Navegação principal">
+<a href="#" class="cc-menu__item" aria-label="Concierge" aria-current="page" style="--i: 0; grid-column: 1"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B5360C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7M10 7h4"></path></svg></a>
+<a href="#" class="cc-menu__item" aria-label="Explorar" style="--i: 1; grid-column: 2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B1B0E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg></a>
+<a href="#" class="cc-menu__item" aria-label="Salvos" style="--i: 2; grid-column: 4"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B1B0E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></a>
+<a href="#" class="cc-menu__item" aria-label="Perfil" style="--i: 3; grid-column: 5"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B1B0E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></a>
+</nav>
+<label for="cc-menu-open" class="cc-menu__hit cc-menu__hit--open" title="Abrir o menu"></label>
+<label for="cc-menu-close" class="cc-menu__backdrop" title="Fechar o menu"></label>
+<a href="#" class="cc-menu__hit cc-menu__hit--new" aria-label="Novo relato"></a>
+<div class="cc-menu__tip" role="tooltip"><div class="cc-menu__tip-box"><div style="font-size: 13px; line-height: 18px; font-weight: 700">Novo relato</div><div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 12px; line-height: 16px; color: #E9CF86">Toque para contar como foi</div></div></div>
+<span class="cc-menu__diamond" aria-hidden="true"><span class="cc-menu__icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="overflow: visible"><g transform="rotate(-45 12 12)"><path d="M13.1 1.2C10.3 3.3 9.4 7.2 9.8 12.4H13.1Z" fill="#ffffff" stroke-width="1.2"></path><path d="M12 12.6V22.6" stroke-width="2.5"></path></g><g transform="rotate(45 12 12)"><path d="M9.1 1.4V6.6a2.9 2.9 0 0 0 5.8 0V1.4"></path><path d="M12 1.4V9.6"></path><path d="M12 9.6V22.6" stroke-width="2.5"></path></g></svg></span></span>
+</div>
+</div>
+</body>
+</html>
