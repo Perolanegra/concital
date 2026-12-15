@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, type ParamMap, convertToParamMap, provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/provide';
-import { BehaviorSubject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { CatalogFacade, type CatalogState } from '../../catalog/application/catalog.facade';
 import type { DishAtPlace } from '../../catalog/domain/catalog';
 import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
@@ -55,7 +55,8 @@ function render(id: string, state?: CatalogState): HTMLElement {
       provideRouter([]),
       provideIonicAngular(),
       { provide: CatalogFacade, useValue: facade },
-      { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(convertToParamMap({ id })) } },
+      // Como no outlet do Ionic: o paramMap só emite depois; a tela tem de nascer pelo snapshot.
+      { provide: ActivatedRoute, useValue: { paramMap: new Subject<ParamMap>(), snapshot: { paramMap: convertToParamMap({ id }) } } },
     ],
   });
   const fixture = TestBed.createComponent(PratoPage);
