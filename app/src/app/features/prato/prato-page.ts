@@ -105,7 +105,11 @@ const SHEET_STOPS = [0, SHEET_OPEN];
 export class PratoPage {
   private readonly catalog = inject(CatalogFacade);
   private readonly toasts = inject(ToastController);
-  private readonly dishId = toSignal(inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')), { requireSync: true });
+  private readonly route = inject(ActivatedRoute);
+  /** O id do prato na rota. No outlet do Ionic o paramMap não emite na hora: o valor inicial vem do snapshot. */
+  private readonly dishId = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
+    initialValue: this.route.snapshot.paramMap.get('id') ?? '',
+  });
 
   protected readonly sheetOpenAt = SHEET_OPEN;
   protected readonly sheetStops = SHEET_STOPS;
