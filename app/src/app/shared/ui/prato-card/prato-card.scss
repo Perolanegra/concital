@@ -20,17 +20,18 @@
 }
 
 :host(:active) {
-  background-color: var(--surface);
+  background-color: var(--soft);
 }
 
 .cc-prato-card {
+  // A frase do concierge, na fonte de acento; "Porque" em destaque.
   &__why {
     margin: 0;
-    font: var(--text-body);
+    font: var(--text-why);
   }
 
   &__lead {
-    color: var(--mar);
+    color: var(--destaque);
     font-weight: 600;
   }
 
@@ -57,9 +58,9 @@
     align-self: flex-start;
     margin-bottom: var(--space-2);
     padding: 3px 8px;
-    border: 1px solid var(--mar);
+    border: 1px solid var(--dende);
     border-radius: var(--radius-xs);
-    color: var(--mar);
+    color: var(--dende);
     font: var(--text-label);
     letter-spacing: 0.02em;
   }
@@ -91,9 +92,9 @@
     width: 112px;
     height: 112px;
     border-radius: var(--radius-sm);
-    background: var(--mar-soft);
-    color: var(--mar);
-    font: var(--text-label);
+    background: var(--soft);
+    color: var(--dende);
+    font: 600 12px/16px var(--font-sans);
   }
 
   &__foot {
@@ -123,7 +124,7 @@
     border: 1px solid var(--aviso-line);
     border-radius: var(--radius-xs);
     color: var(--aviso);
-    font: var(--text-label);
+    font: 600 12px/16px var(--font-sans);
     letter-spacing: 0.02em;
   }
 }

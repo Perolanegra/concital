@@ -4,10 +4,12 @@
   "namespace": "Concital",
   "files": [
     "components/CampoResposta/README.md",
+    "components/Chip/README.md",
     "components/Microfone/README.md",
     "components/NavFlutuante/README.md",
     "components/PratoCard/README.md",
     "components/Relato/README.md",
+    "components/RelatoDestaque/README.md",
     "components/bundle.css",
     "tokens.css"
   ],
@@ -19,6 +21,11 @@
       "summary": "Campo de texto com os botões dentro dele, no rodapé do painel de relatos, ocupando a largura toda."
     },
     {
+      "name": "Chip",
+      "group": "Conteúdo",
+      "summary": "Pílulas curtas de informação no detalhe do prato."
+    },
+    {
       "name": "Microfone",
       "group": "Concierge",
       "summary": "O jeito principal de falar com o concierge."
@@ -26,7 +33,7 @@
     {
       "name": "NavFlutuante",
       "group": "Navegação",
-      "summary": "Menu principal solto da borda, a 16 px das laterais e 20 px do fundo: Concierge, Explorar, Salvos e Perfil."
+      "summary": "Menu principal solto da borda, a 24 px das laterais e 20 px do fundo: Concierge, Explorar, Salvos e Perfil."
     },
     {
       "name": "PratoCard",
@@ -37,6 +44,11 @@
       "name": "Relato",
       "group": "Comunidade",
       "summary": "Um post no painel de relatos de um prato, que sobe de baixo para cima (sheet do Ionic) ao tocar no relato com mais estrelas."
+    },
+    {
+      "name": "RelatoDestaque",
+      "group": "Comunidade",
+      "summary": "O relato com mais estrelas na tela de detalhe do prato. É um ponto flutuante clicável: tocar nele abre o painel de relatos (sheet)."
     }
   ],
   "assetGroups": []

@@ -84,7 +84,8 @@ src/app/
   (`features`) leem facades e não conhecem infraestrutura.
 - **Providers por contexto:** cada contexto expõe um `provide<Contexto>()` (ex.: `provideCatalog()`),
   registrado na rota que o usa, carregada sob demanda, e não no `app.config.ts`. O bundle inicial fica
-  enxuto (orçamento do Angular: 500 KB).
+  enxuto (orçamento do Angular: aviso em 520 KB; subiu de 500 KB com o design system v2, cujo `tokens.css`
+  global ficou maior, e 2 KB não justificavam cortar a fonte única).
 - **Tipagem:** `strict` do TypeScript e do template; tipos de retorno explícitos em métodos públicos;
   uniões discriminadas para estados (`{ status: 'loading' } | { status: 'ready', … } | { status: 'error', … }`).
 

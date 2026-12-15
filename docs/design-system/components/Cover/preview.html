@@ -4,22 +4,22 @@
 <head>
 <meta charset="utf-8">
 <title>Concital</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
   html, body { margin:0; height:100%; }
   body { background:var(--surface); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
   .cover { position:relative; width:960px; height:288px; overflow:hidden; }
   .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
   .art svg { display:block; width:480px; height:288px; }
-  .brand { fill:var(--mar); }
-  .tint { fill:var(--mar-soft); }
+  .brand { fill:var(--destaque); }
+  .tint { fill:var(--surface-raised); }
   .deep { fill:var(--ink); }
-  .signal { fill:var(--aviso); }
+  .signal { fill:var(--dende); }
   .blk { rx:var(--radius-lg); }
   .sig { rx:var(--radius-xs); }
-  .wave { fill:var(--mar); }
-  .wave.cut { fill:var(--mar-soft); }
-  [data-theme="dark"] .tint { fill:var(--line); }
+  .wave { fill:var(--destaque); }
+  .wave.cut { fill:var(--soft); }
+  
   .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
   .name { margin:0; font-family:var(--font-display); font-size:96px; line-height:.92; font-weight:600; letter-spacing:-.01em; color:var(--ink); }
   .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
@@ -30,9 +30,9 @@
 <div class="art" aria-hidden="true">
 <svg viewBox="0 0 480 288" width="480" height="288">
 <!--
-  blocks      mar 168x248 bled off the top (the one brand hue, largest) · mar-soft 128x144 (the tint) · ink 144x192 bleeding off the right edge · aviso 64x16 once (it only means bom saber) — about 30% of 960x288
+  blocks      destaque 168x248 bled off the top (dendê, the action hue, largest) · surface-raised 128x144 (the azulejo tint) · ink 144x192 bleeding off the right edge · dende 64x16 once (the deeper dendê) — about 30% of 960x288
   arrangement one tall mar slab with satellites, bottoms on one line space-8 above the edge, space-4 gutters
-  pattern     waves, from "o azul do mar de Salvador": half-discs of radius space-3 at a space-6 pitch, two rows on the ink block in mar, three cut into the slab in mar-soft
+  pattern     waves, from the sea of Salvador seen past the azulejos: half-discs of radius space-3 at a space-6 pitch, two rows on the ink block in destaque, three cut into the slab in dende-soft
   scales      sides in space-2 multiples; gutters space-4; pitch space-6; block corners radius-lg; signal rx radius-sm (half of its 16 height)
 -->
 <rect class="brand blk" x="24" y="-16" width="168" height="272" rx="20"/>

@@ -1,0 +1,13 @@
+// Fundo das telas (design system, classe .cc-screen do bundle): degradê subindo do canto de baixo à direita
+// para o de cima à esquerda, com um calor de dendê no canto. É o único degradê de fundo. O claro, ainda em
+// ajuste no design system, usa o fundo liso.
+:root,
+[data-theme='noite'] {
+  --screen-background:
+    radial-gradient(85% 55% at 100% 100%, rgba(246, 178, 60, 0.16) 0%, rgba(246, 178, 60, 0) 70%),
+    linear-gradient(to top left, #2b57b2 0%, #17377d 38%, #0f2760 68%, #0a1c47 100%);
+}
+
+[data-theme='claro'] {
+  --screen-background: var(--surface);
+}

@@ -1,23 +1,31 @@
-// Variáveis do Ionic apontando para os tokens do design system (tabela no README de
+// Variáveis do Ionic apontando para os tokens do design system (tabela "Como usar no app" no README de
 // docs/design-system). É o único lugar que liga as duas coisas.
 :root,
-[data-theme='light'] {
-  --ion-color-primary: var(--mar);
-  // O Ionic usa a versão RGB em transparências; não dá para derivar de var(), então fica o número de --mar.
-  --ion-color-primary-rgb: 21, 112, 184;
-  --ion-color-primary-contrast: var(--on-mar);
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: color-mix(in srgb, var(--mar) 88%, black);
-  --ion-color-primary-tint: color-mix(in srgb, var(--mar) 90%, white);
+[data-theme='noite'],
+[data-theme='claro'] {
+  --ion-color-primary: var(--destaque);
+  --ion-color-primary-contrast: var(--on-destaque);
+  --ion-color-primary-shade: color-mix(in srgb, var(--destaque) 88%, black);
+  --ion-color-primary-tint: color-mix(in srgb, var(--destaque) 90%, white);
+  --ion-color-secondary: var(--dende);
 
   --ion-background-color: var(--surface);
   --ion-text-color: var(--ink);
   --ion-card-background: var(--surface-raised);
-  --ion-border-color: var(--line);
+  --ion-border-color: var(--divider);
   --ion-font-family: var(--font-sans);
 }
 
-[data-theme='dark'] {
-  --ion-color-primary-rgb: 111, 179, 232;
-  --ion-color-primary-contrast-rgb: 11, 22, 32;
+// O Ionic usa a versão RGB em transparências, que não dá para derivar de var(): ficam os números dos tokens.
+:root,
+[data-theme='noite'] {
+  color-scheme: dark;
+  --ion-color-primary-rgb: 246, 178, 60; // --destaque (dendê)
+  --ion-color-primary-contrast-rgb: 16, 40, 94; // --on-destaque
+}
+
+[data-theme='claro'] {
+  color-scheme: light;
+  --ion-color-primary-rgb: 29, 79, 168; // --destaque (azulejo)
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
 }

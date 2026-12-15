@@ -30,7 +30,7 @@ O concierge sugere de 3 a 5 opções, explica cada uma e só recomenda o que est
 
 ## Pontos de atenção (plano × design system × planilha)
 
-- **Cores:** o plano propunha fundo areia (`#F6F1E9`) e azul `#1F5F8B`, a validar. O design system fechou em **azul e branco**: fundo `#F7FAFC`, destaque `--mar` `#1570B8`, com tema escuro. Vale o do design system.
+- **Cores e fontes:** o design system v2 (dezembro de 2026) fechou em **Azulejo à noite**: tema padrão escuro, azul profundo (`--surface` `#10285E`) com fundo em degradê, dendê (`--destaque` `#F6B23C`) como cor de ação, Montserrat como fonte principal e Plus Jakarta Sans como acento. O tema claro ainda está em ajuste. Vale o do design system, não as cores do plano. Telas de referência em `docs/design-system/telas/`.
 - **Microfone:** no design system, falar é o jeito principal de usar o concierge. O plano fala em campo de conversa e não define voz. Falta decidir como a fala vira texto (no aparelho ou no servidor).
 - **Relatos com estrelas e respostas:** o design system tem estrelas nos relatos e respostas citadas. O ranking público por estrelas, que o plano deixa para depois, é dos lugares, não dos relatos.
 - **Planilha incompleta:** só veio a aba Pratos. O modelo de dados pede uma tabela Lugar (apelidos, bairro, endereço, pagamento, bom saber), que estaria na aba Lugares, mas ela não veio. O plano também lista bairros em branco e o endereço do Gilson's como pendentes.

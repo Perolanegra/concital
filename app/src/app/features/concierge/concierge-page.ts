@@ -2,13 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IonContent } from '@ionic/angular/ion-content';
 import { ToastController } from '@ionic/angular/toast-controller';
-import { interval } from 'rxjs';
+import { distinctUntilChanged, interval, map, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { Microfone } from '../../shared/ui/microfone/microfone';
 import { PratoCard } from '../../shared/ui/prato-card/prato-card';
+import { salutationAt } from './salutation';
 
 /** As sugestões trocam sozinhas neste intervalo (design system). */
 const ROTATE_MS = 5000;
+/** A saudação confere a hora a cada minuto. */
+const SALUTATION_MS = 60_000;
 
 /**
  * Tela inicial: o concierge. Enquanto a IA não escolhe (Fase 4), as sugestões são os carros-chefes do
@@ -23,8 +26,9 @@ const ROTATE_MS = 5000;
     <ion-content>
       <div class="page">
         <header class="concierge-page__intro">
-          <h1 class="concierge-page__display">O que vai ser hoje?</h1>
-          <p class="concierge-page__subtitle">O prato certo no lugar certo, em Salvador</p>
+          <p class="concierge-page__greeting">{{ greeting() }}</p>
+          <h1 class="concierge-page__display">Onde comer hoje?</h1>
+          <p class="concierge-page__subtitle">Perto de você, o melhor pra hoje</p>
         </header>
         @if (current(); as item) {
           @for (shown of [item]; track shown.dish.id) {
@@ -44,6 +48,20 @@ export class ConciergePage {
   private readonly toasts = inject(ToastController);
   /** Quantas trocas já houve: um fluxo do tempo, não um setInterval. */
   private readonly tick = toSignal(interval(ROTATE_MS), { initialValue: 0 });
+  /** Bom dia, boa tarde ou boa noite, acompanhando o relógio. */
+  private readonly salutation = toSignal(
+    timer(SALUTATION_MS, SALUTATION_MS).pipe(
+      map(() => salutationAt(new Date())),
+      distinctUntilChanged(),
+    ),
+    { initialValue: salutationAt(new Date()) },
+  );
+
+  /** "Boa noite · Salvador". O nome da pessoa entra aqui quando houver login. */
+  protected readonly greeting = computed(() => {
+    const city = this.catalog.city();
+    return city ? `${this.salutation()} · ${city}` : this.salutation();
+  });
 
   protected readonly current = computed(() => {
     const list = this.catalog.signatures();

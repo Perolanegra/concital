@@ -28,6 +28,7 @@ describe('CatalogFacade', () => {
     expect(facade.items()).toEqual([]);
     source.next(toCatalog(dto));
     expect(facade.state().status).toBe('ready');
+    expect(facade.city()).toBe('Salvador');
     expect(facade.signatures().map((i) => i.dish.name)).toEqual(['Lambreta']);
     expect(facade.items()[0]?.dish.topReport()?.text).toBe('Sinistra.');
   });

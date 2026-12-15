@@ -25,6 +25,11 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
     - `provideCatalog()`, registrado na rota das telas (fora do bundle inicial).
   - **Telas** em `src/app/features/`. O Concierge troca as sugestões com `interval()` em signal.
   - **CSS em BEM** (`cc-prato-card__dish`, `cc-nav__link[aria-current]`, `concierge-page__mic`).
+  - **Design system v2 aplicado** (Azulejo à noite):
+    - tema noite como padrão (`data-theme="noite"`), Montserrat e Plus Jakarta Sans;
+    - fundo em degradê parado no shell;
+    - menu de vidro que respira, microfone translúcido com ondas;
+    - Concierge com saudação pela hora ("Boa noite · Salvador", um `timer` do RxJS em signal).
   - **Catálogo semente:** `npm run seed` gera `public/catalogo/salvador.json` a partir do CSV. O que o CSV
     não tem fica `null`.
   - **Testes:** `npm test` (10, Vitest: domínio, mapper, facade e card) e `npm run test:scripts` (4, o
@@ -50,12 +55,12 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
 ## Próximo
 
 1. **Login:** JWT próprio + argon2id (modelo DepiRoll), preenchendo o `app.current_user` do RLS.
-2. **Fase 3, catálogo navegável:**
-   - detalhe do prato (relatos, preço, porção, lugar, listas; salvar e "fui");
+2. **Fase 3, catálogo navegável** (referência visual em `docs/design-system/telas/`):
+   - detalhe do prato (`detalhe-do-prato.png`: Chip, RelatoDestaque, seções Endereço e Fotos da galera; salvar e "fui");
    - detalhe do lugar;
    - filtros do Explorar por bairro, lista e tipo;
    - salvar com vibração (Haptics).
-3. **Painel de relatos** (sheet do Ionic, componentes Relato e CampoResposta do design system).
+3. **Painel de relatos** (`relatos.png`: sheet do Ionic, Relato e CampoResposta, ordenar por Mais estrelas / Recentes).
 
 ## Bloqueios
 

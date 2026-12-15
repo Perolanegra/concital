@@ -34,6 +34,8 @@ export class CatalogFacade {
     return s.status === 'ready' ? s.catalog : null;
   });
 
+  /** A cidade do catálogo (null enquanto carrega). */
+  readonly city = computed(() => this.catalog()?.city ?? null);
   /** Todos os pares prato + lugar. */
   readonly items = computed(() => this.catalog()?.items ?? NO_ITEMS);
   /** Os carros-chefes. */

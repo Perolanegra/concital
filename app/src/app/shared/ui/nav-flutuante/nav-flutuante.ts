@@ -23,17 +23,18 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     </nav>
   `,
   styles: `
-    // Bloco cc-nav (BEM). O host só posiciona o menu, solto da borda.
+    // Bloco cc-nav (BEM). O host só posiciona o menu, solto da borda: 24 px das laterais e 20 px do fundo.
     :host {
       position: fixed;
-      left: var(--space-4);
-      right: var(--space-4);
+      left: var(--space-6);
+      right: var(--space-6);
       bottom: calc(20px + env(safe-area-inset-bottom));
       z-index: 10;
       display: flex;
       justify-content: center;
     }
 
+    // Pílula translúcida com desfoque: o fundo passa através dela. A sombra respira a cada 4,5 s.
     .cc-nav {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -43,23 +44,24 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       max-width: 420px;
       height: 60px;
       padding: 6px;
-      background: var(--mar-soft);
-      border: 1px solid var(--mar-line);
-      border-radius: 10px;
-      box-shadow: var(--shadow-card);
+      background: var(--glass-nav);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-float);
+      animation: cc-nav-breath 4.5s ease-in-out infinite;
 
       &__link {
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: var(--radius-sm);
-        color: var(--mar);
-        transition: background-color 160ms ease, color 160ms ease;
+        border-radius: var(--radius-pill);
+        color: var(--destaque);
+        transition: background-color 160ms ease;
 
-        // Estado pelo atributo ARIA, sem classe duplicada.
+        // Item ativo: círculo translúcido, sem contorno nem bloco cheio. Estado pelo atributo ARIA.
         &[aria-current='page'] {
-          background: var(--mar);
-          color: var(--on-mar);
+          background: var(--tint-destaque);
         }
       }
 
@@ -69,6 +71,16 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         stroke-width: 1.75;
         stroke-linecap: round;
         stroke-linejoin: round;
+      }
+    }
+
+    @keyframes cc-nav-breath {
+      0%,
+      100% {
+        box-shadow: var(--shadow-float);
+      }
+      50% {
+        box-shadow: var(--shadow-float-peak);
       }
     }
   `,

@@ -1,13 +1,13 @@
 // Tokens do design system: a fonte única é docs/design-system/tokens.css (não copie os valores).
 @use '../../docs/design-system/tokens';
 
-// Ionic (standalone): o núcleo e os utilitários usados.
+// Ionic: o núcleo e a estrutura. A tipografia do Ionic fica de fora: todo texto vem dos tokens.
 @use '@ionic/angular/css/core';
 @use '@ionic/angular/css/normalize';
 @use '@ionic/angular/css/structure';
-@use '@ionic/angular/css/typography';
 
 @use './theme/ionic';
+@use './theme/screen';
 
 body {
   font-family: var(--font-sans);
@@ -16,7 +16,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-// Foco do teclado: 2px de mar com 2px de folga (design system).
+// Foco do teclado: 2px de destaque com 2px de folga (design system).
 :where(a, button, input, [tabindex]):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;

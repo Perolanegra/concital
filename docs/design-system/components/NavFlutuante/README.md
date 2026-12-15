@@ -1,5 +1,9 @@
 # NavFlutuante
 
-Menu principal solto da borda, a 16 px das laterais e 20 px do fundo: Concierge, Explorar, Salvos e Perfil. Só ícones de contorno, sem texto; cada link tem `aria-label`.
+Menu principal solto da borda, a 24 px das laterais e 20 px do fundo: Concierge, Explorar, Salvos e Perfil. Só ícones de contorno em `destaque`, sem texto; cada link tem `aria-label`.
 
-Fundo `mar-soft`, borda `mar-line`, cantos de 10 px e `shadow-card`. O item ativo é um bloco `mar` cheio com o ícone em `on-mar`; os outros ficam em `mar` sobre o fundo claro.
+**Pílula translúcida.** Fundo `glass-nav` com 14 px de desfoque por trás, sem borda e sem degradê, cantos `radius-pill`. Parece parte da tela: o fundo passa através dele.
+
+**Item ativo:** círculo `tint-destaque` atrás do ícone, como o microfone. Sem contorno e sem bloco cheio.
+
+**Respiração:** a sombra vai de `shadow-float` a `shadow-float-peak` e volta, em 4,5 s, com um brilho leve de dendê no pico. Mostra que o menu está vivo e tocável sem pulsar. Com "reduzir movimento" ligado, fica parada em `shadow-float`.

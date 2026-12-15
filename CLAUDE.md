@@ -44,7 +44,7 @@ mudar telas, dados ou o concierge.
 - **App:** Angular 21 + Ionic + Capacitor. **Backend:** Go + Postgres. **IA:** Claude API só no backend; a
   chave nunca vai para o app.
 - **Design system é a fonte das cores, fontes e medidas:** use os tokens de `docs/design-system/tokens.css`
-  como variáveis CSS com o mesmo nome (`--mar`, `--surface`, `--radius-md`...). As variáveis do Ionic apontam
+  como variáveis CSS com o mesmo nome (`--destaque`, `--surface`, `--radius-md`...). As variáveis do Ionic apontam
   para eles, num lugar só (tabela no README do design system). Nada de cor ou medida solta no código.
 - **Movimento:** anime só `transform` e `opacity`; 160 ms para toque, 240–320 ms para entradas, curva
   `cubic-bezier(0.2, 0.8, 0.2, 1)`; respeite "reduzir movimento"; vibração leve (Haptics) só ao dar estrela

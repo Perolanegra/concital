@@ -12,7 +12,7 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
         <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
       </svg>
     </button>
-    <p class="cc-mic__hint">Toque e fale o que você quer</p>
+    <p class="cc-mic__hint">Me pergunte alguma coisa</p>
   `,
   styles: `
     // Bloco cc-mic (BEM): as regras do bloco no :host, que leva a classe.
@@ -24,34 +24,44 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
     }
 
     .cc-mic {
+      // Parte da tela, não um botão colado: preenchimento translúcido, sem contorno nem relevo.
       &__button {
         position: relative;
+        isolation: isolate;
         display: flex;
         align-items: center;
         justify-content: center;
         width: 72px;
         height: 72px;
         padding: 0;
-        border: 1.5px solid var(--mar);
+        border: none;
         border-radius: var(--radius-pill);
-        background: var(--surface-raised);
-        color: var(--mar);
+        background: var(--tint-destaque);
+        color: var(--destaque);
         cursor: pointer;
+        transition: filter 200ms ease;
 
-        // Dois anéis que se expandem e somem (design system).
+        // No toque, o círculo esquenta um pouco.
+        &:hover,
+        &:active {
+          filter: brightness(1.25);
+        }
+
+        // Duas ondas preenchidas que saem dele e somem (2,8 s, uma a cada 1,4 s), sem linha.
         &::before,
         &::after {
           content: '';
           position: absolute;
-          inset: -1.5px;
-          border: 1.5px solid var(--mar);
+          inset: 0;
+          z-index: -1;
           border-radius: var(--radius-pill);
-          animation: cc-mic-pulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+          background: var(--tint-destaque);
+          animation: cc-mic-pulse 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
           pointer-events: none;
         }
 
         &::after {
-          animation-delay: 1.2s;
+          animation-delay: 1.4s;
         }
       }
 
@@ -73,10 +83,10 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
     @keyframes cc-mic-pulse {
       from {
         transform: scale(1);
-        opacity: 0.55;
+        opacity: 1;
       }
       to {
-        transform: scale(1.7);
+        transform: scale(1.6);
         opacity: 0;
       }
     }

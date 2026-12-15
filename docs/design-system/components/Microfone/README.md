@@ -1,5 +1,7 @@
 # Microfone
 
-O jeito principal de falar com o concierge. Um botão redondo de 72 px, contorno `mar` de 1,5 px, centralizado, com a frase "Toque e fale o que você quer" embaixo em `ink-muted`.
+O jeito principal de falar com o concierge. Um círculo de 72 px, centralizado, com a frase "Me pergunte alguma coisa" embaixo em `ink-muted`.
 
-**Posição fixa** acima do menu flutuante: não acompanha a altura do card de cima. Dois anéis em `mar` se expandem e somem sem parar (2,4 s, um a cada 1,2 s) para chamar o toque; com "reduzir movimento" ligado, ficam parados.
+**Parte da tela, não um botão colado.** Sem contorno e sem relevo: fundo `tint-destaque` (dendê translúcido), com o degradê da tela aparecendo por trás, e o ícone em `destaque`. No hover ou toque, o círculo esquenta um pouco.
+
+**Posição fixa** acima do menu flutuante: não acompanha a altura do card de cima. Duas ondas preenchidas em `tint-destaque` saem dele e somem (2,8 s, uma a cada 1,4 s), sem linha; com "reduzir movimento" ligado, ficam paradas.
