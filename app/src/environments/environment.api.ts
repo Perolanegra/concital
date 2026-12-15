@@ -4,4 +4,5 @@ import type { Environment } from './environment.model';
 export const environment: Environment = {
   production: false,
   catalogUrl: 'api/v1/catalog',
+  apiUrl: 'api/v1',
 };

@@ -1,4 +1,5 @@
-import { optionalText, requiredText } from './domain-error';
+import { optionalText, requiredText } from '../../shared/domain-error';
+import { type Rating, ratingOf } from './rating';
 import type { Report } from './report';
 
 /** Como o painel de relatos ordena a lista. */
@@ -44,6 +45,11 @@ export class Dish {
       [...props.listIds],
       [...props.reports],
     );
+  }
+
+  /** A nota média do prato. */
+  rating(): Rating | null {
+    return ratingOf(this.reports);
   }
 
   /** O relato que aparece no card: o com mais estrelas (o primeiro, no empate). */
