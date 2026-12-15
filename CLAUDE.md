@@ -72,6 +72,8 @@ fim de cada fase.
 - **Merge:** rebase quando os commits estão limpos; squash quando há commits de ruído. Merge commit, nunca.
 - **A CI roda em cada PR** pelo Nx (`nx affected -t vet test build`): só o que a mudança afetou, com cache. Não
   precisa rodar o build antes de abrir o PR.
+- **Prévia no GitHub Pages:** cada PR que passa na CI ganha o link da versão buildada, comentado no próprio PR
+  (`/concital/pr-preview/pr-<número>/`); o merge na `main` publica a versão oficial em `/concital/`.
 - **Nx na raiz** (`npm install` na raiz, uma vez): projetos `app`, `api` e `design-system` (mudar os tokens afeta o
   app). Ex.: `npx nx test app`, `npx nx serve api`, `npm run affected`.
 - **O Claude** abre o PR e nunca faz o merge.

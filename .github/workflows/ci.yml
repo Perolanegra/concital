@@ -1,10 +1,16 @@
 # Verificação de cada pull request para a main, pelo Nx: só roda o que a mudança afetou (app, API ou os dois),
 # com o cache do Nx guardado entre execuções. O merge na main só deve acontecer com a CI passando.
+#
+# Publicação no GitHub Pages (branch gh-pages):
+# - cada PR que passa na CI ganha uma prévia do app em /concital/pr-preview/pr-<número>/, com o link comentado no PR;
+#   a prévia some quando o PR fecha;
+# - cada merge na main publica a versão oficial na raiz, /concital/.
 name: CI
 
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
 
@@ -23,6 +29,7 @@ env:
 jobs:
   affected:
     name: Nx affected (vet, test, build)
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,3 +60,65 @@ jobs:
         run: npx nx show projects --affected
       - name: Vet, testes e build do que mudou
         run: npx nx affected -t vet test build --output-style=static
+
+  # Prévia do PR: o app buildado com o endereço da pasta do PR. Ao fechar o PR, a mesma action apaga a pasta.
+  preview:
+    name: Prévia do PR (GitHub Pages)
+    needs: affected
+    if: always() && github.event_name == 'pull_request' && (github.event.action == 'closed' || needs.affected.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: pages-preview-${{ github.event.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: github.event.action != 'closed'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Build do app para a pasta do PR
+        if: github.event.action != 'closed'
+        working-directory: app
+        run: |
+          npm ci
+          npx ng build --base-href "/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/"
+      - uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: app/dist/app/browser
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto
+
+  # Versão oficial: cada push na main (o merge de um PR) publica na raiz do Pages, sem tocar nas prévias.
+  deploy:
+    name: Publicar a main (GitHub Pages)
+    needs: affected
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pages-main
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Build do app para a raiz do Pages
+        working-directory: app
+        run: |
+          npm ci
+          npx ng build --base-href "/${{ github.event.repository.name }}/"
+          # Recarregar numa rota (ex.: /concital/prato/…) cai no 404 do Pages: ele devolve o app, que abre a rota.
+          cp dist/app/browser/index.html dist/app/browser/404.html
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: app/dist/app/browser
+          branch: gh-pages
+          clean-exclude: pr-preview/
