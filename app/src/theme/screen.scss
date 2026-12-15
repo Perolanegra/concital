@@ -1,13 +1,10 @@
-// Fundo das telas (design system, classe .cc-screen do bundle): degradê subindo do canto de baixo à direita
-// para o de cima à esquerda, com um calor de dendê no canto. É o único degradê de fundo. O claro, ainda em
-// ajuste no design system, usa o fundo liso.
-:root,
-[data-theme='noite'] {
-  --screen-background:
-    radial-gradient(85% 55% at 100% 100%, rgba(246, 178, 60, 0.16) 0%, rgba(246, 178, 60, 0) 70%),
-    linear-gradient(to top left, #2b57b2 0%, #17377d 38%, #0f2760 68%, #0a1c47 100%);
-}
+// Fundo das telas (design system, classe .cc-screen do bundle): manteiga em cima, milho no meio e sol embaixo,
+// onde ficam o microfone e o menu.
+:root {
+  --screen-background: radial-gradient(120% 58% at 50% 100%, var(--surface-sun) 0%, var(--surface) 46%, var(--surface-raised) 100%);
 
-[data-theme='claro'] {
-  --screen-background: var(--surface);
+  // Do fundo da tela ao losango do menu: 44 px, que já incluem a barra do iPhone (34 px).
+  --menu-inset: max(44px, calc(env(safe-area-inset-bottom) + 10px));
+  // Até a ponta de cima do losango, que passa 13 px do quadrado de 60 px. As telas reservam este espaço no fim.
+  --menu-space: calc(var(--menu-inset) + var(--size-losango) + 13px);
 }

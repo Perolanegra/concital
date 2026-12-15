@@ -64,7 +64,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
       }
 
       &__quote-author {
-        color: var(--destaque);
+        color: var(--ink);
         font-weight: 600;
       }
 

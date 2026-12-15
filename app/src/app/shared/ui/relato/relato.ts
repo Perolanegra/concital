@@ -62,7 +62,7 @@ const DATE = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', 
         height: 32px;
         border-radius: var(--radius-pill);
         background: var(--soft);
-        color: var(--destaque);
+        color: var(--ink);
         font: 600 13px/18px var(--font-sans);
       }
 

@@ -15,6 +15,8 @@ A bola é o concierge. Onde ele fala, ouve, pensa ou sugere, ela aparece: grande
 
 **Texto dentro da bola.** Sempre em `on-bola` com `shadow-bola-texto`, centralizado. Só cabe texto na bola de 236 px; a média e a pequena não levam texto.
 
+**Nome comprido.** Acima de 16 letras ("Comida baiana (no geral)"), o prato cai de 38 para 30 px e o lugar de 20 para 17 px, para caber no círculo. O relato dentro da bola vai até três linhas.
+
 **Contraste: pendente.** Sobre as partes claras do degradê atual, o branco fica abaixo de 4,5:1 (perto de 3:1 no meio da bola). O prato, em 38 px, passa pela regra de texto grande; as linhas menores, não. O fundo definitivo precisa de um meio mais escuro, perto de `bola-sombra`, para o texto pequeno passar.
 
 **Movimento.** Só `transform` e opacidade. Com "reduzir movimento" ligado, a bola fica parada no degradê base.

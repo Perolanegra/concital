@@ -1,13 +1,17 @@
 // Variáveis do Ionic apontando para os tokens do design system (tabela "Como usar no app" no README de
 // docs/design-system). É o único lugar que liga as duas coisas.
-:root,
-[data-theme='noite'],
-[data-theme='claro'] {
+:root {
+  color-scheme: light;
+
   --ion-color-primary: var(--destaque);
   --ion-color-primary-contrast: var(--on-destaque);
   --ion-color-primary-shade: color-mix(in srgb, var(--destaque) 88%, black);
   --ion-color-primary-tint: color-mix(in srgb, var(--destaque) 90%, white);
   --ion-color-secondary: var(--dende);
+
+  // O Ionic usa a versão RGB em transparências, que não dá para derivar de var(): ficam os números dos tokens.
+  --ion-color-primary-rgb: 181, 54, 12; // --destaque
+  --ion-color-primary-contrast-rgb: 255, 255, 255; // --on-destaque
 
   --ion-background-color: var(--surface);
   --ion-text-color: var(--ink);
@@ -16,16 +20,10 @@
   --ion-font-family: var(--font-sans);
 }
 
-// O Ionic usa a versão RGB em transparências, que não dá para derivar de var(): ficam os números dos tokens.
-:root,
-[data-theme='noite'] {
-  color-scheme: dark;
-  --ion-color-primary-rgb: 246, 178, 60; // --destaque (dendê)
-  --ion-color-primary-contrast-rgb: 16, 40, 94; // --on-destaque
-}
-
-[data-theme='claro'] {
-  color-scheme: light;
-  --ion-color-primary-rgb: 29, 79, 168; // --destaque (azulejo)
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
+// Avisos rápidos: o mesmo visual do balão de dica do menu.
+ion-toast {
+  --background: var(--ink);
+  --color: var(--on-ink);
+  --border-radius: var(--radius-lg);
+  --box-shadow: var(--shadow-tip);
 }

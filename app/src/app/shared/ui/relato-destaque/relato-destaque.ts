@@ -3,7 +3,7 @@ import type { Report } from '../../../catalog/domain/report';
 
 /**
  * RelatoDestaque (design system): o relato com mais estrelas no detalhe do prato. O card inteiro é o toque e
- * abre o painel de relatos. O único componente com degradê.
+ * abre o painel de relatos. Além da bola, o único componente com degradê.
  */
 @Component({
   selector: 'app-relato-destaque',
@@ -45,11 +45,11 @@ import type { Report } from '../../../catalog/domain/report';
       border-radius: var(--radius-xl);
       color: var(--ink);
       background:
-        linear-gradient(135deg, rgba(246, 178, 60, 0.2) 0%, rgba(246, 178, 60, 0.06) 38%, rgba(255, 255, 255, 0.04) 100%),
+        linear-gradient(135deg, color-mix(in srgb, var(--dende-fill) 20%, transparent) 0%, color-mix(in srgb, var(--dende-fill) 6%, transparent) 38%, transparent 100%),
         var(--surface-raised);
       box-shadow:
         var(--shadow-card),
-        inset 0 0 0 1px rgba(246, 178, 60, 0.18);
+        inset 0 0 0 1px color-mix(in srgb, var(--dende-fill) 18%, transparent);
       cursor: pointer;
       transition:
         transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -62,7 +62,7 @@ import type { Report } from '../../../catalog/domain/report';
       transform: translateY(-2px);
       box-shadow:
         var(--shadow-card-hover),
-        inset 0 0 0 1px rgba(246, 178, 60, 0.3);
+        inset 0 0 0 1px color-mix(in srgb, var(--dende-fill) 30%, transparent);
     }
 
     :host(:active) {
@@ -94,7 +94,7 @@ import type { Report } from '../../../catalog/domain/report';
 
       &__star {
         fill: var(--dende-fill);
-        stroke: var(--dende-fill);
+        stroke: var(--dende);
         stroke-width: 1.5;
         stroke-linejoin: round;
       }
@@ -119,7 +119,7 @@ import type { Report } from '../../../catalog/domain/report';
         height: 28px;
         border-radius: var(--radius-pill);
         background: var(--soft);
-        color: var(--destaque);
+        color: var(--ink);
         font: 600 12px/16px var(--font-sans);
       }
 
@@ -128,7 +128,7 @@ import type { Report } from '../../../catalog/domain/report';
         align-items: center;
         justify-content: space-between;
         padding-top: var(--space-3);
-        border-top: 1px solid rgba(246, 178, 60, 0.16);
+        border-top: 1px solid color-mix(in srgb, var(--dende-fill) 16%, transparent);
         font: 600 13px/18px var(--font-sans);
         color: var(--destaque);
       }
