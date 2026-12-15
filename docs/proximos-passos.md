@@ -39,8 +39,6 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
     - as telas são transparentes sobre o degradê do shell, então a que sai some antes de a outra aparecer. Uma tela
       que se empilha leva `data-screen="detail"` no host e fundo opaco (`--screen-background`);
     - com "reduzir movimento", o Ionic não anima nada (`app.config.ts`).
-  - **A corrigir:** em telas baixas (ex.: iPhone no Safari, 664 px de altura útil), o microfone fixo cobre o
-    pé do card do Concierge.
   - **Catálogo semente:** `npm run seed` gera `public/catalogo/salvador.json` a partir do CSV. O que o CSV
     não tem fica `null`.
   - **Testes:** `npm test` (10, Vitest: domínio, mapper, facade e card) e `npm run test:scripts` (4, o
