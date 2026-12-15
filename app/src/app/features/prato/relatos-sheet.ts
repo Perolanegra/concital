@@ -64,6 +64,7 @@ const isOrder = (value: unknown): value is ReportOrder => value === 'stars' || v
       // Chave de ordenação: a opção ativa ganha o círculo translúcido de destaque, sem contorno.
       &__order {
         --background: var(--glass);
+        padding: 4px;
         border-radius: var(--radius-pill);
       }
 
@@ -71,8 +72,17 @@ const isOrder = (value: unknown): value is ReportOrder => value === 'stars' || v
         --color: var(--ink-muted);
         --color-checked: var(--destaque);
         --indicator-color: var(--tint-destaque);
+        --indicator-height: 40px; // a altura do botão: o indicador vira o fundo da opção ativa
         --border-radius: var(--radius-pill);
         --indicator-box-shadow: none;
+        height: 40px;
+        min-height: 40px;
+
+        // O indicador do Ionic vira o preenchimento da opção ativa, em pílula.
+        &::part(indicator-background) {
+          border-radius: var(--radius-pill);
+          background: var(--tint-destaque);
+        }
         font: 600 13px/18px var(--font-sans);
         text-transform: none;
         letter-spacing: 0;
