@@ -17,8 +17,8 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
     BolaConcierge, MenuLosango e Microfone (com o pulso; tocar ainda só avisa que a voz vem depois).
   - **Telas:**
     - Concierge: a bola com os carros-chefes, num ciclo de 9 s, os dados do prato e o microfone;
-    - Explorar: os 18 pratos;
-    - Salvos e Perfil: só os textos de vazio.
+    - Explorar: os pratos e os lugares;
+    - Salvos: só o texto de vazio. Perfil: entrar e sair.
   - **Contexto `catalog`** (`src/app/catalog/`, DDD lite):
     - `domain/`: entidades imutáveis com factories (`Dish.create`…) e a porta `CatalogRepository`, que
       devolve `Observable`;
@@ -32,7 +32,7 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
       texto, Plus Jakarta Sans no acento. Só o peso 800 da Nunito é carregado: não use a família dos títulos em outro
       peso;
     - fundo em degradê parado no shell (`--screen-background`, em `src/theme/screen.scss`);
-    - **MenuLosango:** o estado (fechado, em foco, aberto) é um fluxo do RxJS em signal. O "mais" ainda só avisa;
+    - **MenuLosango:** o estado (fechado, em foco, aberto) é um fluxo do RxJS em signal. O "mais" abre o novo relato;
     - **BolaConcierge:** a frase e os dados do prato se alternam a cada 4,5 s, com `interval`. O fundo provisório mora
       só em `cc-bola__fundo`. Só existe o tamanho da tela inicial: os de 120 e 44 px esperam uma tela que os use;
     - o "Porque" não aparece até o concierge escolher de verdade (Fase 4). Bairro e bom saber, e com ele a linha curva
@@ -47,8 +47,8 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
     - com "reduzir movimento", o Ionic não anima nada (`app.config.ts`).
   - **Catálogo semente:** `npm run seed` gera `public/catalogo/salvador.json` a partir do CSV. O que o CSV
     não tem fica `null`.
-  - **Testes:** `npm test` (10, Vitest: domínio, mapper, facade e card) e `npm run test:scripts` (4, o
-    conversor do CSV). Bundle inicial: 499 KB (orçamento 500 KB).
+  - **Testes:** `npm test` (48, Vitest: domínio, mapper, facades, sessão e telas) e `npm run test:scripts` (4, o
+    conversor do CSV). Bundle inicial: 534 KB (o aviso do orçamento é em 520 KB).
   - **Ionic 9:** importe cada componente da entrada dele (`@ionic/angular/ion-content`,
     `@ionic/angular/toast-controller`, `@ionic/angular/provide`…). O `@ionic/angular/standalone` não existe
     mais.
@@ -60,7 +60,8 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
   - RLS com `SET LOCAL app.current_user` numa transação por requisição;
   - `GET /api/v1/catalog` no mesmo formato da semente;
   - `cmd/devdb`: Postgres 18 embutido, sem Docker;
-  - testes: 7 (domínio, HTTP, e SQL + RLS contra Postgres real).
+  - contextos `identity` (conta e sessão) e `community` (relatos e estrelas), migrações `0003` e `0004`;
+  - testes de domínio, HTTP, e SQL + RLS contra Postgres real, com os fluxos de conta e relato inteiros.
 - **App lendo a API:** `npm run start:api` (com `go run ./cmd/devdb` e `go run ./cmd/api` no ar). O
   `HttpCatalogRepository` lê o endereço do ambiente (`environment.api.ts`: `api/v1/catalog`; padrão: o JSON
   semente), e o `ng serve` encaminha `/api` para `127.0.0.1:8080`. Sem resposta em 10 s, a tela mostra o
@@ -69,73 +70,61 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
 
 ## Próximo
 
-1. **Login:** JWT próprio + argon2id (modelo DepiRoll), preenchendo o `app.current_user` do RLS.
+1. ~~Login~~ feito: JWT próprio + argon2id, preenchendo o `app.current_user` do RLS.
 2. **Fase 3, catálogo navegável** (referência visual em `docs/design-system/telas/`):
    - ~~detalhe do prato~~ feito (rota `/prato/:id`, aberta pelo card do Concierge e do Explorar, sem o menu):
-     Chip, RelatoDestaque e Endereço. Só aparece o que o catálogo tem: Fotos da galera, Combina com e a média de
-     estrelas do prato esperam dados (fotos, pares e nota não existem no catálogo); salvar e "fui" esperam o login;
-   - detalhe do lugar;
+     Chip, RelatoDestaque e Endereço. Só aparece o que o catálogo tem: Fotos da galera e Combina com esperam dados;
+     salvar e "fui" esperam o contexto `engagement`;
+   - ~~detalhe do lugar~~ feito, simples (rota `/lugar/:id`): bom saber, pratos e relatos só do lugar;
    - filtros do Explorar por bairro, lista e tipo;
    - salvar com vibração (Haptics).
 3. ~~Painel de relatos~~ feito: sheet do Ionic aberto pelo RelatoDestaque, Relato e CampoResposta, ordenar por Mais
    estrelas / Recentes (`Dish.reportsBy`). Os relatos ganharam `createdAt` opcional (a semente não tem: "Recentes" põe
-   os sem data no fim). Dar estrela e responder esperam o login e a comunidade (Fase 5): hoje, um aviso.
+   os sem data no fim). Dar estrela funciona com login; responder ainda é um aviso.
 
-## Novo relato: a comunidade alimenta o catálogo (ideia de 2026-12-15)
+## Novo relato: a comunidade alimenta o catálogo (feito em 2026-12-15, no app e na API)
 
-Ainda não está no plano nem no código. É a ideia do Igor para o "mais" do menu, registrada para fazer localmente.
+Quem foi conta como foi, pelo "mais" do menu, e o catálogo cresce com isso. O primeiro relato de um prato ou de um lugar
+cria o cadastro; os seguintes só se associam a ele. **Publicar exige a API no ar:** o site publicado e as prévias leem
+só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `environment.ts`).
 
-**A ideia**
+**Decisões do Igor**
 
-- **O app é alimentado por quem foi.** A pessoa abre "Novo relato" e conta a experiência num lugar. Para um prato,
-  ela informa o lugar, o prato, o preço do prato, como foi e uma nota em estrelas.
-- **O relato fica ligado ao prato daquele lugar.** Outras pessoas podem dar estrela no relato.
-- **O catálogo não precisa nascer de uma migração com todos os pratos.** O primeiro relato de um prato ou de um lugar
-  cria o cadastro; os seguintes só se associam a ele.
-- **Cada pessoa pode escrever o mesmo lugar de um jeito,** então o cadastro precisa de uma lógica para não duplicar.
+- **Moderação:** o relato sai na hora, e o lugar novo também. A equipe esconde depois (`hidden_at`; o SQL está em
+  `api/README.md`).
+- **Duas estrelas:** a *nota* é de 1 a 5, de quem escreveu. O card que abre os relatos mostra a média (soma das notas ÷
+  pessoas); o painel mostra a média e quantas pessoas deram nota. A *estrela* é o apoio dos outros a um relato, uma por
+  pessoa. Relato da semente não tem nota e não entra na média.
+- **Preço:** vale o do relato original. Os seguintes guardam o que a pessoa pagou, mas não mudam o preço do prato.
+- **Prato é opcional:** o relato é sempre de um lugar, e pode não ter prato. Os só do lugar aparecem em `/lugar/:id`.
+- **Ordem das fases:** a comunidade subiu para antes do concierge; a semente de 18 pratos continua como ponto de partida.
 
-**Proposta para não duplicar lugar nem prato** (combinada na conversa; a validação pode vir depois do básico)
+**Como funciona**
 
-- A pessoa não digita solto: enquanto escreve, o app sugere os lugares que já existem, com o bairro ao lado. Só cria
-  um novo se nenhum servir. O mesmo vale para o prato, dentro do lugar escolhido.
-- Na hora de criar um novo, o app mostra os parecidos e pergunta "é algum desses?" antes de seguir.
-- A comparação ignora acento e maiúscula e aceita nomes parecidos ("Boteco do França" e "boteco franca"). No
-  Postgres, `unaccent` e `pg_trgm` cobrem isso; o campo de apelidos do Lugar guarda as variações.
-- Alguma duplicata vai passar: mais à frente, um jeito de juntar dois cadastros num só sem perder os relatos.
+- **Telas:** `/relato` (exige login), `/entrar` (entrar ou criar conta, volta para onde a pessoa ia) e `/lugar/:id`.
+- **Contextos no app:** `identity` (sessão guardada no aparelho; o interceptor leva o token e renova uma vez quando ele
+  vence) e `community` (publicar e dar estrela; depois a `CatalogFacade` lê o catálogo de novo).
+- **Para não duplicar:** enquanto a pessoa escreve, o app sugere os lugares que já existem e os pratos do lugar
+  escolhido, a partir do catálogo carregado. Ao criar um novo, a API compara sem acento e por semelhança (`unaccent`,
+  `pg_trgm` e os apelidos) e a tela pergunta "É algum destes lugares?".
 
-**Para fazer, nesta ordem**
+**Para depois**
 
-1. **Decidir o que está em aberto** (abaixo) e atualizar o `docs/plano.md`.
-2. **Desenhar a tela de novo relato** no tema novo (está em "Pendências de design").
-3. **Login** (item 1 de "Próximo"): sem ele não há autor.
-4. **Contexto `community`** no app e na API: criar relato com nota, texto e preço; criar lugar e prato a partir do
-   relato quando não existirem; migração numerada para o que faltar no esquema.
-5. **Sugestão enquanto digita:** um endpoint que devolve lugares parecidos (e pratos parecidos dentro de um lugar).
-6. **Confirmação ao criar um cadastro novo,** com os parecidos.
-7. **Dar estrela no relato** (hoje é só um aviso no painel de relatos).
-8. **Juntar cadastros duplicados,** depois.
-
-**Em aberto**
-
-- **A ordem das fases.** O plano valida primeiro com o catálogo semeado pela equipe e deixa os relatos de todo mundo
-  para a Fase 5. Esta ideia puxa a comunidade para antes: decidir se a Fase 5 sobe e se a semente de 18 pratos
-  continua como ponto de partida.
-- **Duas estrelas diferentes.** A nota que o autor dá ao prato e a estrela que os outros dão ao relato. Como cada
-  uma aparece, e se a nota vira média do prato (o plano deixa o ranking público por estrelas para depois).
-- **Relato só do lugar, sem prato?** Hoje a unidade é o par prato + lugar.
-- **O preço informado** atualiza o preço do prato como: o mais recente, a faixa, a mediana?
-- **Moderação.** Antes ou depois de publicar (já estava em aberto no plano), e se um lugar novo entra direto ou
-  espera aprovação.
-- **"Nada inventado" continua valendo:** o concierge só recomenda prato com relato real. A comunidade aumenta esse
-  conjunto; não muda a regra.
+- **Hospedar a API,** para o site publicado poder receber relatos.
+- **Atualização de preço:** um pedido no relato original; se for aprovado, muda o preço e a pessoa ganha uma moeda. Falta
+  definir quem aprova e para que serve a moeda.
+- **Categorias** para relatos que não são de um prato (o ambiente, a música, a vista).
+- **Responder a um relato:** hoje é um aviso no painel.
+- **Juntar cadastros duplicados** sem perder os relatos, e uma tela de moderação no lugar do SQL.
+- **Conta:** confirmar o e-mail e recuperar a senha.
 
 ## Pendências de design
 
 - **Contraste do texto pequeno dentro da bola:** em branco sobre o degradê atual fica perto de 3:1; o mínimo é
   4,5:1. Resolver junto com o fundo definitivo.
 - **Fundo definitivo da bola.**
-- **Tela de novo relato:** o "mais" do menu ainda não leva a lugar nenhum. O que ela precisa ter está em "Novo relato: a
-  comunidade alimenta o catálogo", acima.
+- **Novo relato, Entrar e detalhe do lugar:** feitos com os tokens e componentes do tema, sem desenho próprio no design
+  system. Validar o visual.
 - **Detalhe do prato e relatos** redesenhados na direção nova. O desenho antigo está em
   `docs/design-system/telas/`.
 - **A bola nas outras telas:** os tamanhos de 120 px e 44 px são proposta, sem tela desenhada.
