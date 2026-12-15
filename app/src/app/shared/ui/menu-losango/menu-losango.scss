@@ -1,0 +1,271 @@
+// Bloco cc-menu (BEM). As regras escritas em cada elemento são o menu fechado, e as transições delas são as do
+// fechamento. Os modificadores no host trazem as da abertura: --open (aberto, com ou sem foco) e --focus.
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+$spin: cubic-bezier(0.3, 0.1, 0.2, 1);
+
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.cc-menu {
+  &__veil {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: var(--veil);
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+
+  &__bar {
+    position: absolute;
+    inset-inline: var(--space-6);
+    bottom: calc(var(--menu-inset) + 3px);
+    display: grid;
+    grid-template-columns: 1fr 1fr 136px 1fr 1fr; // o vão do meio é do losango
+    align-items: center;
+    justify-items: center;
+    box-sizing: border-box;
+    max-width: 420px;
+    height: 54px;
+    margin-inline: auto;
+    padding: 0 10px;
+    border-radius: var(--radius-3xl);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-float);
+    transform: scaleX(0.2);
+    opacity: 0;
+    transition:
+      transform 320ms $ease,
+      opacity 180ms ease;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-toque);
+    height: var(--size-toque);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    transform: scale(0.6);
+    opacity: 0;
+    transition:
+      opacity 120ms ease,
+      transform 160ms ease;
+
+    &:nth-child(3) {
+      grid-column: 4;
+    }
+
+    &:hover {
+      background: var(--tint-destaque);
+    }
+
+    &[aria-current='page'] {
+      background: var(--tint-destaque);
+      color: var(--destaque);
+    }
+  }
+
+  &__icon,
+  &__cutlery {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  // Balão de dica, acima do losango.
+  &__tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--menu-inset) + 106px);
+    display: flex;
+    flex-direction: column;
+    padding: 8px 14px 9px;
+    border-radius: var(--radius-lg);
+    background: var(--ink);
+    box-shadow: var(--shadow-tip);
+    color: var(--on-ink);
+    text-align: center;
+    white-space: nowrap;
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    transition:
+      transform 320ms $ease,
+      opacity 320ms ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: calc(50% - 6px);
+      bottom: -5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: inherit;
+      transform: rotate(45deg);
+    }
+  }
+
+  &__tip-title {
+    font: 700 13px/18px var(--font-sans);
+  }
+
+  &__tip-text {
+    font: 400 12px/16px var(--font-accent);
+    color: var(--on-ink-muted);
+  }
+
+  // A área de toque: um círculo de 80 px em volta do losango.
+  &__button {
+    position: absolute;
+    left: calc(50% - 40px);
+    bottom: calc(var(--menu-inset) - 10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--on-destaque);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  // Giro e tamanho em propriedades separadas: cada um no seu tempo. Ao fechar, espera a barra recolher e desfaz as
+  // duas voltas no sentido horário.
+  &__diamond {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-losango);
+    height: var(--size-losango);
+    border-radius: var(--radius-2xl);
+    background: var(--destaque);
+    box-shadow: var(--shadow-brilho);
+    rotate: -45deg;
+    scale: 1;
+    transition:
+      rotate 830ms $spin 320ms,
+      scale 830ms $spin 320ms;
+
+    // O halo do foco, por fora do losango.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 21px;
+      box-shadow: var(--shadow-foco);
+      opacity: 0;
+      transition: opacity 320ms ease;
+    }
+  }
+
+  // Desfaz o giro do losango: os talheres ficam em X. Aberto, viram o "mais".
+  &__cutlery {
+    overflow: visible;
+    stroke-width: 1.9;
+    rotate: 45deg;
+    transition: rotate 830ms $spin 320ms;
+  }
+
+  &__blade {
+    fill: currentColor;
+    stroke-width: 1.2;
+  }
+
+  &__handle {
+    stroke-width: 2.5;
+  }
+}
+
+// Aberto: o losango dá duas voltas no sentido anti-horário (0,7 s), o ícone pula e a barra abre (1,2 s).
+:host(.cc-menu--open) {
+  .cc-menu__veil {
+    pointer-events: auto;
+    transition: opacity 800ms ease;
+  }
+
+  .cc-menu__bar {
+    pointer-events: auto;
+    transform: none;
+    opacity: 1;
+    transition-delay: 1200ms;
+  }
+
+  .cc-menu__item {
+    transform: none;
+    opacity: 1;
+    transition:
+      opacity 220ms ease calc(1340ms + var(--i) * 50ms),
+      transform 280ms $ease calc(1340ms + var(--i) * 50ms);
+  }
+
+  .cc-menu__diamond {
+    rotate: -765deg;
+    scale: 1.1;
+    transition:
+      rotate 700ms $spin,
+      scale 800ms $spin;
+
+    &::after {
+      transition: opacity 800ms ease;
+    }
+  }
+
+  .cc-menu__cutlery {
+    rotate: 0deg;
+    transition: rotate 700ms $spin;
+    animation: cc-menu-hop 500ms ease-in-out 700ms;
+  }
+}
+
+// Em foco: o véu cobre a tela, o losango cresce, o halo acende e o balão sobe.
+:host(.cc-menu--focus) {
+  .cc-menu__veil {
+    opacity: 1;
+    transition: opacity 400ms ease;
+  }
+
+  .cc-menu__diamond {
+    scale: 1.24;
+    transition:
+      rotate 700ms $spin,
+      scale 300ms $spin 1200ms;
+
+    &::after {
+      opacity: 1;
+      transition: opacity 350ms ease 1150ms;
+    }
+  }
+
+  .cc-menu__tip {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    transition-delay: 1350ms;
+  }
+}
+
+@keyframes cc-menu-hop {
+  27% {
+    scale: 1.5;
+  }
+  51% {
+    scale: 0.9;
+  }
+  76% {
+    scale: 1.25;
+  }
+}
