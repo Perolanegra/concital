@@ -5,6 +5,9 @@
 # - cada PR que passa na CI ganha uma prévia do app em /concital/pr-preview/pr-<número>/, com o link comentado no PR;
 #   a prévia some quando o PR fecha;
 # - cada merge na main publica a versão oficial na raiz, /concital/.
+#
+# API na VPS (docs/deploy-vps.md): todo PR ensaia o deploy com Docker de verdade. O merge na main só publica a imagem e
+# a ativa quando a variável DEPLOY_ENABLED do repositório é "true"; aí o site publicado também passa a usar a API.
 name: CI
 
 on:
@@ -18,7 +21,8 @@ on:
 # com o grupo só pelo ref, o fechamento do PR cancelava a publicação da main.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Na main, não: cancelar no meio deixaria um deploy pela metade.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -63,6 +67,56 @@ jobs:
       - name: Vet, testes e build do que mudou
         run: npx nx affected -t vet test build --output-style=static
 
+  deploy-rehearsal:
+    name: Ensaio do deploy (imagem, banco, backup, Nginx)
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scripts
+        run: shellcheck -x deploy/bootstrap-host deploy/test.sh deploy/bin/*
+      - name: Imagem da API
+        run: docker build -f api/Dockerfile -t "ghcr.io/perolanegra/concital-api:$GITHUB_SHA" .
+      - name: Restic
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq restic
+      - name: Ensaio
+        run: deploy/test.sh "$GITHUB_SHA"
+
+  # Publica a imagem e pede à VPS para ativá-la. A chave SSH só consegue isto: informar o SHA que vai ao ar.
+  deploy-api:
+    name: Publicar a API (VPS)
+    needs: [affected, deploy-rehearsal]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Imagem no GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/perolanegra/concital-api:$GITHUB_SHA"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build -f api/Dockerfile --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image" .
+          docker push --quiet "$image"
+      - name: Ativar na VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+        run: |
+          install -d -m 0700 ~/.ssh
+          (umask 077 && printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > ~/.ssh/deploy)
+          printf '%s %s\n' "$VPS_HOST" "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "concital@$VPS_HOST" "$GITHUB_SHA"
+      - name: Conferir de fora
+        run: curl -fsS --retry 5 --retry-all-errors https://concital.sacpp.site/healthz
+
   # Prévia do PR: o app buildado com o endereço da pasta do PR. Ao fechar o PR, a mesma action apaga a pasta.
   preview:
     name: Prévia do PR (GitHub Pages)
@@ -98,8 +152,11 @@ jobs:
   # Versão oficial: cada push na main (o merge de um PR) publica na raiz do Pages, sem tocar nas prévias.
   deploy:
     name: Publicar a main (GitHub Pages)
-    needs: affected
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [affected, deploy-api]
+    # Depois da API, quando o deploy dela está ligado. Se ela falhar, o site que está no ar continua como está.
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.affected.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.deploy-api.result)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -114,9 +171,11 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Build do app para a raiz do Pages
         working-directory: app
+        env:
+          CONFIGURATION: ${{ vars.DEPLOY_ENABLED == 'true' && 'production,site' || 'production' }}
         run: |
           npm ci
-          npx ng build --base-href "/${{ github.event.repository.name }}/"
+          npx ng build --configuration "$CONFIGURATION" --base-href "/${{ github.event.repository.name }}/"
           # Recarregar numa rota (ex.: /concital/prato/…) cai no 404 do Pages: ele devolve o app, que abre a rota.
           cp dist/app/browser/index.html dist/app/browser/404.html
       - uses: JamesIves/github-pages-deploy-action@v4

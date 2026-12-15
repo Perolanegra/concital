@@ -93,7 +93,7 @@ O conteúdo vem antes do código: só se programa o app depois que a planilha pr
 - [ ] Armazenamento de fotos no backend em Go.
 - [x] Relatos de usuários: publicados na hora; a equipe esconde depois, se precisar.
 - [ ] Atualização de preço: quem aprova o pedido e para que serve a moeda de quem colabora.
-- [ ] Onde hospedar a API e o banco.
+- [x] Hospedagem da API e do banco: por ora, na mesma VPS do DepiRoll, separados dele (`docs/deploy-vps.md`).
 - [ ] Fotos dos pratos: quem tira e com que padrão.
 - [ ] Nome Concital: conferir domínio, marca e lojas de apps.
 - [ ] Monetização, depois do MVP: comissão por reserva ou destaque pago para estabelecimentos.

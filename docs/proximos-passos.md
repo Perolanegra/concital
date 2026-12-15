@@ -110,7 +110,8 @@ só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `
 
 **Para depois**
 
-- **Hospedar a API,** para o site publicado poder receber relatos.
+- **Ligar o deploy da API** (pronto e desligado): o passo a passo está em `docs/deploy-vps.md`. Fica na VPS do DepiRoll,
+  em `concital.sacpp.site`, até o Concital ter servidor e domínio próprios.
 - **Atualização de preço:** um pedido no relato original; se for aprovado, muda o preço e a pessoa ganha uma moeda. Falta
   definir quem aprova e para que serve a moeda.
 - **Categorias** para relatos que não são de um prato (o ambiente, a música, a vista).

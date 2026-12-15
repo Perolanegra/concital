@@ -1,0 +1,67 @@
+# Produção do Concital na VPS. A versão no ar é a IMAGE_TAG (o SHA do commit), dada pelo deploy-release.
+# Nada fica exposto: só o Nginx da máquina fala com a API, pela porta local 3334 (a 3333 e a 8080 são do DepiRoll).
+name: concital
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-api: &api
+  image: ghcr.io/perolanegra/concital-api:${IMAGE_TAG:?IMAGE_TAG obrigatória}
+  depends_on:
+    postgres:
+      condition: service_healthy
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  logging: *logging
+
+services:
+  postgres:
+    image: postgres:18
+    env_file: secrets/postgres.env
+    command: postgres -c shared_buffers=64MB -c work_mem=2MB -c maintenance_work_mem=32MB -c max_connections=30
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "concital"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    mem_limit: 256m
+    shm_size: 128m
+    stop_grace_period: 30s
+    restart: unless-stopped
+    logging: *logging
+
+  migrate:
+    <<: *api
+    entrypoint: ["/app/migrate"]
+    env_file: secrets/owner.env
+    profiles: [tools]
+
+  seed:
+    <<: *api
+    entrypoint: ["/app/seed", "-file", "/app/salvador.json"]
+    env_file: secrets/owner.env
+    profiles: [tools]
+
+  api:
+    <<: *api
+    env_file: secrets/api.env
+    ports:
+      - 127.0.0.1:3334:8080
+    healthcheck:
+      test: ["CMD", "/app/api", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    mem_limit: 128m
+    restart: unless-stopped
+
+volumes:
+  pgdata:

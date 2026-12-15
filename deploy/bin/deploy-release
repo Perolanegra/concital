@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Ativa uma versão: baixa a imagem, migra o banco, importa a semente e troca a API. Se falhar, volta para a anterior.
+# É o único comando que a chave de deploy do GitHub pode rodar: o argumento vem de fora e só vale se for um SHA.
+# shellcheck source=deploy/bin/common.sh
+. "$(dirname -- "$(readlink -f -- "$0")")/common.sh"
+
+image=ghcr.io/perolanegra/concital-api
+
+sha="${1:-}"
+valid_sha "$sha" || die "uso: deploy-release <sha do commit, com 40 caracteres>"
+lock 600
+old="$(saved_sha active_sha)"
+
+available_kb="$(df -Pk "$CONCITAL_HOME" | awk 'NR == 2 {print $4}')"
+(( available_kb >= 1024 * 1024 )) || die "menos de 1 GiB livre no disco"
+
+# SKIP_PULL serve ao teste da CI, com a imagem construída na própria máquina.
+[[ "${SKIP_PULL:-}" == true ]] || compose "$sha" pull --quiet api
+
+rollback() {
+  trap - ERR
+  echo "a versão $sha falhou; voltando para ${old:-nenhuma}" >&2
+  compose "$sha" logs --tail 30 api >&2 || true
+  if [[ -n "$old" ]]; then compose "$old" up -d --wait api; else compose "$sha" stop api; fi || true
+  exit 1
+}
+trap rollback ERR
+
+compose "$sha" up -d --wait postgres
+compose "$sha" run --rm migrate
+compose "$sha" run --rm seed
+compose "$sha" up -d --wait api
+curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:3334/healthz
+echo
+trap - ERR
+
+if [[ -n "$old" && "$old" != "$sha" ]]; then echo "$old" > "$CONCITAL_HOME/previous_sha"; fi
+echo "$sha" > "$CONCITAL_HOME/active_sha"
+
+# Guarda só a imagem no ar e a anterior. Nunca toca em imagem de outro projeto.
+previous="$(saved_sha previous_sha)"
+docker image ls "$image" --format '{{.Tag}}' | while read -r tag; do
+  [[ "$tag" == "$sha" || "$tag" == "$previous" ]] || docker image rm "$image:$tag" >/dev/null || true
+done
+echo "versão no ar: $sha"

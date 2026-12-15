@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Copia o banco, cifrado, para fora da VPS (Restic). Roda todo dia pelo concital-backup.timer.
+# shellcheck source=deploy/bin/common.sh
+. "$(dirname -- "$(readlink -f -- "$0")")/common.sh"
+
+[[ -f "$CONCITAL_HOME/secrets/backup.env" ]] || die "backup não configurado: falta secrets/backup.env"
+lock 3600
+sha="$(saved_sha active_sha)"
+[[ -n "$sha" ]] || die "nenhuma versão no ar"
+
+set -a
+# shellcheck disable=SC1091
+. "$CONCITAL_HOME/secrets/backup.env"
+set +a
+
+dump="$(mktemp --tmpdir concital-XXXXXXXX.dump)"
+trap 'rm -f -- "$dump"' EXIT
+compose "$sha" exec -T postgres pg_dump -U postgres -d concital --format=custom > "$dump"
+compose "$sha" exec -T postgres pg_restore --list < "$dump" >/dev/null # o arquivo abre?
+
+restic backup --stdin --stdin-filename concital.dump --tag concital < "$dump"
+restic forget --tag concital --group-by tags --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+[[ "$(date +%u)" != 7 ]] || restic check
+echo "backup concluído"

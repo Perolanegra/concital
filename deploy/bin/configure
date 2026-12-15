@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Gera as senhas do banco e a chave do JWT, uma vez só. Rodar de novo não muda nada.
+# shellcheck source=deploy/bin/common.sh
+. "$(dirname -- "$(readlink -f -- "$0")")/common.sh"
+
+secrets="$CONCITAL_HOME/secrets"
+cors_origins="${CORS_ORIGINS:-https://perolanegra.github.io}"
+
+if [[ -f "$secrets/api.env" ]]; then
+  echo "senhas existentes mantidas"
+  exit 0
+fi
+# O banco guarda as senhas com que nasceu: gerar outras deixaria a API do lado de fora.
+! docker volume inspect concital_pgdata >/dev/null 2>&1 || \
+  die "o banco já existe, mas $secrets não: restaure a cópia das senhas"
+
+umask 077
+mkdir -p "$secrets"
+owner_password="$(openssl rand -hex 32)"
+app_password="$(openssl rand -hex 32)"
+
+cat > "$secrets/postgres.env" <<ENV
+POSTGRES_PASSWORD=$owner_password
+POSTGRES_DB=concital
+ENV
+cat > "$secrets/owner.env" <<ENV
+OWNER_DATABASE_URL=postgres://postgres:$owner_password@postgres:5432/concital?sslmode=disable
+APP_DB_PASSWORD=$app_password
+ENV
+# Por último: é ele que diz que as senhas estão completas.
+cat > "$secrets/api.env" <<ENV
+DATABASE_URL=postgres://concital_app:$app_password@postgres:5432/concital?sslmode=disable&pool_max_conns=10&statement_timeout=15000
+JWT_SECRET=$(openssl rand -hex 48)
+CORS_ORIGINS=$cors_origins
+ENV
+echo "senhas geradas em $secrets: guarde uma cópia fora da VPS"

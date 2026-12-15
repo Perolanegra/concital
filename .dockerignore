@@ -1,0 +1,5 @@
+# O contexto da imagem é só a API e a semente do catálogo.
+*
+!api
+!app/public/catalogo/salvador.json
+api/.devdb

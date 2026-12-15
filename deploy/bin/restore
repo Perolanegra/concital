@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Troca o banco de produção por um backup: CONFIRM=restaurar restore <snapshot ou latest>.
+# O banco de agora fica em before-restore.dump, para desfazer.
+# shellcheck source=deploy/bin/common.sh
+. "$(dirname -- "$(readlink -f -- "$0")")/common.sh"
+
+[[ $# -eq 1 && "$1" =~ ^([0-9a-f]{8,64}|latest)$ ]] || die "uso: CONFIRM=restaurar restore <snapshot ou latest>"
+[[ "${CONFIRM:-}" == restaurar ]] || die "isto substitui o banco de produção; confirme com CONFIRM=restaurar"
+[[ -f "$CONCITAL_HOME/secrets/backup.env" ]] || die "backup não configurado: falta secrets/backup.env"
+lock 600
+sha="$(saved_sha active_sha)"
+[[ -n "$sha" ]] || die "nenhuma versão no ar"
+
+set -a
+# shellcheck disable=SC1091
+. "$CONCITAL_HOME/secrets/backup.env"
+set +a
+umask 077
+
+dump="$(mktemp --tmpdir concital-restore-XXXXXXXX.dump)"
+trap 'rm -f -- "$dump"' EXIT
+restic dump --tag concital "$1" /concital.dump > "$dump"
+compose "$sha" exec -T postgres pg_restore --list < "$dump" >/dev/null
+
+compose "$sha" stop api
+compose "$sha" exec -T postgres pg_dump -U postgres -d concital --format=custom > "$CONCITAL_HOME/before-restore.dump"
+compose "$sha" exec -T postgres dropdb -U postgres --force concital
+compose "$sha" exec -T postgres createdb -U postgres concital
+compose "$sha" exec -T postgres pg_restore -U postgres -d concital --exit-on-error < "$dump"
+compose "$sha" run --rm migrate
+compose "$sha" up -d --wait api
+echo "banco restaurado de $1; o anterior está em $CONCITAL_HOME/before-restore.dump"

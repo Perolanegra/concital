@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Mostra a versão no ar, os containers e a memória deles.
+# shellcheck source=deploy/bin/common.sh
+. "$(dirname -- "$(readlink -f -- "$0")")/common.sh"
+
+sha="$(saved_sha active_sha)"
+[[ -n "$sha" ]] || die "nenhuma versão no ar"
+echo "no ar:    $sha"
+echo "anterior: $(saved_sha previous_sha)"
+compose "$sha" ps
+mapfile -t containers < <(compose "$sha" ps --quiet)
+docker stats --no-stream "${containers[@]}"
+curl --fail --silent --show-error http://127.0.0.1:3334/healthz
+echo

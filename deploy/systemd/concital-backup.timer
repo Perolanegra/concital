@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup diário do Concital, longe do horário do DepiRoll
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 America/Sao_Paulo
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
