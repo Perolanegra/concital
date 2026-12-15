@@ -119,8 +119,15 @@ api/
       domain/               entidades (structs com métodos), objetos de valor, factories New…, interfaces dos repositórios
       app/                  casos de uso (serviços): orquestram domínio e repositórios
       postgres/             repositórios em SQL (pgx), implementando as interfaces do domínio
-      http/                 handlers, DTOs de entrada e saída, validação, rotas do contexto
-    platform/               banco (pool, transação por requisição), auth (JWT), config, logs, erros HTTP
+      httpapi/              handlers, DTOs de entrada e saída, mappers DTO ↔ domínio, rotas do contexto
+    platform/
+      apperr/               núcleo compartilhado de erros (ErrInvalid, ErrNotFound), que os domínios embrulham
+      db/                   transação por requisição com SET LOCAL app.current_user
+      httpx/                JSON, erros no formato da API, middleware transacional (resposta só sai depois do commit)
+      migrate/              aplica db/init e db/migrations em ordem, uma vez só
+      devpg/                Postgres embutido para testes e para o banco local
+      config/               variáveis de ambiente
+  cmd/api, cmd/migrate, cmd/seed, cmd/devdb
   db/migrations/            0001_init.sql, 0002_…sql: numeradas, aplicadas em ordem
 ```
 

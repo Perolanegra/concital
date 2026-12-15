@@ -33,6 +33,15 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
     `@ionic/angular/toast-controller`, `@ionic/angular/provide`…). O `@ionic/angular/standalone` não existe
     mais.
 
+- **API** (`api/`, Go 1.27, ver `api/README.md`):
+  - contexto `catalog` em camadas (domínio com factories, caso de uso, repositório pgx, `httpapi`);
+  - migrações `0001_catalog` (lugares, pratos, relatos, listas, busca em português) e `0002_people`
+    (usuários e interações);
+  - RLS com `SET LOCAL app.current_user` numa transação por requisição;
+  - `GET /api/v1/catalog` no mesmo formato da semente;
+  - `cmd/devdb`: Postgres 18 embutido, sem Docker;
+  - testes: 7 (domínio, HTTP, e SQL + RLS contra Postgres real).
+
 ## Próximo
 
 1. **Fase 3, catálogo navegável:**
@@ -40,17 +49,15 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
    - detalhe do lugar;
    - filtros do Explorar por bairro, lista e tipo;
    - salvar com vibração (Haptics).
-2. **Painel de relatos** (sheet do Ionic, componentes Relato e CampoResposta do design system).
+2. **App lendo a API:** um `ApiCatalogRepository` (mesmo DTO), escolhido por configuração, e proxy do
+   `ng serve` para `/api` → `localhost:8080`.
+3. **Login:** JWT próprio + argon2id (modelo DepiRoll), preenchendo o `app.current_user` do RLS.
+4. **Painel de relatos** (sheet do Ionic, componentes Relato e CampoResposta do design system).
 
 ## Bloqueios
 
 - **Capacitor:** a CLI 9 exige Node 24 (o WSL está no 22). O `capacitor.config.ts` foi escrito à mão.
   `cap add android`/`ios` e `cap sync` esperam o Node 24 (`nvm install 24`).
-- **Backend (Fase 2):** Go e Postgres não estão instalados, e o Docker existe mas o serviço não está
-  rodando. Para destravar, uma destas:
-  - ligar o Docker Desktop com a integração do WSL, e o Postgres roda num container;
-  - ou instalar o Go e o Postgres no WSL (`sudo apt install golang postgresql`).
-
-  Depois vêm o esquema (Lugar, Prato, Relato, Lista, Usuário, Interação), a importação do CSV e a API em
-  Go, que substitui o JSON semente no `CatalogRepository`.
+- **PATH do Go:** o Go está em `~/.local/go`; acrescente `export PATH="$HOME/.local/go/bin:$PATH"` ao
+  `~/.bashrc` (não pude editar o arquivo daqui).
 - **Microfone:** decidir como a fala vira texto (no aparelho ou no servidor).
