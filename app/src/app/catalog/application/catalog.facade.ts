@@ -19,7 +19,11 @@ export class CatalogFacade {
     .catalog()
     .pipe(
       map((catalog): CatalogState => ({ status: 'ready', catalog })),
-      catchError((e: unknown) => of<CatalogState>({ status: 'error', message: e instanceof Error ? e.message : 'não foi possível carregar o catálogo' })),
+      // A mensagem é para quem usa o app; o detalhe técnico fica no console.
+      catchError((e: unknown) => {
+        console.error('catálogo', e);
+        return of<CatalogState>({ status: 'error', message: 'Não foi possível carregar o catálogo. Tente de novo em instantes.' });
+      }),
       startWith<CatalogState>({ status: 'loading' }),
     );
 

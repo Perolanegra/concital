@@ -41,18 +41,21 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
   - `GET /api/v1/catalog` no mesmo formato da semente;
   - `cmd/devdb`: Postgres 18 embutido, sem Docker;
   - testes: 7 (domínio, HTTP, e SQL + RLS contra Postgres real).
+- **App lendo a API:** `npm run start:api` (com `go run ./cmd/devdb` e `go run ./cmd/api` no ar). O
+  `HttpCatalogRepository` lê o endereço do ambiente (`environment.api.ts`: `api/v1/catalog`; padrão: o JSON
+  semente), e o `ng serve` encaminha `/api` para `127.0.0.1:8080`. Sem resposta em 10 s, a tela mostra o
+  erro. No WSL, conexão para porta fechada fica pendurada ~2 min em vez de ser recusada; o timeout do app
+  cobre isso.
 
 ## Próximo
 
-1. **Fase 3, catálogo navegável:**
+1. **Login:** JWT próprio + argon2id (modelo DepiRoll), preenchendo o `app.current_user` do RLS.
+2. **Fase 3, catálogo navegável:**
    - detalhe do prato (relatos, preço, porção, lugar, listas; salvar e "fui");
    - detalhe do lugar;
    - filtros do Explorar por bairro, lista e tipo;
    - salvar com vibração (Haptics).
-2. **App lendo a API:** um `ApiCatalogRepository` (mesmo DTO), escolhido por configuração, e proxy do
-   `ng serve` para `/api` → `localhost:8080`.
-3. **Login:** JWT próprio + argon2id (modelo DepiRoll), preenchendo o `app.current_user` do RLS.
-4. **Painel de relatos** (sheet do Ionic, componentes Relato e CampoResposta do design system).
+3. **Painel de relatos** (sheet do Ionic, componentes Relato e CampoResposta do design system).
 
 ## Bloqueios
 

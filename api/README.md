@@ -9,6 +9,8 @@ go run ./cmd/devdb      # Postgres 18 embutido na porta 5433, migrações + seme
 # em outro terminal, com a DATABASE_URL que o devdb imprimiu:
 DATABASE_URL='postgres://concital_app:concital_app_dev@localhost:5433/concital?sslmode=disable' go run ./cmd/api
 curl localhost:8080/api/v1/catalog
+# e o app lendo a API (em app/):
+npm run start:api
 ```
 
 Na primeira vez, o devdb baixa os binários do Postgres (~30 MB, guardados em `~/.embedded-postgres-go`).

@@ -32,10 +32,11 @@ describe('CatalogFacade', () => {
     expect(facade.items()[0]?.dish.topReport()?.text).toBe('Sinistra.');
   });
 
-  it('erro do repositório vira estado de erro, sem derrubar a tela', () => {
+  it('erro do repositório vira estado de erro, com mensagem para a pessoa, sem derrubar a tela', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const facade = facadeWith({ catalog: () => throwError(() => new Error('sem rede')) });
-    expect(facade.state()).toEqual({ status: 'error', message: 'sem rede' });
-    expect(facade.error()).toBe('sem rede');
+    expect(facade.state().status).toBe('error');
+    expect(facade.error()).toBe('Não foi possível carregar o catálogo. Tente de novo em instantes.');
     expect(facade.items()).toEqual([]);
   });
 });
