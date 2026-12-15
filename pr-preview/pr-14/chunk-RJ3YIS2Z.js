@@ -1,1 +1,0 @@
-var e=class extends Error{name="DomainError"};function s(t,r){let n=t.trim();if(!n)throw new e(`${r} \xE9 obrigat\xF3rio`);return n}function l(t){let r=t?.trim();return r||null}function i(t){return t.normalize("NFD").replace(/[^\p{L}\p{N}\s]/gu,"").toLowerCase().trim()}function a(t,r){let n=i(t);return i(r).split(/\s+/).every(o=>n.includes(o))}export{e as a,s as b,l as c,a as d};
