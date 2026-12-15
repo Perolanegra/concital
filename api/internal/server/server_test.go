@@ -19,9 +19,12 @@ import (
 	"github.com/Perolanegra/concital/api/internal/server"
 )
 
+const appOrigin = "https://app.example"
+
 var (
-	owner *pgxpool.Pool
-	api   http.Handler
+	appURL string
+	owner  *pgxpool.Pool
+	api    http.Handler
 )
 
 // A API inteira contra um Postgres real, com a semente de verdade.
@@ -32,6 +35,7 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	appURL = srv.AppURL
 	var app *pgxpool.Pool
 	if owner, err = pgxpool.New(ctx, srv.OwnerURL); err == nil {
 		app, err = pgxpool.New(ctx, srv.AppURL)
@@ -43,7 +47,7 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 	} else {
-		api = server.New(app, strings.Repeat("s", 32))
+		api = server.New(app, strings.Repeat("s", 32), appOrigin)
 		code = m.Run()
 		app.Close()
 	}
