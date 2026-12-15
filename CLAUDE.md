@@ -51,7 +51,9 @@ mudar telas, dados ou o concierge.
   e ao salvar.
 - **Acessibilidade:** texto com contraste de pelo menos 4,5:1 nos dois temas; botões só de ícone têm
   `aria-label`.
-- Código e identificadores em inglês; documentação e textos do app em português (pt-BR).
+- **Idiomas:**
+  - **em inglês:** código e identificadores, nomes de branch, mensagens de commit, títulos e descrições de PR;
+  - **em português (pt-BR):** comentários e doc blocks no código, a documentação em `docs/` e os textos do app.
 
 ## Fases
 
@@ -64,9 +66,11 @@ fim de cada fase.
 - **A `main` só recebe código por pull request** revisado pelo Igor: sem push direto, sem force push, histórico
   linear (regras do GitHub "Main's security" e "Branch naming").
 - **Branch por mudança, saindo da `main`,** com prefixo: `feat/`, `fix/`, `refactor/`, `style/`, `docs/`, `test/` ou
-  `chore/` (outros nomes são recusados pelo GitHub).
-- **Commits em Conventional Commits:** `tipo(escopo): descrição`, no imperativo, em português, até 72 caracteres na
-  primeira linha (ex.: `feat(catalog): abre o detalhe do prato pelo card`).
+  `chore/` (outros nomes são recusados pelo GitHub), e o resto do nome em inglês, em kebab-case (ex.:
+  `feat/dish-detail`).
+- **Commits em Conventional Commits, em inglês:** `type(scope): description`, no imperativo, até 72 caracteres na
+  primeira linha (ex.: `feat(catalog): open the dish detail from the card`). Título e descrição do PR também em
+  inglês; o título segue o mesmo formato do commit.
 - **Atualizar a branch por rebase** (`git fetch origin && git rebase origin/main`) e enviar com
   `git push --force-with-lease`, só na própria branch.
 - **Merge:** rebase quando os commits estão limpos; squash quando há commits de ruído. Merge commit, nunca.
