@@ -14,8 +14,10 @@ on:
   push:
     branches: [main]
 
+# Um grupo por PR e outro para os pushes na main. Ao fechar um PR já mergeado, o github.ref também é a main:
+# com o grupo só pelo ref, o fechamento do PR cancelava a publicação da main.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
