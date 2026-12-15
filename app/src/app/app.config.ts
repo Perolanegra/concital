@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/provide';
 import { routes } from './app.routes';
+import { prefersReducedMotion } from './shared/reduced-motion';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -11,6 +12,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     // "Reduzir movimento" ligado: o Ionic anima por JavaScript, então a regra de CSS não o alcança.
-    provideIonicAngular({ animated: !matchMedia('(prefers-reduced-motion: reduce)').matches }),
+    provideIonicAngular({ animated: !prefersReducedMotion() }),
   ],
 };
