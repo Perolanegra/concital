@@ -81,12 +81,61 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
    estrelas / Recentes (`Dish.reportsBy`). Os relatos ganharam `createdAt` opcional (a semente não tem: "Recentes" põe
    os sem data no fim). Dar estrela e responder esperam o login e a comunidade (Fase 5): hoje, um aviso.
 
+## Novo relato: a comunidade alimenta o catálogo (ideia de 2026-12-15)
+
+Ainda não está no plano nem no código. É a ideia do Igor para o "mais" do menu, registrada para fazer localmente.
+
+**A ideia**
+
+- **O app é alimentado por quem foi.** A pessoa abre "Novo relato" e conta a experiência num lugar. Para um prato,
+  ela informa o lugar, o prato, o preço do prato, como foi e uma nota em estrelas.
+- **O relato fica ligado ao prato daquele lugar.** Outras pessoas podem dar estrela no relato.
+- **O catálogo não precisa nascer de uma migração com todos os pratos.** O primeiro relato de um prato ou de um lugar
+  cria o cadastro; os seguintes só se associam a ele.
+- **Cada pessoa pode escrever o mesmo lugar de um jeito,** então o cadastro precisa de uma lógica para não duplicar.
+
+**Proposta para não duplicar lugar nem prato** (combinada na conversa; a validação pode vir depois do básico)
+
+- A pessoa não digita solto: enquanto escreve, o app sugere os lugares que já existem, com o bairro ao lado. Só cria
+  um novo se nenhum servir. O mesmo vale para o prato, dentro do lugar escolhido.
+- Na hora de criar um novo, o app mostra os parecidos e pergunta "é algum desses?" antes de seguir.
+- A comparação ignora acento e maiúscula e aceita nomes parecidos ("Boteco do França" e "boteco franca"). No
+  Postgres, `unaccent` e `pg_trgm` cobrem isso; o campo de apelidos do Lugar guarda as variações.
+- Alguma duplicata vai passar: mais à frente, um jeito de juntar dois cadastros num só sem perder os relatos.
+
+**Para fazer, nesta ordem**
+
+1. **Decidir o que está em aberto** (abaixo) e atualizar o `docs/plano.md`.
+2. **Desenhar a tela de novo relato** no tema novo (está em "Pendências de design").
+3. **Login** (item 1 de "Próximo"): sem ele não há autor.
+4. **Contexto `community`** no app e na API: criar relato com nota, texto e preço; criar lugar e prato a partir do
+   relato quando não existirem; migração numerada para o que faltar no esquema.
+5. **Sugestão enquanto digita:** um endpoint que devolve lugares parecidos (e pratos parecidos dentro de um lugar).
+6. **Confirmação ao criar um cadastro novo,** com os parecidos.
+7. **Dar estrela no relato** (hoje é só um aviso no painel de relatos).
+8. **Juntar cadastros duplicados,** depois.
+
+**Em aberto**
+
+- **A ordem das fases.** O plano valida primeiro com o catálogo semeado pela equipe e deixa os relatos de todo mundo
+  para a Fase 5. Esta ideia puxa a comunidade para antes: decidir se a Fase 5 sobe e se a semente de 18 pratos
+  continua como ponto de partida.
+- **Duas estrelas diferentes.** A nota que o autor dá ao prato e a estrela que os outros dão ao relato. Como cada
+  uma aparece, e se a nota vira média do prato (o plano deixa o ranking público por estrelas para depois).
+- **Relato só do lugar, sem prato?** Hoje a unidade é o par prato + lugar.
+- **O preço informado** atualiza o preço do prato como: o mais recente, a faixa, a mediana?
+- **Moderação.** Antes ou depois de publicar (já estava em aberto no plano), e se um lugar novo entra direto ou
+  espera aprovação.
+- **"Nada inventado" continua valendo:** o concierge só recomenda prato com relato real. A comunidade aumenta esse
+  conjunto; não muda a regra.
+
 ## Pendências de design
 
 - **Contraste do texto pequeno dentro da bola:** em branco sobre o degradê atual fica perto de 3:1; o mínimo é
   4,5:1. Resolver junto com o fundo definitivo.
 - **Fundo definitivo da bola.**
-- **Tela de novo relato:** o "mais" do menu ainda não leva a lugar nenhum.
+- **Tela de novo relato:** o "mais" do menu ainda não leva a lugar nenhum. O que ela precisa ter está em "Novo relato: a
+  comunidade alimenta o catálogo", acima.
 - **Detalhe do prato e relatos** redesenhados na direção nova. O desenho antigo está em
   `docs/design-system/telas/`.
 - **A bola nas outras telas:** os tamanhos de 120 px e 44 px são proposta, sem tela desenhada.
