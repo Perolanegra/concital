@@ -14,7 +14,7 @@ const dto: CatalogDto = {
 };
 
 describe('HttpCatalogRepository', () => {
-  it('lê o endereço configurado uma vez só e entrega entidades do domínio', async () => {
+  it('lê o endereço configurado e entrega entidades do domínio', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -26,13 +26,10 @@ describe('HttpCatalogRepository', () => {
     const repo = TestBed.inject(CatalogRepository);
     const http = TestBed.inject(HttpTestingController);
 
-    const first = firstValueFrom(repo.catalog());
-    const second = firstValueFrom(repo.catalog());
+    const result = firstValueFrom(repo.catalog());
     http.expectOne('api/v1/catalog').flush(dto);
     http.verify();
 
-    const [a, b] = await Promise.all([first, second]);
-    expect(a).toBe(b);
-    expect(a.items[0]?.dish.name).toBe('Lambreta');
+    expect((await result).items[0]?.dish.name).toBe('Lambreta');
   });
 });

@@ -1,6 +1,6 @@
 import { Catalog } from './catalog';
 import { Dish, type DishProps } from './dish';
-import { DomainError } from './domain-error';
+import { DomainError } from '../../shared/domain-error';
 import { Place } from './place';
 import { Report } from './report';
 

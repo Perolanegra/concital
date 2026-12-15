@@ -42,6 +42,14 @@ export class Catalog {
     return this.items.filter((i) => i.dish.signature);
   }
 
+  findPlace(placeId: string): Place | null {
+    return this.places.find((p) => p.id === placeId) ?? null;
+  }
+
+  dishesOf(placeId: string): readonly Dish[] {
+    return this.items.flatMap((i) => (i.place.id === placeId ? [i.dish] : []));
+  }
+
   /** Um prato com o lugar dele, pelo id do prato. */
   find(dishId: string): DishAtPlace | null {
     return this.items.find((i) => i.dish.id === dishId) ?? null;

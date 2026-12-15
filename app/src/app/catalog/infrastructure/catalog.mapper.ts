@@ -9,7 +9,7 @@ import type { CatalogDto } from './catalog.dto';
 export function toCatalog(dto: CatalogDto): Catalog {
   return Catalog.create({
     city: dto.city,
-    places: dto.places.map((p) => Place.create(p)),
+    places: dto.places.map((p) => Place.create({ ...p, reports: p.reports?.map((r) => Report.create(r)) })),
     dishes: dto.dishes.map((d) => Dish.create({ ...d, reports: d.reports.map((r) => Report.create(r)) })),
     lists: dto.lists.map((l) => DishList.create(l)),
   });

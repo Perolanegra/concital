@@ -1,4 +1,4 @@
-import { optionalText, requiredText } from './domain-error';
+import { optionalText, requiredText } from '../../shared/domain-error';
 
 export interface DishListProps {
   id: string;

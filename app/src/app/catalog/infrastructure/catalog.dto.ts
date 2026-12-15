@@ -4,6 +4,9 @@ export interface ReportDto {
   text: string;
   author: string;
   stars: number;
+  /** Ausentes na semente. */
+  starred?: boolean;
+  rating?: number | null;
   /** ISO 8601; ausente ou null na semente. */
   createdAt?: string | null;
 }
@@ -16,6 +19,8 @@ export interface PlaceDto {
   address: string | null;
   payment: string | null;
   goodToKnow: string | null;
+  /** Os relatos só do lugar; ausente na semente. */
+  reports?: ReportDto[];
 }
 
 export interface DishDto {
