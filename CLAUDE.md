@@ -4,6 +4,9 @@ Concierge digital de Salvador que indica o prato certo no lugar certo, com base 
 O plano completo está em `docs/plano.md`, e o design system em `docs/design-system/`. Leia os dois antes de
 mudar telas, dados ou o concierge.
 
+A direção visual nova (v3, Milho com dendê) está em `docs/design-system-v3/` e ainda não foi aplicada no app. Antes
+de mexer em tela, leia "Design system v3" em `docs/proximos-passos.md`.
+
 ## Regras de produto
 
 - **Prato antes do lugar,** em todo card e em toda frase.

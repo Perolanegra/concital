@@ -75,6 +75,58 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
    estrelas / Recentes (`Dish.reportsBy`). Os relatos ganharam `createdAt` opcional (a semente não tem: "Recentes" põe
    os sem data no fim). Dar estrela e responder esperam o login e a comunidade (Fase 5): hoje, um aviso.
 
+## Design system v3 (direção visual nova, 2026-12-15)
+
+O visual do app vai mudar. A direção nova está em `docs/design-system-v3/` e **ainda não foi aplicada**: o app
+continua lendo `docs/design-system/tokens.css` (v2, Azulejo à noite). A tela de referência, com as animações, é
+`docs/design-system-v3/telas/tela-inicial.html`.
+
+O que ficou decidido:
+
+- **Tema único, claro e quente: Milho com dendê.** Fundo amarelo em degradê (manteiga, milho, sol), texto café,
+  vermelho do dendê como cor de ação e caramelo para o que é comida. Os temas Azulejo (noite e claro) saem.
+- **A bola é o concierge.** Na tela inicial ela fala "Hoje é dia de [prato] no [lugar]" e, num ciclo de 9 s,
+  recebe os dados do prato. Toda interação com o concierge mostra a bola de algum jeito, em outros tamanhos.
+  **O fundo dela é provisório** e pode mudar sem mexer no resto.
+- **Menu em losango** no lugar do menu em pílula: um losango com garfo e faca que gira, abre a barra e vira o
+  "mais" de novo relato, com o "Novo relato" em foco por uns 3 s.
+- **Microfone cheio em dendê,** com as ondas passando por trás do texto.
+- **Duas linhas curvas de fundo:** a de cima passa pelo bom saber e some junto com ele; a de baixo, pelo microfone.
+
+### Para aplicar no app, nesta ordem
+
+1. **Tokens.** Trocar o conteúdo de `docs/design-system/` pelo de `docs/design-system-v3/` e apagar a pasta v3, num
+   PR com os ajustes que o app pedir para não quebrar:
+   - saem `glass-nav`, `shadow-float-peak` e os temas `noite` e `claro` (`data-theme`);
+   - entram `surface-sun`, `pulse-destaque`, `veil`, `on-ink`, `on-ink-muted`, `bola-*`, `on-bola`, `shadow-bola`,
+     `shadow-bola-sm`, `shadow-bola-texto`, `shadow-acao`, `shadow-brilho`, `shadow-foco`, `shadow-tip`,
+     `radius-2xl`, `radius-3xl` e a família `size-*`;
+   - `focus` passa a ser `ink`, e `on-destaque` passa a ser branco;
+   - rever `src/theme/ionic.scss` (os números RGB do Ionic) e o degradê do shell (`.cc-screen` no bundle do v3).
+2. **Microfone:** 80 px, cheio em `destaque`, ícone em `on-destaque`, ondas em `pulse-destaque` até 1,5 vez.
+3. **MenuLosango** no lugar do NavFlutuante. O estado (fechado, abrindo com foco, aberto) fica num signal; o foco
+   de 3 s sai com `timer` do RxJS; com "reduzir movimento", abre e fecha sem giro. O protótipo usa `radio` +
+   `label` só para rodar sem script.
+4. **BolaConcierge e a tela inicial:** a bola com a frase, o ciclo de 9 s com `interval`, os dados do prato fora e
+   dentro dela, o "Porque" sempre do lado de fora e as duas linhas curvas. O PratoCard sai do Concierge e continua
+   no Explorar.
+5. **As outras telas no tema novo:** Explorar, Salvos, Perfil, detalhe do prato e painel de relatos. Os componentes
+   delas já estão recoloridos em `docs/design-system-v3/components/`; as telas ainda não foram redesenhadas.
+6. **Regra de movimento do `CLAUDE.md`:** a abertura do menu é uma sequência longa (uns 1,5 s até a barra abrir)
+   e não cabe em "240–320 ms para entradas". Registrar a exceção quando o menu entrar no app.
+
+### Pendências de design
+
+- **Contraste do texto pequeno dentro da bola:** em branco sobre o degradê atual fica perto de 3:1; o mínimo é
+  4,5:1. Resolver junto com o fundo definitivo.
+- **Fundo definitivo da bola.**
+- **Tela de novo relato:** o "mais" do menu ainda não leva a lugar nenhum.
+- **Detalhe do prato e relatos** redesenhados na direção nova. O desenho antigo está em
+  `docs/design-system/telas/`.
+- **A bola nas outras telas:** os tamanhos de 120 px e 44 px são proposta, sem tela desenhada.
+- **Telas que faltam:** microfone em ação, Explorar, Salvos, Perfil e onboarding.
+- **Marca:** logo e símbolo, padrão das fotos dos pratos, e as fontes como arquivos em vez do Google Fonts.
+
 ## Bloqueios
 
 - **Capacitor:** a CLI 9 exige Node 24 (o WSL está no 22). O `capacitor.config.ts` foi escrito à mão.
