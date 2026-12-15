@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Report } from '../../../catalog/domain/report';
+import { Estrelas } from '../estrelas/estrelas';
 
 const DATE = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
  * Relato (design system): um post do painel de relatos, como card solto. Avatar, autor, data (quando houver),
- * o texto, a estrela com contador e o responder.
+ * a nota que a pessoa deu, o texto, a estrela dos outros com contador e o responder.
  */
 @Component({
   selector: 'app-relato',
+  imports: [Estrelas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cc-post', role: 'article', '[attr.aria-label]': 'label()' },
   template: `
@@ -20,15 +22,20 @@ const DATE = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', 
           <time class="cc-post__date" [attr.datetime]="report().createdAt?.toISOString()">{{ date }}</time>
         }
       </p>
+      @if (report().rating; as rating) {
+        <app-estrelas [value]="rating" />
+      }
       <p class="cc-post__text">{{ report().text }}</p>
       <div class="cc-post__actions">
-        <button type="button" class="cc-post__star" [attr.aria-label]="'Dar estrela. ' + report().stars + ' estrelas'" (click)="star.emit()">
+        <button type="button" class="cc-post__star" [attr.aria-label]="'Dar estrela. ' + report().stars + ' até agora'" [attr.aria-pressed]="report().starred" (click)="star.emit()">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path class="cc-post__star-icon" d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" /></svg>
           <span aria-hidden="true">{{ report().stars }}</span>
         </button>
-        <button type="button" class="cc-post__reply" [attr.aria-label]="'Responder a ' + report().author" (click)="reply.emit()">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path class="cc-post__reply-icon" d="M10 8L4 13l6 5M4 13h10a6 6 0 0 1 6 6" /></svg>
-        </button>
+        @if (canReply()) {
+          <button type="button" class="cc-post__reply" [attr.aria-label]="'Responder a ' + report().author" (click)="reply.emit()">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path class="cc-post__reply-icon" d="M10 8L4 13l6 5M4 13h10a6 6 0 0 1 6 6" /></svg>
+          </button>
+        }
       </div>
     </div>
   `,
@@ -134,6 +141,10 @@ const DATE = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', 
         stroke-linejoin: round;
       }
 
+      &__star[aria-pressed='true'] &__star-icon {
+        fill: var(--dende-fill);
+      }
+
       &__reply-icon {
         fill: none;
         stroke: currentColor;
@@ -146,6 +157,8 @@ const DATE = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', 
 })
 export class Relato {
   readonly report = input.required<Report>();
+  /** Só o painel de relatos tem onde responder. */
+  readonly canReply = input(true);
   readonly star = output<void>();
   readonly reply = output<void>();
 

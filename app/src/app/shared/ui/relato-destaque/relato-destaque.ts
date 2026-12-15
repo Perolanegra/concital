@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import type { Rating } from '../../../catalog/domain/rating';
 import type { Report } from '../../../catalog/domain/report';
+import { Estrelas } from '../estrelas/estrelas';
 
 /**
- * RelatoDestaque (design system): o relato com mais estrelas no detalhe do prato. O card inteiro é o toque e
+ * RelatoDestaque (design system): o relato com mais estrelas no detalhe do prato, com a nota média dele. O card inteiro é o toque e
  * abre o painel de relatos. Além da bola, o único componente com degradê.
  */
 @Component({
   selector: 'app-relato-destaque',
+  imports: [Estrelas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'cc-top',
@@ -20,10 +23,9 @@ import type { Report } from '../../../catalog/domain/report';
   template: `
     <div class="cc-top__head">
       <span class="cc-top__label">Relato com mais estrelas</span>
-      <span class="cc-top__stars" [attr.aria-label]="starsLabel()">
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="cc-top__star" d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" /></svg>
-        <span aria-hidden="true">{{ report().stars }}</span>
-      </span>
+      @if (rating(); as rating) {
+        <app-estrelas [value]="rating.average" [showNumber]="true" />
+      }
     </div>
     <p class="cc-top__quote">“{{ report().text }}”</p>
     <div class="cc-top__author">
@@ -84,21 +86,6 @@ import type { Report } from '../../../catalog/domain/report';
         color: var(--destaque);
       }
 
-      &__stars {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font: 600 13px/18px var(--font-sans);
-        color: var(--dende);
-      }
-
-      &__star {
-        fill: var(--dende-fill);
-        stroke: var(--dende);
-        stroke-width: 1.5;
-        stroke-linejoin: round;
-      }
-
       &__quote {
         margin: 0;
         font: 600 20px/26px var(--font-sans);
@@ -147,8 +134,13 @@ export class RelatoDestaque {
   readonly report = input.required<Report>();
   /** Quantos relatos o prato tem. */
   readonly total = input.required<number>();
+  /** A nota média do prato; null enquanto ninguém deu nota. */
+  readonly rating = input<Rating | null>(null);
   readonly open = output<void>();
 
-  protected readonly starsLabel = computed(() => `${this.report().stars} estrelas`);
-  protected readonly label = computed(() => `Relato com mais estrelas, de ${this.report().author}. Ver todos os relatos`);
+  protected readonly label = computed(() => {
+    const rating = this.rating();
+    const average = rating ? ` Nota média ${rating.average.toFixed(1).replace('.', ',')} de 5.` : '';
+    return `Relato com mais estrelas, de ${this.report().author}.${average} Ver todos os relatos`;
+  });
 }

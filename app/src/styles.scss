@@ -17,7 +17,7 @@ body {
 }
 
 // Foco do teclado: 2px de ink com 2px de folga (design system).
-:where(a, button, input, [tabindex]):focus-visible {
+:where(a, button, input, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }

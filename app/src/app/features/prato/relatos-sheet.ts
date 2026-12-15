@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonFooter } from '@ionic/angular/ion-footer';
 import { IonSegment } from '@ionic/angular/ion-segment';
@@ -7,6 +7,7 @@ import { ToastController } from '@ionic/angular/toast-controller';
 import type { Dish, ReportOrder } from '../../catalog/domain/dish';
 import type { Report } from '../../catalog/domain/report';
 import { CampoResposta } from '../../shared/ui/campo-resposta/campo-resposta';
+import { Estrelas } from '../../shared/ui/estrelas/estrelas';
 import { Relato } from '../../shared/ui/relato/relato';
 
 const isOrder = (value: unknown): value is ReportOrder => value === 'stars' || value === 'recent';
@@ -17,12 +18,18 @@ const isOrder = (value: unknown): value is ReportOrder => value === 'stars' || v
  */
 @Component({
   selector: 'app-relatos-sheet',
-  imports: [IonContent, IonFooter, IonSegment, IonSegmentButton, Relato, CampoResposta],
+  imports: [IonContent, IonFooter, IonSegment, IonSegmentButton, Estrelas, Relato, CampoResposta],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'relatos-sheet' },
   template: `
     <header class="relatos-sheet__head">
       <h2 class="relatos-sheet__title">Relatos sobre {{ dish().name }}</h2>
+      @if (dish().rating(); as rating) {
+        <p class="relatos-sheet__rating">
+          <app-estrelas [value]="rating.average" [showNumber]="true" />
+          {{ rating.people === 1 ? '1 pessoa deu nota' : rating.people + ' pessoas deram nota' }}
+        </p>
+      }
       <ion-segment class="relatos-sheet__order" [value]="order()" (ionChange)="setOrder($event.detail.value)">
         <ion-segment-button class="relatos-sheet__order-option" value="stars">Mais estrelas</ion-segment-button>
         <ion-segment-button class="relatos-sheet__order-option" value="recent">Recentes</ion-segment-button>
@@ -31,12 +38,12 @@ const isOrder = (value: unknown): value is ReportOrder => value === 'stars' || v
     <ion-content class="relatos-sheet__list">
       <div class="relatos-sheet__posts">
         @for (report of reports(); track report.id) {
-          <app-relato [report]="report" (star)="soon('Dar estrela')" (reply)="replyingTo.set(report)" />
+          <app-relato [report]="report" (star)="star.emit(report)" (reply)="replyingTo.set(report)" />
         }
       </div>
     </ion-content>
     <ion-footer class="relatos-sheet__foot">
-      <app-campo-resposta [replyingTo]="replyingTo()?.author ?? null" (cancelReply)="replyingTo.set(null)" (send)="soon(replyingTo() ? 'Responder' : 'Contar como foi')" />
+      <app-campo-resposta [replyingTo]="replyingTo()?.author ?? null" (cancelReply)="replyingTo.set(null)" (send)="replyingTo() ? replySoon() : tell.emit($event)" />
     </ion-footer>
   `,
   styles: `
@@ -59,6 +66,15 @@ const isOrder = (value: unknown): value is ReportOrder => value === 'stars' || v
         margin: 0;
         font: var(--text-title);
         letter-spacing: -0.01em;
+      }
+
+      &__rating {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin: 0;
+        font: var(--text-caption);
+        color: var(--ink-muted);
       }
 
       // Chave de ordenação: a opção ativa ganha o círculo translúcido de destaque, sem contorno.
@@ -112,6 +128,10 @@ const isOrder = (value: unknown): value is ReportOrder => value === 'stars' || v
 })
 export class RelatosSheet {
   readonly dish = input.required<Dish>();
+  /** Deu ou tirou a estrela de um relato. */
+  readonly star = output<Report>();
+  /** Escreveu no campo sem responder ninguém: é o começo de um relato novo. */
+  readonly tell = output<string>();
 
   private readonly toasts = inject(ToastController);
   protected readonly order = signal<ReportOrder>('stars');
@@ -122,9 +142,9 @@ export class RelatosSheet {
     if (isOrder(value)) this.order.set(value);
   }
 
-  /** Estrela e resposta precisam do login (comunidade, Fase 5): por enquanto, avisa. */
-  protected async soon(action: string): Promise<void> {
-    const toast = await this.toasts.create({ message: `${action} chega com o login.`, duration: 2500, position: 'top' });
+  /** As respostas ainda não têm onde ficar na API: por enquanto, avisa. */
+  protected async replySoon(): Promise<void> {
+    const toast = await this.toasts.create({ message: 'Responder chega em breve.', duration: 2500, position: 'top' });
     await toast.present();
   }
 }

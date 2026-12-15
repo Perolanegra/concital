@@ -7,6 +7,7 @@ import { CatalogFacade, type CatalogState } from '../../catalog/application/cata
 import type { DishAtPlace } from '../../catalog/domain/catalog';
 import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
 import type { CatalogDto } from '../../catalog/infrastructure/catalog.dto';
+import { StarAction } from '../star-action';
 import { PratoPage } from './prato-page';
 import { RelatosSheet } from './relatos-sheet';
 
@@ -27,8 +28,8 @@ const dto: CatalogDto = {
       tags: [],
       listIds: [],
       reports: [
-        { id: 'r1', text: 'Boa.', author: 'ana', stars: 1, createdAt: '2026-12-01T12:00:00Z' },
-        { id: 'r2', text: 'Sinistra, muito boa.', author: 'Igor', stars: 5, createdAt: '2026-11-01T12:00:00Z' },
+        { id: 'r1', text: 'Boa.', author: 'ana', stars: 1, rating: 4, createdAt: '2026-12-01T12:00:00Z' },
+        { id: 'r2', text: 'Sinistra, muito boa.', author: 'Igor', stars: 5, rating: 5, createdAt: '2026-11-01T12:00:00Z' },
       ],
     },
     { id: 'tete--moela', name: 'Moela', placeId: 'tete', signature: false, priceApprox: null, portion: null, tags: [], listIds: [], reports: [] },
@@ -59,6 +60,7 @@ function render(id: string, state?: CatalogState): HTMLElement {
       { provide: ActivatedRoute, useValue: { paramMap: new Subject<ParamMap>(), snapshot: { paramMap: convertToParamMap({ id }) } } },
     ],
   });
+  TestBed.overrideComponent(PratoPage, { set: { providers: [{ provide: StarAction, useValue: { toggle: () => true } }] } });
   const fixture = TestBed.createComponent(PratoPage);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
@@ -74,6 +76,7 @@ describe('PratoPage', () => {
     expect(chips).toEqual(['Só Pix e dinheiro', 'Pix e dinheiro']);
     expect(el.querySelector('app-chip')?.classList).toContain('cc-chip--aviso');
     expect(el.querySelector('.cc-top__quote')?.textContent).toBe('“Sinistra, muito boa.”');
+    expect(el.querySelector('.cc-top .cc-estrelas__number')?.textContent).toBe('4,5');
     expect(el.querySelector('.cc-top__more')?.textContent).toContain('Ver todos os 2 relatos');
     expect([...el.querySelectorAll('.prato-page__line')].map((l) => l.textContent)).toEqual(['Pituba, Salvador']);
   });
@@ -104,6 +107,7 @@ describe('RelatosSheet', () => {
     const el = fixture.nativeElement as HTMLElement;
     const authors = (): string[] => [...el.querySelectorAll('.cc-post__who')].map((w) => w.firstChild?.textContent?.trim() ?? '');
     expect(el.querySelector('.relatos-sheet__title')?.textContent).toBe('Relatos sobre Lambreta');
+    expect(el.querySelector('.relatos-sheet__rating')?.textContent).toContain('2 pessoas deram nota');
     expect(authors()).toEqual(['Igor', 'ana']);
     const segment = el.querySelector('ion-segment');
     segment?.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'recent' } }));

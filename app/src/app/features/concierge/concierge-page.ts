@@ -7,6 +7,7 @@ import { distinctUntilChanged, interval, map, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { type BallPhase, BolaConcierge } from '../../shared/ui/bola-concierge/bola-concierge';
+import { IdentityFacade } from '../../identity/application/identity.facade';
 import { Microfone } from '../../shared/ui/microfone/microfone';
 import { salutationAt } from './salutation';
 
@@ -73,6 +74,7 @@ const SALUTATION_MS = 60_000;
 })
 export class ConciergePage {
   protected readonly catalog = inject(CatalogFacade);
+  private readonly identity = inject(IdentityFacade);
   private readonly toasts = inject(ToastController);
   private readonly nav = inject(NavController);
   private readonly still = inject(REDUCED_MOTION);
@@ -87,10 +89,11 @@ export class ConciergePage {
     { initialValue: salutationAt(new Date()) },
   );
 
-  /** "Boa noite · Salvador". O nome da pessoa entra aqui quando houver login. */
+  /** "Boa noite, Igor · Salvador"; sem login, sem o nome. */
   protected readonly greeting = computed(() => {
-    const city = this.catalog.city();
-    return city ? `${this.salutation()} · ${city}` : this.salutation();
+    const firstName = this.identity.user()?.name.split(' ')[0];
+    const hello = firstName ? `${this.salutation()}, ${firstName}` : this.salutation();
+    return [hello, this.catalog.city()].filter(Boolean).join(' · ');
   });
 
   protected readonly current = computed(() => {

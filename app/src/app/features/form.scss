@@ -1,0 +1,55 @@
+// Bloco form (BEM), comum às telas com formulário: rótulo em cima, campo embaixo.
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__label {
+    font: 600 15px/22px var(--font-sans);
+  }
+
+  &__hint {
+    margin: 0;
+    font: var(--text-caption);
+    color: var(--ink-muted);
+  }
+
+  &__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 400 16px/22px var(--font-sans); // 16 px: abaixo disso o iPhone dá zoom ao focar
+  }
+
+  &__input::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+
+  &__input--long {
+    min-height: 116px;
+    resize: vertical;
+  }
+
+  &__input--short {
+    max-width: 160px;
+  }
+
+  &__error {
+    margin: 0;
+    font: 600 15px/22px var(--font-sans);
+    color: var(--destaque);
+  }
+}
