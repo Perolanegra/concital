@@ -1,5 +1,8 @@
 # Próximos passos (atualizado em 2026-12-15)
 
+Padrões obrigatórios em `docs/arquitetura.md`: DDD lite, reatividade (RxJS + signals, NgRx quando
+precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo do DepiRoll.
+
 ## Feito
 
 - Documentação em `docs/`: plano, catálogo (CSV), design system v1, `README.md` e `CLAUDE.md`.
@@ -14,10 +17,18 @@
     - Concierge: título, os carros-chefes trocando a cada 5 s e o microfone;
     - Explorar: os 18 pratos;
     - Salvos e Perfil: só os textos de vazio.
-  - **Catálogo:** `npm run seed` gera `public/catalogo/salvador.json` a partir do CSV. As telas leem pelo
-    `CatalogRepository` (hoje o JSON; depois a API em Go, sem mexer nas telas). O que o CSV não tem fica
-    `null`.
-  - **Testes:** `npm test` (5, Vitest: card e catálogo) e `npm run test:scripts` (4, o conversor do CSV).
+  - **Contexto `catalog`** (`src/app/catalog/`, DDD lite):
+    - `domain/`: entidades imutáveis com factories (`Dish.create`…) e a porta `CatalogRepository`, que
+      devolve `Observable`;
+    - `infrastructure/`: DTO, mapper e a semente;
+    - `application/`: a `CatalogFacade`, com o estado em união discriminada e signals via `toSignal`;
+    - `provideCatalog()`, registrado na rota das telas (fora do bundle inicial).
+  - **Telas** em `src/app/features/`. O Concierge troca as sugestões com `interval()` em signal.
+  - **CSS em BEM** (`cc-prato-card__dish`, `cc-nav__link[aria-current]`, `concierge-page__mic`).
+  - **Catálogo semente:** `npm run seed` gera `public/catalogo/salvador.json` a partir do CSV. O que o CSV
+    não tem fica `null`.
+  - **Testes:** `npm test` (10, Vitest: domínio, mapper, facade e card) e `npm run test:scripts` (4, o
+    conversor do CSV). Bundle inicial: 499 KB (orçamento 500 KB).
   - **Ionic 9:** importe cada componente da entrada dele (`@ionic/angular/ion-content`,
     `@ionic/angular/toast-controller`, `@ionic/angular/provide`…). O `@ionic/angular/standalone` não existe
     mais.

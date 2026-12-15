@@ -15,6 +15,30 @@ mudar telas, dados ou o concierge.
 - **Voz:** anfitrião que conhece a cidade. Frases curtas, segunda pessoa, detalhe concreto no lugar de
   adjetivo, sem "imperdível", sem exclamações em série, sem emoji.
 
+## Arquitetura (obrigatório: `docs/arquitetura.md`)
+
+- **DDD lite** nos dois lados: contextos (`catalog`, `concierge`, `community`, `identity`, `engagement`) com
+  `domain` / `application` / `infrastructure` / interface. Domínio sem framework.
+- **OOP:** entidades com regra e comportamento, encapsulamento, dependência por abstração (portas e
+  interfaces), **factories** para criar objetos válidos (`Dish.create`, `NewDish`), mappers DTO → domínio.
+- **Reatividade no app:**
+  - portas devolvem `Observable`; telas leem signals (`toSignal`, `computed`, `rxResource`);
+  - nada de `subscribe` que faz `set`, nem `setInterval` manual: use operadores RxJS e `interval`;
+  - NgRx (SignalStore primeiro) só quando o estado compartilhado pedir.
+- **Tipagem forte:** sem `any`, sem `as` para calar o compilador, retornos explícitos, uniões
+  discriminadas para estados.
+- **Ecossistema Angular, Ionic, CDK e RxJS primeiro** antes de escrever algo à mão.
+- **CSS em BEM:**
+  - `.cc-bloco__elemento--modificador` nos componentes do design system; o nome da tela nas telas;
+  - estado por atributo ARIA quando existir;
+  - uma classe por seletor, sem `id` e sem `!important`;
+  - valores só dos tokens.
+- **API em Go no modelo do DepiRoll:**
+  - `api/` independente, SQL direto (`pgx`), migrações numeradas;
+  - transação por requisição com `SET LOCAL` e RLS;
+  - JWT próprio e argon2id;
+  - testes contra Postgres real embutido.
+
 ## Regras técnicas
 
 - **App:** Angular 21 + Ionic + Capacitor. **Backend:** Go + Postgres. **IA:** Claude API só no backend; a
