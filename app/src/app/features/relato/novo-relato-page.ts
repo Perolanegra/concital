@@ -10,8 +10,8 @@ import { ReportFormFacade } from './report-form.facade';
 /**
  * Novo relato, aberto pelo "mais" do menu: uma conversa com o Conci, tudo na mesma rota. Ele chega, cumprimenta e espera
  * a pessoa começar; cada campo sai de dentro dele, e ele reage a cada resposta antes da próxima pergunta (onde, em que
- * bairro, que experiência, como foi e a nota). O botão de seguir só aparece quando há resposta. O primeiro relato cria o lugar e o prato; antes de criar, a API pergunta se não é um dos parecidos. No
- * fim, a bola do concierge confirma e a pessoa volta para onde estava. Abre preenchida com ?prato=, ?lugar= e ?texto=.
+ * bairro, que experiência, o prato e o valor se foi de comer, como foi e a nota). O botão de seguir só aparece quando há
+ * resposta. O primeiro relato cria o lugar e o prato; antes de criar, a API pergunta se não é um dos parecidos. No fim, a bola do concierge confirma e a pessoa volta para onde estava. Abre preenchida com ?prato=, ?lugar= e ?texto=.
  */
 @Component({
   selector: 'app-novo-relato-page',
@@ -72,28 +72,28 @@ import { ReportFormFacade } from './report-form.facade';
                   }
                   @case ('experience') {
                     <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
-                      <div class="form__field">
-                        <label class="form__label form__label--spoken" for="relato-experiencia">Experiência</label>
-                        <select class="form__input form__input--select" id="relato-experiencia" #kind (change)="form.choose(kind.value)">
-                          <option value="" disabled [selected]="!form.experience()">Escolha uma</option>
-                          @for (option of form.experiences; track option.kind) {
-                            <option [value]="option.kind" [selected]="form.experience() === option.kind">{{ option.label }}</option>
-                          }
-                        </select>
+                      <div class="novo-relato-page__choices" role="group" aria-label="Tipo de experiência">
+                        @for (option of form.experiences; track option.kind) {
+                          <button type="button" class="novo-relato-page__choice" [attr.aria-pressed]="form.experience() === option.kind" (click)="form.choose(option.kind)">{{ option.label }}</button>
+                        }
                       </div>
-                      @if (form.experience() === 'food') {
-                        <div class="novo-relato-page__step cc-motion cc-motion--rise">
-                          <div class="form__field">
-                            <label class="form__label" for="relato-prato">Prato</label>
-                            <app-campo-sugestao inputId="relato-prato" placeholder="Ex.: Lambreta" [options]="form.dishOptions()" [(text)]="form.dishText" [(chosen)]="form.dish" />
-                          </div>
-                          <div class="form__field">
-                            <label class="form__label" for="relato-preco">Valor</label>
-                            <input class="form__input form__input--short" id="relato-preco" #cost inputmode="decimal" placeholder="Ex.: 59,90" [value]="form.price()" (input)="form.price.set(cost.value)" />
-                            <p class="form__hint">Opcional</p>
-                          </div>
-                        </div>
-                      }
+                    </div>
+                  }
+                  @case ('dish') {
+                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
+                      <div class="form__field">
+                        <label class="form__label form__label--spoken" for="relato-prato">Prato</label>
+                        <app-campo-sugestao inputId="relato-prato" placeholder="Ex.: Lambreta" [options]="form.dishOptions()" [(text)]="form.dishText" [(chosen)]="form.dish" />
+                      </div>
+                    </div>
+                  }
+                  @case ('price') {
+                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
+                      <div class="form__field">
+                        <label class="form__label form__label--spoken" for="relato-preco">Valor</label>
+                        <input class="form__input" id="relato-preco" #cost inputmode="decimal" placeholder="Ex.: 59,90" [value]="form.price()" (input)="form.price.set(cost.value)" />
+                        <p class="form__hint">Se não lembra, pode pular</p>
+                      </div>
                     </div>
                   }
                   @case ('story') {

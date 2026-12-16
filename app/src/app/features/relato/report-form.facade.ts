@@ -83,8 +83,12 @@ export class ReportFormFacade {
     return origin && origin.place.id === this.place()?.id ? fromDish(origin.dish) : null;
   });
 
-  /** O bairro que o catálogo já sabe do lugar não é perguntado: o relato o usa. */
-  private readonly steps = computed(() => REPORT_STEPS.filter((step) => step !== 'neighborhood' || !this.place()?.detail));
+  /** O bairro que o catálogo já sabe do lugar não é perguntado: o relato o usa. Prato e valor, só se foi de comer. */
+  private readonly steps = computed(() => {
+    const food = (this.experience() ?? 'food') === 'food'; // até ela dizer, conta com eles: o progresso nunca recua
+    const asked: Partial<Record<ReportStep, boolean>> = { neighborhood: !this.place()?.detail, dish: food, price: food };
+    return REPORT_STEPS.filter((step) => asked[step] ?? true);
+  });
   readonly total = computed(() => this.steps().length);
   readonly step = computed((): ReportStep => this.steps()[this.index()] ?? 'rating');
 
@@ -169,10 +173,11 @@ export class ReportFormFacade {
   readonly action = computed(() => {
     if (this.sending()) return 'Publicando';
     if (this.last()) return 'Finalizar relato';
-    return this.step() === 'neighborhood' && !this.neighborhood().trim() ? 'Pular' : 'Avançar';
+    const optional: Partial<Record<ReportStep, string>> = { neighborhood: this.neighborhood(), price: this.price() };
+    return optional[this.step()]?.trim() === '' ? 'Pular' : 'Avançar';
   });
   /** O aviso de que é só uma prévia, no começo e no fim. */
-  readonly previewOnly = computed(() => !this.available && (this.index() === 0 || this.last()));
+  readonly previewOnly = computed(() => !this.available && this.started() && (this.index() === 0 || this.last()));
 
   readonly conciState = this.conci.state;
   private readonly conciSteps = toObservable(
@@ -211,8 +216,10 @@ export class ReportFormFacade {
     this.go(1);
   }
 
-  choose(kind: string): void {
-    this.experience.set(this.experiences.find((e) => e.kind === kind)?.kind ?? null);
+  /** Tocar numa das respostas já é responder. */
+  choose(kind: ExperienceKind): void {
+    this.experience.set(kind);
+    this.advance();
   }
 
   send(confirmed: boolean): void {

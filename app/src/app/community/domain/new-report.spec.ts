@@ -26,9 +26,9 @@ describe('NewReport', () => {
   it('diz o que falta em cada pergunta, na língua de quem preenche', () => {
     expect(problemIn('place', { ...valid, place: null })).toBe('Diga em que lugar foi.');
     expect(problemIn('experience', { ...valid, experience: null })).toBe('Escolha o tipo da experiência.');
-    expect(problemIn('experience', { ...valid, dish: null })).toBe('Diga qual foi o prato.');
-    expect(problemIn('experience', { ...valid, price: 'abc' })).toContain('Confira o valor');
-    expect(problemIn('experience', { ...valid, experience: 'custom', dish: null })).toBeNull();
+    expect(problemIn('dish', { ...valid, dish: null })).toBe('Diga qual foi o prato.');
+    expect(problemIn('price', { ...valid, price: 'abc' })).toContain('Confira o valor');
+    expect(problemIn('dish', { ...valid, experience: 'custom', dish: null })).toBeNull();
     expect(problemIn('story', { ...valid, text: '  ' })).toContain('Conte como foi');
     expect(problemIn('rating', { ...valid, rating: null })).toBe('Dê uma nota de 1 a 5.');
     expect(() => NewReport.create({ ...valid, rating: null })).toThrow('Dê uma nota de 1 a 5.');

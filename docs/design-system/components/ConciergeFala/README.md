@@ -25,6 +25,9 @@ para o leitor de tela, e o conteúdo embaixo diz o que está acontecendo.
 1. o Conci chega no meio da tela, maior (125%), cumprimenta pelo nome, e só então surge "Começar";
 2. ao começar, ele sobe para o lugar e o campo sai de dentro dele (`--emerge`, 560 ms), flutuando, com sombra;
 3. ao avançar, o campo volta para dentro dele (`--absorb`) e ele chega mais perto (118%) para reagir, por 1,2 s;
-4. a próxima pergunta vem com o campo dela. O que o catálogo já sabe (o bairro do lugar) não é perguntado.
+4. a próxima pergunta vem com o campo dela. O que o catálogo já sabe (o bairro do lugar) não é perguntado, nem o que não
+   cabe na experiência (prato e valor, só na gastronômica);
+5. quando as respostas são poucas, ele as oferece em pílulas de 52 px, uma embaixo da outra, e tocar já responde. Ao
+   voltar, a escolhida vem em `destaque`.
 
 **No fim,** a bola confirma com um "feito" acima da fala, e a pessoa volta para onde estava.

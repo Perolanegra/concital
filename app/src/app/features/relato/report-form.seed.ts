@@ -5,6 +5,8 @@ export const QUESTIONS: Readonly<Record<ReportStep, string>> = {
   place: 'Me conta: onde foi?',
   neighborhood: 'Em que bairro?',
   experience: 'Que tipo de experiência foi?',
+  dish: 'Qual foi o prato?',
+  price: 'Quanto custou?',
   story: 'Conte sua experiência',
   rating: 'Agora é hora de avaliar',
 };
@@ -17,6 +19,8 @@ export const REACTIONS: Readonly<Record<ReportStep, string>> = {
   place: 'Legal. Quero saber.',
   neighborhood: 'Certo.',
   experience: 'Anotei.',
+  dish: 'Guardei aqui.',
+  price: 'Entendi.',
   story: 'Obrigado por contar.',
   rating: '',
 };
