@@ -2,55 +2,88 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 // Bloco novo-relato-page (BEM): o que é só desta tela; os campos vêm de form.scss.
 .novo-relato-page {
-  // Na abertura, o Conci desce para o meio da tela e cresce; o botão desce junto. Ao começar, tudo sobe para o lugar.
-  &__ball,
-  &__answer {
+  // O Conci fica no mesmo lugar e do mesmo tamanho do começo ao fim; o resto flutua em volta dele.
+  &__stage {
+    --bola-fala: clamp(264px, 36svh, 300px);
+    --ball-center: calc(12svh + var(--bola-fala) / 2);
+    --fire-scale: 1.1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding-top: 12svh;
+  }
+
+  &__ball {
     transition: transform 560ms $ease;
   }
 
-  // A fala espera o corpo dele aparecer.
-  &__stage--opening {
-    --speech-delay: 560ms;
-  }
-
-  &__stage--opening &__ball {
-    transform: translateY(14svh) scale(1.25);
-  }
-
-  &__stage--opening &__answer {
-    transform: translateY(calc(14svh + var(--stage-ball) * 0.25 + var(--space-4)));
-  }
-
-  // Ao reagir, ele chega mais perto.
+  // Ao reagir, só um passo para a frente.
   &__stage--reacting &__ball {
-    transform: translateY(5svh) scale(1.18);
+    transform: scale(1.05);
   }
 
-  // Fora do fluxo, para o primeiro campo não empurrá-lo enquanto ele some.
+  // Fora do fluxo, para não empurrar nada enquanto some.
   &__start {
     position: absolute;
-    inset-inline: 0;
-    top: 0;
+    top: calc(var(--ball-center) + var(--bola-fala) / 2 + var(--space-8));
+    left: 50%;
+    translate: -50%;
+    white-space: nowrap;
   }
 
-  // O campo flutua sobre a tela.
-  &__step {
-    filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--ink) 12%, transparent));
+  // Deixa o Conci aparecer atrás. A barra do topo fica acima dele.
+  &__veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--ink) 36%, transparent);
+    animation: novo-relato-veil 320ms $ease;
+  }
+
+  &__card {
+    --emerge-from: calc(var(--ball-center) - 50%);
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    inset-inline: 0;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border-radius: var(--radius-3xl);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-float);
+  }
+
+  &__card--below {
+    --overlap: 0.28; // a distância do centro dele ao card, em bolas
+    --emerge-from: calc(var(--bola-fala) * var(--overlap) * -1 - 50%);
+    top: calc(var(--ball-center) + var(--bola-fala) * var(--overlap));
+
+    @media (max-height: 700px) {
+      --overlap: 0.1;
+    }
+  }
+
+  &__question {
+    margin: 0;
+    outline: none; // recebe o foco só para ser anunciada
+    font: var(--text-conci);
+    text-wrap: balance;
   }
 
   // As respostas que ele oferece: tocar já responde.
   &__choices {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   &__choice {
-    min-height: 52px;
-    padding: var(--space-3) var(--space-6);
+    min-height: 48px;
+    padding: var(--space-2) var(--space-6);
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
-    background: var(--surface-raised);
+    background: var(--surface);
     color: var(--ink);
     font: 600 16px/22px var(--font-sans);
     cursor: pointer;
@@ -69,26 +102,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   &__notice {
     margin: 0;
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--glass);
-    font: var(--text-body);
+    font: var(--text-caption);
     color: var(--ink-muted);
-  }
-
-  &__similar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border-radius: var(--radius-xl);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-card);
-  }
-
-  &__question {
-    margin: 0 0 var(--space-1);
-    font: var(--text-heading);
   }
 
   &__other {
@@ -120,14 +135,19 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     stroke-linejoin: round;
   }
 
+  &__bar {
+    position: relative;
+    z-index: 2;
+  }
+
   &__count {
     font: var(--text-caption);
-    color: var(--ink-muted);
+    color: var(--ink); // ink-muted some sobre o véu
   }
 
   &__progress {
     position: relative;
-    z-index: 1; // acima do brilho da bola
+    z-index: 2; // acima do véu
     height: 4px;
     overflow: hidden;
     border-radius: var(--radius-pill);
@@ -148,15 +168,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     transition: transform 320ms $ease;
   }
 
-  &__step {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
   &__lead {
     margin: 0;
-    text-align: center;
     font: var(--text-body);
     color: var(--ink-muted);
   }
@@ -177,5 +190,11 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__rating {
     align-self: center;
     margin-left: 0;
+  }
+}
+
+@keyframes novo-relato-veil {
+  from {
+    opacity: 0;
   }
 }

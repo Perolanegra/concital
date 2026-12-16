@@ -14,7 +14,7 @@ import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
 import type { Suggestion } from '../../shared/ui/campo-sugestao/campo-sugestao';
-import { EXPERIENCES, OPENING, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
+import { EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
 
 type Outcome =
   | { readonly status: 'idle' | 'sending' | 'published' }
@@ -24,8 +24,8 @@ type Outcome =
 const IDLE: Outcome = { status: 'idle' };
 /** Quanto a confirmação fica na tela antes de a pessoa voltar. */
 const PUBLISHED_MS = 1800;
-/** Quanto ele reage a uma resposta antes da próxima pergunta: o tempo de ler. */
-const REACTION_MS = 1200;
+/** Quanto ele reage a uma resposta antes da próxima pergunta: o tempo de digitar e de ler. */
+export const REACTION_MS = 1600;
 
 /** O que o Conci faz em cada ponto da publicação; null é com a pessoa: ele ouve, se ela escreve, ou descansa. */
 const CONCI_DOES: Readonly<Record<Outcome['status'], ConciergeState | null>> = {
@@ -66,7 +66,7 @@ export class ReportFormFacade {
   readonly available = this.identity.available;
 
   readonly experiences = Object.values(EXPERIENCES);
-  /** A pessoa tocou em "Começar": até lá, o Conci só cumprimenta. */
+  /** A pessoa tocou em "Deixa eu contar": até lá, o Conci só puxa conversa. */
   readonly started = signal(false);
   readonly index = signal(0);
 
@@ -105,13 +105,14 @@ export class ReportFormFacade {
     ),
     { initialValue: null },
   );
-  readonly reacting = computed(() => this.reaction() !== null);
+  private readonly reacting = computed(() => this.reaction() !== null);
 
-  private readonly greeting = computed(() => {
-    const name = this.identity.user()?.name.split(' ')[0];
-    return name ? OPENING.named.replace('{name}', () => name) : OPENING.plain;
-  });
-  readonly speech = computed(() => (this.started() ? (this.reaction() ?? QUESTIONS[this.step()]) : this.greeting()));
+  /** O que ele diz: a saudação e as reações. Com uma pergunta aberta, quem fala é o card dela. */
+  readonly speech = computed(() => (this.started() ? (this.reaction() ?? '') : GREETING));
+  readonly musings = computed(() => (this.started() ? [] : MUSINGS));
+  readonly questions = QUESTIONS;
+  /** A pergunta aberta; nenhuma na abertura e enquanto ele reage. */
+  readonly asking = computed(() => (this.started() && !this.reacting() ? this.step() : null));
 
   readonly experience = linkedSignal<ExperienceKind | null>(() => (this.origin() ? 'food' : null));
   readonly placeText = signal('');
@@ -177,7 +178,7 @@ export class ReportFormFacade {
     return optional[this.step()]?.trim() === '' ? 'Pular' : 'Avançar';
   });
   /** O aviso de que é só uma prévia, no começo e no fim. */
-  readonly previewOnly = computed(() => !this.available && this.started() && (this.index() === 0 || this.last()));
+  readonly previewOnly = computed(() => !this.available && (this.index() === 0 || this.last()));
 
   readonly conciState = this.conci.state;
   private readonly conciSteps = toObservable(

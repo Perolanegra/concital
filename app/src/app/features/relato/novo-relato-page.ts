@@ -1,21 +1,27 @@
-import { ChangeDetectionStrategy, Component, Injector, afterNextRender, effect, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject } from '@angular/core';
 import { IonBackButton } from '@ionic/angular/ion-back-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { Botao } from '../../shared/ui/botao/botao';
 import { CampoSugestao } from '../../shared/ui/campo-sugestao/campo-sugestao';
 import { ConciergeFala } from '../../shared/ui/concierge-fala/concierge-fala';
 import { Nota } from '../../shared/ui/nota/nota';
+import { TextoDigitado } from '../../shared/ui/texto-digitado/texto-digitado';
+import type { ReportStep } from '../../community/domain/new-report';
 import { ReportFormFacade } from './report-form.facade';
 
+/** Onde o card flutua: o que se digita fica em cima, livre do teclado; o que só se toca, embaixo, perto do polegar. */
+const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true, rating: true };
+
 /**
- * Novo relato, aberto pelo "mais" do menu: uma conversa com o Conci, tudo na mesma rota. Ele chega, cumprimenta e espera
- * a pessoa começar; cada campo sai de dentro dele, e ele reage a cada resposta antes da próxima pergunta (onde, em que
+ * Novo relato, aberto pelo "mais" do menu: uma conversa com o Conci, tudo na mesma rota. Ele chega, puxa
+ * conversa e espera a pessoa começar. Fica sempre no mesmo lugar: cada pergunta sai de dentro dele num card, com um véu
+ * que o deixa aparecer atrás, e ele reage a cada resposta antes da próxima pergunta (onde, em que
  * bairro, que experiência, o prato e o valor se foi de comer, como foi e a nota). O botão de seguir só aparece quando há
  * resposta. O primeiro relato cria o lugar e o prato; antes de criar, a API pergunta se não é um dos parecidos. No fim, a bola do concierge confirma e a pessoa volta para onde estava. Abre preenchida com ?prato=, ?lugar= e ?texto=.
  */
 @Component({
   selector: 'app-novo-relato-page',
-  imports: [IonContent, IonBackButton, Botao, CampoSugestao, ConciergeFala, Nota],
+  imports: [IonContent, IonBackButton, Botao, CampoSugestao, ConciergeFala, Nota, TextoDigitado],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ReportFormFacade],
   host: { class: 'novo-relato-page', 'data-screen': 'detail' },
@@ -29,7 +35,7 @@ import { ReportFormFacade } from './report-form.facade';
         </div>
       } @else {
         <div class="page">
-          <div class="detail__bar">
+          <div class="detail__bar novo-relato-page__bar">
             @if (form.index() === 0) {
               <ion-back-button class="detail__back" defaultHref="/concierge" text="" aria-label="Voltar" />
             } @else {
@@ -45,75 +51,74 @@ import { ReportFormFacade } from './report-form.facade';
             <div class="novo-relato-page__progress-bar" [style.transform]="'scaleX(' + (form.index() + 1) / form.total() + ')'"></div>
           </div>
 
-          <div class="cc-stage" [class.novo-relato-page__stage--opening]="!form.started()" [class.novo-relato-page__stage--reacting]="form.reacting()">
-            <app-concierge-fala class="cc-stage__ball novo-relato-page__ball" [fala]="form.speech()" [state]="form.conciState()" />
-
-            <form class="form cc-stage__content novo-relato-page__answer" (focusin)="form.writing.set(isField($event.target))" (focusout)="form.writing.set(false)" (mousedown)="keepTyping($event)" (submit)="advance($event)">
-              @if (!form.started()) {
-                <button app-botao square type="button" class="novo-relato-page__start cc-motion cc-motion--reveal" style="--motion-order: 9" animate.leave="cc-motion--vanish" (click)="form.start()">Começar</button>
-              } @else if (!form.reacting()) {
-                @switch (form.step()) {
+          <div class="novo-relato-page__stage" [class.novo-relato-page__stage--reacting]="form.started() && !form.asking()">
+            <app-concierge-fala class="novo-relato-page__ball" [fala]="form.speech()" [frases]="form.musings()" [state]="form.conciState()" />
+            @if (!form.started()) {
+              <button app-botao solid type="button" class="novo-relato-page__start cc-motion cc-motion--reveal" style="--motion-order: 20" animate.leave="cc-motion--vanish" (click)="form.start()">Deixa eu contar</button>
+            }
+            @if (form.asking()) {
+              <div class="novo-relato-page__veil" animate.leave="cc-motion--fade"></div>
+            }
+            @for (step of asked(); track step) {
+              <form
+                class="form novo-relato-page__card cc-motion cc-motion--emerge"
+                [class.novo-relato-page__card--below]="below[step]"
+                animate.leave="cc-motion--absorb"
+                aria-labelledby="relato-pergunta"
+                (focusin)="form.writing.set(isField($event.target))"
+                (focusout)="form.writing.set(false)"
+                (mousedown)="keepTyping($event)"
+                (submit)="advance($event)"
+              >
+                <h1 class="novo-relato-page__question" id="relato-pergunta" tabindex="-1"><app-texto-digitado [texto]="form.questions[step]" [espera]="280" /></h1>
+                @switch (step) {
                   @case ('place') {
-                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" style="--motion-order: 2" animate.leave="cc-motion--absorb">
-                      <div class="form__field">
-                        <label class="form__label form__label--spoken" for="relato-lugar">Lugar</label>
-                        <app-campo-sugestao inputId="relato-lugar" placeholder="Ex.: Piauí" [options]="form.placeOptions()" [(text)]="form.placeText" [(chosen)]="form.place" />
-                      </div>
+                    <div class="form__field">
+                      <label class="form__label form__label--spoken" for="relato-lugar">Lugar</label>
+                      <app-campo-sugestao inputId="relato-lugar" placeholder="Ex.: Piauí" [options]="form.placeOptions()" [(text)]="form.placeText" [(chosen)]="form.place" />
                     </div>
                   }
                   @case ('neighborhood') {
-                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
-                      <div class="form__field">
-                        <label class="form__label form__label--spoken" for="relato-bairro">Bairro</label>
-                        <input class="form__input" id="relato-bairro" #hood maxlength="80" placeholder="Ex.: Pituba" [value]="form.neighborhood()" (input)="form.neighborhood.set(hood.value)" />
-                        <p class="form__hint">Quem procurar pelo bairro acha seu relato</p>
-                      </div>
+                    <div class="form__field">
+                      <label class="form__label form__label--spoken" for="relato-bairro">Bairro</label>
+                      <input class="form__input" id="relato-bairro" #hood maxlength="80" placeholder="Ex.: Pituba" [value]="form.neighborhood()" (input)="form.neighborhood.set(hood.value)" />
+                      <p class="form__hint">Quem procurar pelo bairro acha seu relato</p>
                     </div>
                   }
                   @case ('experience') {
-                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
-                      <div class="novo-relato-page__choices" role="group" aria-label="Tipo de experiência">
-                        @for (option of form.experiences; track option.kind) {
-                          <button type="button" class="novo-relato-page__choice" [attr.aria-pressed]="form.experience() === option.kind" (click)="form.choose(option.kind)">{{ option.label }}</button>
-                        }
-                      </div>
+                    <div class="novo-relato-page__choices" role="group" aria-label="Tipo de experiência">
+                      @for (option of form.experiences; track option.kind) {
+                        <button type="button" class="novo-relato-page__choice" [attr.aria-pressed]="form.experience() === option.kind" (click)="form.choose(option.kind)">{{ option.label }}</button>
+                      }
                     </div>
                   }
                   @case ('dish') {
-                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
-                      <div class="form__field">
-                        <label class="form__label form__label--spoken" for="relato-prato">Prato</label>
-                        <app-campo-sugestao inputId="relato-prato" placeholder="Ex.: Lambreta" [options]="form.dishOptions()" [(text)]="form.dishText" [(chosen)]="form.dish" />
-                      </div>
+                    <div class="form__field">
+                      <label class="form__label form__label--spoken" for="relato-prato">Prato</label>
+                      <app-campo-sugestao inputId="relato-prato" placeholder="Ex.: Lambreta" [options]="form.dishOptions()" [(text)]="form.dishText" [(chosen)]="form.dish" />
                     </div>
                   }
                   @case ('price') {
-                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
-                      <div class="form__field">
-                        <label class="form__label form__label--spoken" for="relato-preco">Valor</label>
-                        <input class="form__input" id="relato-preco" #cost inputmode="decimal" placeholder="Ex.: 59,90" [value]="form.price()" (input)="form.price.set(cost.value)" />
-                        <p class="form__hint">Se não lembra, pode pular</p>
-                      </div>
+                    <div class="form__field">
+                      <label class="form__label form__label--spoken" for="relato-preco">Valor</label>
+                      <input class="form__input" id="relato-preco" #cost inputmode="decimal" placeholder="Ex.: 59,90" [value]="form.price()" (input)="form.price.set(cost.value)" />
+                      <p class="form__hint">Se não lembra, pode pular</p>
                     </div>
                   }
                   @case ('story') {
-                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
-                      <textarea class="form__input form__input--long" id="relato-texto" #story aria-label="Conte sua experiência" maxlength="1000" placeholder="Conte como foi sua experiência, o que tava bom..." [value]="form.text()" (input)="form.text.set(story.value)"></textarea>
-                    </div>
+                    <textarea class="form__input form__input--long" id="relato-texto" #story aria-label="Conte sua experiência" maxlength="1000" placeholder="Conte como foi sua experiência, o que tava bom..." [value]="form.text()" (input)="form.text.set(story.value)"></textarea>
                   }
                   @case ('rating') {
-                    <div class="novo-relato-page__step cc-motion cc-motion--emerge" animate.leave="cc-motion--absorb">
-                      <p class="novo-relato-page__lead">Qual a sua nota para essa experiência? Vale até 5 estrelas.</p>
-                      <app-nota class="novo-relato-page__rating" [(value)]="form.rating" />
-                    </div>
+                    <p class="novo-relato-page__lead">Qual a sua nota para essa experiência? Vale até 5 estrelas.</p>
+                    <app-nota class="novo-relato-page__rating" [(value)]="form.rating" />
                   }
                 }
 
                 @if (form.similar(); as similar) {
-                  <section class="novo-relato-page__similar" aria-labelledby="relato-parecidos" role="alert">
+                  <section class="novo-relato-page__choices" aria-labelledby="relato-parecidos" role="alert">
                     <h2 class="novo-relato-page__question" id="relato-parecidos">{{ similar.question }}</h2>
                     @for (match of similar.matches; track match.id) {
-                      <button app-botao square type="button" (click)="form.pick(similar.what, match)">{{ match.name }}{{ match.neighborhood ? ' · ' + match.neighborhood : '' }}</button>
+                      <button type="button" class="novo-relato-page__choice" (click)="form.pick(similar.what, match)">{{ match.name }}{{ match.neighborhood ? ' · ' + match.neighborhood : '' }}</button>
                     }
                     <button type="button" class="novo-relato-page__other" (click)="form.send(true)">{{ similar.other }}</button>
                   </section>
@@ -122,16 +127,16 @@ import { ReportFormFacade } from './report-form.facade';
                     <p class="form__error" role="alert">{{ message }}</p>
                   }
                   @if (form.answered()) {
-                    <button app-botao square class="cc-motion cc-motion--reveal" style="--motion-order: 1" animate.leave="cc-motion--vanish" type="submit" [disabled]="form.blocked()">
+                    <button app-botao solid class="cc-motion cc-motion--reveal" style="--motion-order: 1" animate.leave="cc-motion--vanish" type="submit" [disabled]="form.blocked()">
                       {{ form.action() }}
                     </button>
                   }
                 }
-              }
-              @if (form.previewOnly()) {
-                <p class="novo-relato-page__notice">Esta versão é só uma prévia da tela: publicar depende do servidor, que ainda não está no ar.</p>
-              }
-            </form>
+                @if (form.previewOnly()) {
+                  <p class="novo-relato-page__notice">Esta versão é só uma prévia da tela: publicar depende do servidor, que ainda não está no ar.</p>
+                }
+              </form>
+            }
           </div>
         </div>
       }
@@ -141,17 +146,25 @@ import { ReportFormFacade } from './report-form.facade';
 })
 export class NovoRelatoPage {
   protected readonly form = inject(ReportFormFacade);
-  private readonly fala = viewChild(ConciergeFala);
+  /** O card novo nasce a cada pergunta, e o anterior volta para dentro do Conci. */
+  protected readonly asked = computed((): readonly ReportStep[] => [this.form.asking()].filter((step) => step !== null));
+  protected readonly below = BELOW;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
   constructor() {
-    // A cada fala nova, leva o foco a ela, para o leitor de tela dizê-la. A primeira, ele já encontra ao abrir a tela.
+    // A cada fala ou pergunta nova, leva o foco a ela, para o leitor de tela dizê-la. A primeira, ele já encontra ao abrir.
     let first = true;
     effect(() => {
       this.form.speech();
-      if (!first) afterNextRender(() => this.fala()?.focus(), { injector: this.injector });
+      this.form.asking();
+      if (!first) afterNextRender(() => this.titles().at(-1)?.focus({ preventScroll: true }), { injector: this.injector });
       first = false;
     });
+  }
+
+  private titles(): HTMLElement[] {
+    return [...this.host.nativeElement.querySelectorAll<HTMLElement>('h1')];
   }
 
   /** O Ionic chama a cada vez que a tela entra. */

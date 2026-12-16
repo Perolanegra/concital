@@ -14,6 +14,8 @@ import { provideConcierge } from '../../concierge/concierge.providers';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { NovoRelatoPage } from './novo-relato-page';
+import { REACTION_MS } from './report-form.facade';
+import { MUSINGS } from './report-form.seed';
 
 const place = { aliases: [], address: null, payment: null, goodToKnow: null };
 const catalog = toCatalog({
@@ -73,7 +75,7 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
     button.click();
     fixture.detectChanges();
     // A reação dele, antes da próxima pergunta.
-    vi.advanceTimersByTime(1200);
+    vi.advanceTimersByTime(REACTION_MS);
     fixture.detectChanges();
   };
   const rate = (n: number): void => {
@@ -89,7 +91,7 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
     el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     fixture.detectChanges();
   };
-  if (started) click('Começar');
+  if (started) click('Deixa eu contar');
   const title = (): string => el.querySelector('h1')?.textContent ?? '';
   return { fixture, el, sent, pop, navigateBack, type, click, rate, title, back, enter, hasButton, conci: TestBed.inject(ConciergeFacade).state };
 }
@@ -135,11 +137,15 @@ describe('NovoRelatoPage', () => {
     expect(navigateBack).not.toHaveBeenCalled();
   });
 
-  it('abre com o Conci cumprimentando, e o campo só vem depois de começar', () => {
-    const { el, title, click } = setup({}, [], true, false);
-    expect(title()).toBe('Oi, Igor.\nQual é o relato de hoje?');
+  it('abre com o Conci puxando conversa, e a pergunta só vem depois de começar', () => {
+    const { fixture, el, title, click } = setup({}, [], true, false);
+    expect(title()).toBe('E aí, qual\no relato de hoje?');
+    vi.advanceTimersByTime(4000);
+    fixture.detectChanges();
+    expect(el.querySelector('.cc-fala__phrase')?.textContent).toBe(MUSINGS[0]);
     expect(el.querySelector('input')).toBeNull();
-    click('Começar');
+    click('Deixa eu contar');
+    expect(el.querySelector('.cc-fala__phrase')).toBeNull();
     expect(title()).toBe('Me conta: onde foi?');
     expect(el.querySelector('#relato-lugar')).not.toBeNull();
   });
@@ -151,7 +157,7 @@ describe('NovoRelatoPage', () => {
     expect(title()).toBe('Legal. Quero saber.');
     expect(conci()).toBe('answering');
     expect(el.querySelector('input')).toBeNull();
-    vi.advanceTimersByTime(1200);
+    vi.advanceTimersByTime(REACTION_MS);
     fixture.detectChanges();
     expect(title()).toBe('Em que bairro?');
   });

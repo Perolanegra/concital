@@ -11,8 +11,18 @@ export const QUESTIONS: Readonly<Record<ReportStep, string>> = {
   rating: 'Agora é hora de avaliar',
 };
 
-/** Como ele abre a conversa, com o nome de quem já entrou. */
-export const OPENING = { named: 'Oi, {name}.\nQual é o relato de hoje?', plain: 'Oi.\nQual é o relato de hoje?' } as const;
+/** Como ele abre a conversa. A quebra de linha é da fala: ela encolhe inteira, sem mudar as linhas. */
+export const GREETING = 'E aí, qual\no relato de hoje?';
+
+/** O que ele diz para puxar conversa enquanto a pessoa não começa, uma frase por vez. Até umas 90 letras, para caber nele. */
+export const MUSINGS: readonly string[] = [
+  'Tem algum relato daquela experiência inenarrável? Ou melhor, narrável até demais?',
+  'Sabe aquele prato que você defende em mesa de bar? Defende aqui também.',
+  'Quem come e não conta deixa o próximo pedir errado.',
+  'Teve fila? Então me diz se valeu a espera.',
+  'Se foi ruim, conta também. Alguém vai lhe agradecer.',
+  'Aquele lugar que você só fala para os íntimos: já somos íntimos?',
+];
 
 /** O que ele diz ao receber cada resposta, antes da próxima pergunta. Serve para experiência boa e ruim. */
 export const REACTIONS: Readonly<Record<ReportStep, string>> = {
