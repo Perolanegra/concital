@@ -148,6 +148,9 @@ jobs:
         run: |
           npm ci
           npx ng build --base-href "/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/"
+          # Na prévia não há 404 próprio. A tela de testes não tem link no app, então o endereço dela precisa existir.
+          mkdir -p dist/app/browser/lab/concierge
+          cp dist/app/browser/index.html dist/app/browser/lab/concierge/
       - uses: rossjrw/pr-preview-action@v1
         with:
           source-dir: app/dist/app/browser
