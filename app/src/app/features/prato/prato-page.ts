@@ -30,7 +30,7 @@ const SHEET_STOPS = [0, SHEET_OPEN];
 
 /**
  * Detalhe do prato: aberto pelo card do concierge ou do Explorar. O relato com mais estrelas abre o painel
- * de relatos. Só aparece o que o catálogo tem: sem endereço, sem seção de endereço.
+ * de relatos; vindo da busca por um relato (?relatos), ele abre sozinho. Só aparece o que o catálogo tem: sem endereço, sem seção de endereço.
  */
 @Component({
   selector: 'app-prato-page',
@@ -123,6 +123,7 @@ export class PratoPage {
   protected readonly sheetOpenAt = SHEET_OPEN;
   protected readonly sheetStops = SHEET_STOPS;
   protected readonly sheetOpen = signal(false);
+  private showReports = this.route.snapshot.queryParamMap.has('relatos');
 
   protected readonly view = computed((): View => {
     const state = this.catalog.state();
@@ -161,6 +162,12 @@ export class PratoPage {
     const lines = [item.place.address, area].filter((line): line is string => Boolean(line));
     return lines.length ? lines : null;
   });
+
+  /** O Ionic chama quando a tela termina de entrar. Só na primeira vez: ao voltar para ela, o painel fica fechado. */
+  ionViewDidEnter(): void {
+    if (this.showReports) this.sheetOpen.set(true);
+    this.showReports = false;
+  }
 
   /** Sem login, fecha o painel: a pessoa vai para Entrar e volta a este prato. */
   protected star(report: Report): void {

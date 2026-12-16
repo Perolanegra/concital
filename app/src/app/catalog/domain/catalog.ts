@@ -1,6 +1,7 @@
 import type { Dish } from './dish';
 import type { DishList } from './dish-list';
 import type { Place } from './place';
+import { type SearchResult, searchCatalog } from './search';
 
 /** Um prato com o lugar dele: a unidade do Concital. */
 export interface DishAtPlace {
@@ -48,6 +49,32 @@ export class Catalog {
 
   dishesOf(placeId: string): readonly Dish[] {
     return this.items.flatMap((i) => (i.place.id === placeId ? [i.dish] : []));
+  }
+
+  findList(listId: string): DishList | null {
+    return this.lists.find((l) => l.id === listId) ?? null;
+  }
+
+  /** Os pratos de uma lista, na ordem dela. */
+  itemsOf(list: DishList): readonly DishAtPlace[] {
+    return list.dishIds.flatMap((id) => this.find(id) ?? []);
+  }
+
+  /** Procura em tudo: pratos, lugares, listas e relatos. */
+  search(query: string): readonly SearchResult[] {
+    return searchCatalog(this, query);
+  }
+
+  /** O que mais se repete, entre nomes de prato e bairros: um começo para quem ainda não sabe o que procurar. */
+  popularTerms(limit: number): readonly string[] {
+    const terms = this.items.flatMap(({ dish, place }) => [dish.name, ...(place.neighborhood ? [place.neighborhood] : [])]);
+    const counts = new Map<string, number>();
+    for (const term of terms) counts.set(term, (counts.get(term) ?? 0) + 1);
+    return [...counts]
+      .filter(([, count]) => count > 1)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, limit)
+      .map(([term]) => term);
   }
 
   /** Um prato com o lugar dele, pelo id do prato. */

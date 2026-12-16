@@ -1,0 +1,316 @@
+// Bloco busca-page (BEM): a bola em cima, o campo embaixo dela e, ao digitar, o campo no topo com os resultados.
+// A bola não sai do lugar no layout: ela some, e o bloco da busca sobe por cima dela com transform.
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+:host {
+  --ball: clamp(calc(var(--size-bola-busca) * 0.7), 36svh, var(--size-bola-busca));
+  --ball-gap: clamp(var(--space-6), 5.4svh, 46px);
+  --field: 52px;
+}
+
+// Os dois arcos de fundo do design system, com o mesmo centro, abaixo da tela.
+ion-content::part(background) {
+  background:
+    radial-gradient(circle at 50% calc(100% + 196px), transparent 429px, color-mix(in srgb, var(--destaque) 12%, transparent) 430px, transparent 431px),
+    radial-gradient(circle at 50% calc(100% + 196px), transparent 539px, color-mix(in srgb, var(--destaque) 9%, transparent) 540px, transparent 541px);
+}
+
+.busca-page {
+  &__body {
+    align-items: center;
+    gap: var(--ball-gap);
+    padding-top: var(--space-4);
+  }
+
+  &__ball {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: var(--ball);
+    height: var(--ball);
+    margin: 0;
+    padding-inline: calc(var(--ball) * 0.13);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-bola);
+    color: var(--on-bola);
+    text-align: center;
+    text-shadow: var(--shadow-bola-texto);
+    text-wrap: balance;
+    transition:
+      transform 320ms $ease,
+      opacity 240ms $ease;
+  }
+
+  &__title {
+    font: var(--text-display);
+    letter-spacing: -0.01em;
+  }
+
+  &__subtitle {
+    font: 600 15px/20px var(--font-sans);
+  }
+
+  &__search {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--space-2);
+    transition: transform 320ms $ease;
+  }
+
+  &__field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    height: var(--field);
+    padding-inline: 18px 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card);
+    color: var(--ink-muted);
+  }
+
+  // O anel de foco é do campo inteiro, não só do texto.
+  &__field:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  &__icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--ink);
+    font: 400 16px/22px var(--font-sans); // 16 px: abaixo disso o iPhone dá zoom ao focar
+  }
+
+  &__input::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+
+  &__clear {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-toque);
+    height: var(--size-toque);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  &__start {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  &__hint {
+    margin: 0;
+    font: var(--text-caption);
+    color: var(--ink-muted);
+  }
+
+  &__terms {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__term {
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    color: var(--ink);
+    font: var(--text-caption);
+    cursor: pointer;
+  }
+
+  &__all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font: var(--text-caption);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // Rola por dentro, até onde o teclado deixa ver.
+  &__results {
+    box-sizing: border-box;
+    max-height: calc(var(--visible-height) - var(--field) - var(--space-8) - var(--space-4) - var(--space-6) - env(safe-area-inset-top));
+    margin: 0;
+    padding: var(--space-2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-float);
+    list-style: none;
+  }
+
+  &__results--entering {
+    animation: busca-results-in 240ms $ease both;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 68px;
+    box-sizing: border-box;
+    padding: var(--space-2) 10px;
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  // O primeiro é o que o botão de buscar do teclado abre.
+  li:first-child > &__row,
+  &__row:active {
+    background: var(--tint-destaque);
+  }
+
+  &__kind {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    background: var(--soft);
+  }
+
+  &__texts {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name,
+  &__where,
+  &__more {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__name {
+    font: 500 16px/20px var(--font-sans);
+  }
+
+  &__match {
+    background: none;
+    color: var(--dende);
+    font-weight: 700;
+  }
+
+  &__where,
+  &__more {
+    font: var(--text-caption);
+    line-height: 17px;
+    color: var(--ink-muted);
+  }
+
+  &__where {
+    font-weight: 600;
+  }
+
+  &__none {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-4) var(--space-4) var(--space-2);
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card);
+  }
+
+  &__none-title {
+    margin: 0;
+    font: var(--text-heading);
+    overflow-wrap: anywhere;
+  }
+
+  &__none-text {
+    margin: var(--space-1) 0;
+    font: var(--text-body);
+    color: var(--ink-muted);
+  }
+
+  // Só para o leitor de tela.
+  &__count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// O campo tomou a tela.
+:host(.busca-page--active) {
+  .busca-page__ball {
+    transform: scale(0.86);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .busca-page__search {
+    transform: translateY(calc(-1 * (var(--ball) + var(--ball-gap))));
+  }
+
+  // No topo, o fundo da tela é da cor do chip.
+  .busca-page__term {
+    background: var(--soft);
+  }
+}
+
+@keyframes busca-results-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}

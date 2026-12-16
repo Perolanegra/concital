@@ -4,7 +4,9 @@ import { type Observable, Subject, catchError, map, of, startWith, switchMap } f
 import type { Catalog, DishAtPlace } from '../domain/catalog';
 import { CatalogRepository } from '../domain/catalog.repository';
 import type { Dish } from '../domain/dish';
+import type { DishList } from '../domain/dish-list';
 import type { Place } from '../domain/place';
+import type { SearchResult } from '../domain/search';
 
 /** Estado do catálogo para as telas. */
 export type CatalogState =
@@ -62,6 +64,23 @@ export class CatalogFacade {
 
   dishesOf(placeId: string): readonly Dish[] {
     return this.catalog()?.dishesOf(placeId) ?? [];
+  }
+
+  findList(listId: string): DishList | null {
+    return this.catalog()?.findList(listId) ?? null;
+  }
+
+  itemsOf(list: DishList): readonly DishAtPlace[] {
+    return this.catalog()?.itemsOf(list) ?? NO_ITEMS;
+  }
+
+  /** Procura no catálogo já carregado: responde a cada letra, e funciona também sem a API. */
+  search(query: string): readonly SearchResult[] {
+    return this.catalog()?.search(query) ?? [];
+  }
+
+  popularTerms(limit: number): readonly string[] {
+    return this.catalog()?.popularTerms(limit) ?? [];
   }
 
   /** Lê o catálogo de novo, sem voltar para "carregando": a tela fica com o que tem até o novo chegar. */

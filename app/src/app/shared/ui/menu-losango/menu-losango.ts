@@ -17,7 +17,7 @@ interface MenuItem {
 
 const ITEMS: readonly MenuItem[] = [
   { path: '/concierge', label: 'Concierge', icon: 'M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7M10 7h4' },
-  { path: '/explorar', label: 'Explorar', icon: 'M11 5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M20 20l-4.5-4.5' },
+  { path: '/buscar', label: 'Buscar', icon: 'M11 5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M20 20l-4.5-4.5' },
   { path: '/salvos', label: 'Salvos', icon: 'M6 3h12v18l-6-4-6 4z' },
   { path: '/perfil', label: 'Perfil', icon: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21a8 8 0 0 1 16 0' },
 ];
