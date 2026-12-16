@@ -1,1 +1,0 @@
-import{O as o,ja as a}from"./chunk-J7WPYXT5.js";var n=class e{on=a(!1);static \u0275fac=function(t){return new(t||e)};static \u0275prov=o({token:e,factory:e.\u0275fac,providedIn:"root"})};export{n as a};
