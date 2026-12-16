@@ -62,4 +62,33 @@ describe('ConciergePresenca', () => {
     show('listening');
     expect(el.querySelector('.cc-presenca__forma:not(.cc-presenca__forma--leaving) .cc-presenca__ceu')).toBeNull();
   });
+
+  it('cada estado tem o seu movimento, e ele se mexe', () => {
+    const { fixture, el, show } = render();
+    const body = (): string | undefined => el.querySelector<HTMLElement>('.cc-movimento__corpo')?.style.transform;
+    expect(fixture.componentInstance.motion()).toBe('drift');
+    show('searching');
+    expect(fixture.componentInstance.motion()).toBe('comet');
+    const before = body();
+    vi.advanceTimersByTime(1000);
+    fixture.detectChanges();
+    expect(body()).not.toBe(before);
+  });
+
+  it('com palavras em cima, fica parado', () => {
+    const { fixture, show } = render();
+    fixture.componentRef.setInput('withWords', true);
+    show('listening');
+    expect(fixture.componentInstance.motion()).toBeNull();
+    show('searching');
+    expect(fixture.componentInstance.motion()).toBe('comet');
+  });
+
+  it('com "reduzir movimento", o corpo não sai do lugar', () => {
+    const { fixture, el, show } = render(true);
+    show('searching');
+    vi.advanceTimersByTime(1000);
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLElement>('.cc-movimento__corpo')?.style.transform).toContain('translate(0%, 0%)');
+  });
 });

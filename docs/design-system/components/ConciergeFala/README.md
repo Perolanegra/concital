@@ -9,7 +9,8 @@ botões aos campos.
 
 **O corpo acompanha o estado** ([ConciergePresenca](../ConciergePresenca/README.md)). A fala só aparece em duas formas: no
 sol, em `on-bola`; no anel de fogo, em `ink` sobre o miolo creme, e o anel cresce para ela caber. Nas outras, ela fica só
-para o leitor de tela, e o card diz o que está acontecendo.
+para o leitor de tela, e o card diz o que está acontecendo. Com a fala em cima dele, ele não se mexe; nas outras formas,
+move-se só na folga em volta da bola ([ConciergeMovimento](../ConciergeMovimento/README.md)).
 
 **Tudo o que ele diz é digitado** letra a letra, 32 ms cada (`TextoDigitado`). O texto inteiro já ocupa o lugar dele,
 transparente: nada se move, e o leitor de tela o lê de uma vez. Com "reduzir movimento", aparece pronto.

@@ -2,14 +2,14 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
  * O fundo vivo da bola do concierge: um sol que gira, com a coroa que pulsa e estrelas que piscam em volta. Igual em
- * qualquer tamanho. Adaptado de "Major Sun", de reyrojo2 (https://uiverse.io/reyrojo2/afraid-horse-8, licença MIT).
+ * qualquer tamanho. Dentro do movimento do concierge, a superfície também gira e rola com ele. Adaptado de "Major Sun", de reyrojo2 (https://uiverse.io/reyrojo2/afraid-horse-8, licença MIT).
  */
 @Component({
   selector: 'app-bola-fundo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cc-bola-fundo', 'aria-hidden': 'true' },
   template: `
-    <span class="cc-bola-fundo__disco"><span class="cc-bola-fundo__superficie"></span></span>
+    <span class="cc-bola-fundo__disco"><span class="cc-bola-fundo__giro"><span class="cc-bola-fundo__superficie"></span></span></span>
     <span class="cc-bola-fundo__coroa"></span>
     <span class="cc-bola-fundo__coroa cc-bola-fundo__coroa--cheia"></span>
     @for (star of stars; track $index) {

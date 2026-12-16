@@ -4,6 +4,7 @@ import { of, switchMap } from 'rxjs';
 import type { ConciergeState } from '../../../concierge/domain/concierge-state';
 import { REDUCED_MOTION } from '../../reduced-motion';
 import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
+import { holdsWords } from '../concierge-presenca/state-look';
 import { TextoDigitado } from '../texto-digitado/texto-digitado';
 import { ARRIVAL_MS, type Conversa, conversa } from './conversa';
 
@@ -21,7 +22,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': "form() === 'fire'", '[class.cc-fala--silent]': 'silent()' },
   template: `
-    <app-concierge-presenca class="cc-fala__body" ownNight [state]="state()" />
+    <app-concierge-presenca class="cc-fala__body" ownNight withWords [state]="state()" />
     @if (frases().length) {
       <div class="cc-fala__opening" animate.leave="cc-motion--fade">
         <h1 class="cc-fala__greeting" [class.cc-fala__greeting--settled]="talk().settled" tabindex="-1">
@@ -146,7 +147,7 @@ export class ConciergeFala {
   readonly frases = input<readonly string[]>([]);
   private readonly body = viewChild.required(ConciergePresenca);
   protected readonly form = computed(() => this.body().form());
-  protected readonly silent = computed(() => this.form() !== 'sun' && this.form() !== 'fire');
+  protected readonly silent = computed(() => !holdsWords(this.form()));
 
   private readonly still = inject(REDUCED_MOTION);
   protected readonly arrival = ARRIVAL_MS;
