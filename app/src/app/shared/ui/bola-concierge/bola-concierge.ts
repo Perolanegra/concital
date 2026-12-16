@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Dish } from '../../../catalog/domain/dish';
 import type { Place } from '../../../catalog/domain/place';
+import { BolaFundo } from '../bola-fundo/bola-fundo';
 
 /** O que a bola mostra: a frase, ou os dados do prato (e aí ela cresce). */
 export type BallPhase = 'phrase' | 'facts';
@@ -10,10 +11,11 @@ const LONG_NAME = 16;
 
 /**
  * BolaConcierge (design system), no tamanho da tela inicial: a presença do concierge. A bola inteira é o toque que
- * abre o prato. O fundo é provisório e mora só em cc-bola__fundo.
+ * abre o prato. O fundo é provisório e mora só na BolaFundo.
  */
 @Component({
   selector: 'app-bola-concierge',
+  imports: [BolaFundo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'cc-bola',
@@ -25,13 +27,7 @@ const LONG_NAME = 16;
     '(keydown.enter)': 'open.emit()',
   },
   template: `
-    <span class="cc-bola__fundo">
-      <span class="cc-bola__tom cc-bola__tom--cobre"></span>
-      <span class="cc-bola__tom cc-bola__tom--acafrao"></span>
-      <span class="cc-bola__giro"></span>
-      <span class="cc-bola__brilho"></span>
-      <span class="cc-bola__luz"></span>
-    </span>
+    <app-bola-fundo />
     @if (phase() === 'phrase') {
       <span class="cc-bola__fala" animate.enter="cc-bola__fala--entering" animate.leave="cc-bola__fala--leaving">
         <span class="cc-bola__abre">Hoje é dia de</span>
