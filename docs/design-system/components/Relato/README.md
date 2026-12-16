@@ -4,7 +4,7 @@ Um post no painel de relatos de um prato, que sobe de baixo para cima (sheet do 
 
 **Cada post é um card solto**, não uma linha de lista: fundo `glass`, sem contorno, `radius-xl`, `shadow-card`, com 12 px entre um e outro e nenhuma linha separadora. No toque, sobe 1 px e ganha `shadow-card-hover`.
 
-**Dentro do card:** avatar, autor, data, o texto, e duas ações: estrela com contador (contorno `dende`, preenchida com `dende-fill` quando a pessoa já deu) e responder (seta, botão de ícone, sem contador).
+**Dentro do card:** avatar, autor, bairro e data (quando houver), o texto, e duas ações: estrela com contador (contorno `dende`, preenchida com `dende-fill` quando a pessoa já deu) e responder (seta, botão de ícone, sem contador).
 
 **Respostas não ficam aninhadas.** Uma resposta entra como post novo na lista e mostra, acima do texto, a citação da mensagem respondida: autor em `ink` e trecho em `ink-muted`, sobre `soft` com barra `destaque` à esquerda.
 
