@@ -6,6 +6,7 @@ import { CampoSugestao } from '../../shared/ui/campo-sugestao/campo-sugestao';
 import { ConciergeFala } from '../../shared/ui/concierge-fala/concierge-fala';
 import { Convite } from '../../shared/ui/convite/convite';
 import { Nota } from '../../shared/ui/nota/nota';
+import { SETA_VOLTAR } from '../../shared/ui/seta-voltar';
 import { TextoDigitado } from '../../shared/ui/texto-digitado/texto-digitado';
 import type { ReportStep } from '../../community/domain/new-report';
 import { ReportFormFacade } from './report-form.facade';
@@ -41,7 +42,7 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
               <ion-back-button class="detail__back" defaultHref="/concierge" text="" aria-label="Voltar" />
             } @else {
               <button type="button" class="detail__back novo-relato-page__dismiss" aria-label="Fechar a pergunta" (click)="form.dismiss()">
-                <svg class="novo-relato-page__arrow" width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><path d="M328 112 184 256l144 144" /></svg>
+                <svg class="novo-relato-page__arrow" width="28" height="28" [attr.viewBox]="seta.viewBox" aria-hidden="true"><path [attr.d]="seta.path" /></svg>
               </button>
             }
             @if (form.started()) {
@@ -156,6 +157,7 @@ export class NovoRelatoPage {
   /** O card novo nasce a cada pergunta, e o anterior volta para dentro do Conci. */
   protected readonly asked = computed((): readonly ReportStep[] => [this.form.asking()].filter((step) => step !== null));
   protected readonly below = BELOW;
+  protected readonly seta = SETA_VOLTAR;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 

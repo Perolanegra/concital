@@ -27,6 +27,7 @@ ion-content {
     display: block;
     width: 44px;
     height: 44px;
+    min-height: 0; // o do Ionic, maior, mudaria a altura da barra
     margin-left: -14px; // o traço da seta começa na margem da tela; a área de toque passa dela
     border: 0;
     background: none;

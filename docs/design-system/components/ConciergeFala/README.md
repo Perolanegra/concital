@@ -17,8 +17,9 @@ transparente: nada se move, e o leitor de tela o lê de uma vez. Com "reduzir mo
 1. ele digita a saudação, grande, no meio: "E aí, qual o relato de hoje?";
 2. ela encolhe para o canto de cima, à esquerda, dentro do sol;
 3. embaixo dela, frases leves sobre contar a experiência se revezam: digitada, 2,6 s para ler, some. Até umas 90 letras;
-4. embaixo dele nasce o convite (`Convite`), "Deixa eu contar": pequeno, com três pontos de quem está escrevendo; cresce até
-   o tamanho dele em 420 ms, o texto é digitado, o reflexo o cruza uma vez, e ele fica respirando, com uma onda suave.
+4. embaixo dele, fora do brilho, vem o convite (`Convite`), "Deixa eu contar": primeiro só três pontos de quem está
+   escrevendo, sem fundo nem borda; o texto é digitado no lugar deles; a borda se desenha do meio para as pontas em 420 ms,
+   o reflexo o cruza uma vez, e ele fica respirando, com uma onda suave. O fundo é sempre transparente.
 
 **As perguntas** são cards que flutuam por cima, como um modal:
 

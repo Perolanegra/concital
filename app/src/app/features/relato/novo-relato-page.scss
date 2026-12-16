@@ -26,7 +26,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   // Fora do fluxo, para não empurrar nada enquanto some.
   &__start {
     position: absolute;
-    top: calc(var(--ball-center) + var(--bola-fala) / 2 + var(--space-8));
+    top: calc(var(--ball-center) + var(--bola-fala) * 0.78); // abaixo do brilho dele
     inset-inline: 0;
     display: flex;
     justify-content: center;
@@ -115,14 +115,14 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
+    padding: 0 0 0 4px; // a seta cai no mesmo ponto da do ion-back-button
     pointer-events: auto;
     cursor: pointer;
     animation: novo-relato-nudge 640ms $ease 480ms;
   }
 
   &__arrow {
-    stroke-width: 48;
+    fill: currentColor;
   }
 
   &__actions {
@@ -142,7 +142,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     cursor: pointer;
   }
 
-  &__arrow,
   &__check {
     fill: none;
     stroke: currentColor;
