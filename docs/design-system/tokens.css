@@ -29,7 +29,7 @@
   --bola-ambar: #C55F00; /* O lado escuro da bola, à esquerda. */
   --on-bola: #FFFFFF; /* Texto dentro da bola, sempre com shadow-bola-texto. Quando uma mancha clara do sol passa por trás, o texto pequeno cai para uns 4:1. */
   --noite: #160D18; /* A noite que cai sobre a tela enquanto o concierge raciocina, a 82% ou mais. Em cima dela, texto em on-ink e on-ink-muted. */
-  --astro-luz: #FFFFFF; /* A luz das formas do concierge: os elétrons, os anéis do buraco negro e o miolo do anel de fogo. */
+  --astro-luz: #FFFFFF; /* A luz das formas do concierge: os elétrons e os anéis do buraco negro. */
   --astro-gelo: #A6DAFF; /* O brilho frio dos nêutrons. */
   --astro-vazio: #000000; /* O miolo do buraco negro. Só ali: texto e fundos nunca usam preto. */
   --astro-estrela: #FFAA00; /* A estrela do universo e o disco de luz em volta do buraco negro dela. */
@@ -37,8 +37,11 @@
   --planeta-areia: #D5D578; /* O planeta de dentro. */
   --planeta-mar: #73AEE7; /* O planeta do meio. */
   --planeta-barro: #B44931; /* O planeta de fora. */
-  --fogo-brasa: #CB0000; /* O lado escuro do anel de fogo. */
-  --fogo-chama: #FFC700; /* O lado claro do anel de fogo. */
+  --fogo-brasa: #CB0000; /* O alto do disco do anel de fogo, atrás das chamas. */
+  --fogo-vivo: #FF0000; /* O vermelho das chamas do anel de fogo. */
+  --fogo-chama: #FFC700; /* O amarelo do anel de fogo, no disco e nas chamas. */
+  --fogo-ocre: #C79C00; /* O pé do disco do anel de fogo: o contorno embaixo. */
+  --fogo-miolo: #FBDD8D; /* O miolo creme do anel de fogo. A fala em cima dele vai em ink. */
   --shadow-card: 0 1px 3px rgba(43,27,14,0.06), 0 8px 24px rgba(43,27,14,0.10); /* Cards de relato e do prato. Duas camadas, curta e longa, em café: sem relevo nem luz interna. */
   --shadow-card-hover: 0 2px 6px rgba(43,27,14,0.08), 0 12px 30px rgba(43,27,14,0.14); /* No toque ou hover de um card clicável, junto com subir 1 a 2 px. */
   --shadow-float: 0 2px 6px rgba(43,27,14,0.08), 0 12px 28px rgba(43,27,14,0.16); /* A barra do menu, quando aberta. */

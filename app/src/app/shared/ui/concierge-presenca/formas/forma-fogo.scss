@@ -13,28 +13,27 @@
   // O desfoque é parado: o que anima é o giro do conjunto.
   &__anel {
     @include no-centro(u(96));
+    background: linear-gradient(var(--fogo-brasa), var(--fogo-chama), var(--fogo-ocre));
     animation: cc-forma-fogo-giro 1.2s linear infinite;
   }
 
+  // Da mais justa à mais aberta, uma sobre a outra. O vermelho fica no alto: da metade para baixo já é amarelo.
   &__chama {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: linear-gradient(var(--fogo-brasa), var(--fogo-chama));
-    filter: blur(u(2));
-  }
+    background: linear-gradient(var(--fogo-vivo), var(--fogo-chama) 50%);
 
-  &__chama--perto {
-    filter: blur(u(8));
-  }
-
-  &__chama--longe {
-    filter: blur(u(22));
+    @each $i, $desfoque in (1: 5, 2: 10, 3: 25, 4: 50) {
+      &:nth-child(#{$i}) {
+        filter: blur(u($desfoque));
+      }
+    }
   }
 
   &__miolo {
-    @include no-centro(u(78));
-    background: var(--astro-luz);
+    @include no-centro(u(76));
+    background: var(--fogo-miolo);
   }
 }
 

@@ -10,8 +10,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   host: { class: 'cc-forma-fogo' },
   template: `
     <span class="cc-forma-fogo__anel">
-      <span class="cc-forma-fogo__chama cc-forma-fogo__chama--longe"></span>
-      <span class="cc-forma-fogo__chama cc-forma-fogo__chama--perto"></span>
+      <span class="cc-forma-fogo__chama"></span>
+      <span class="cc-forma-fogo__chama"></span>
+      <span class="cc-forma-fogo__chama"></span>
       <span class="cc-forma-fogo__chama"></span>
     </span>
     <span class="cc-forma-fogo__miolo"></span>
