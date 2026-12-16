@@ -6,6 +6,9 @@ mudar telas, dados ou o concierge.
 
 ## Regras de produto
 
+- **Tudo gira em torno do Conci** (obrigatório: `docs/conci.md`): o concierge é uma entidade, com nome, que conhece o app
+  inteiro e está em todas as telas, com o corpo dele ou com um ícone que o representa. Ao criar ou mudar uma tela, defina
+  como ele está nela e no que ajuda.
 - **Prato antes do lugar,** em todo card e em toda frase.
 - **Nada inventado:** o concierge só recomenda pratos que existem no banco e têm relato real. O banco filtra
   os candidatos; a IA só escolhe e explica entre eles; o backend descarta qualquer sugestão que não exista
