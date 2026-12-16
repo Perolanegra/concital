@@ -4,7 +4,7 @@ O padrão das operações do app (contar como foi e as próximas): o concierge c
 
 **O Conci não sai do lugar.** Centralizado, com 264 a 300 px conforme a altura da tela, do começo ao fim. O que muda é o
 corpo dele, com o estado, e o que flutua em volta. Dentro da bola, a fala vem em
-`bola-abre` ou `bola-fala` (Fira Code) e `on-bola`; nos cards, em `conci` (Quicksand), que nessas telas vale para tudo, dos
+`bola-abre` ou `bola-fala` (Julius Sans One) e `on-bola`; nos cards, em `conci` (Quicksand), que nessas telas vale para tudo, dos
 botões aos campos.
 
 **O corpo acompanha o estado** ([ConciergePresenca](../ConciergePresenca/README.md)). A fala só aparece em duas formas: no

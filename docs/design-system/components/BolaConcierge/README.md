@@ -20,7 +20,7 @@ A bola é o concierge. Onde ele fala, ouve, pensa ou sugere, ela aparece: grande
 
 O brilho passa uns 60 px da borda: o que fica perto da bola vem por cima dele, e texto em `dende` ganha fundo `surface-raised`. Adaptado de "Major Sun", de reyrojo2 (uiverse.io/reyrojo2/afraid-horse-8, licença MIT).
 
-**Texto dentro da bola.** Sempre em `on-bola` com `shadow-bola-texto`, centralizado. Só cabe texto nas bolas de 264 a 300 px, na Fira Code; a média e a pequena não levam texto.
+**Texto dentro da bola.** Sempre em `on-bola` com `shadow-bola-texto`, centralizado. Só cabe texto nas bolas de 264 a 300 px, na Julius Sans One; a média e a pequena não levam texto.
 
 **Nome comprido.** Acima de 16 letras ("Comida baiana (no geral)"), o prato cai de 38 para 30 px e o lugar de 20 para 17 px, para caber no círculo. O relato dentro da bola vai até três linhas.
 

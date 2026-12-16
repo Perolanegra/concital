@@ -72,16 +72,16 @@
   --size-toque: 48px; /* Itens da barra do menu e qualquer alvo de toque só de ícone. */
   --font-display: "Google Sans", "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-conci: "Quicksand", "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* A voz do Conci fora da bola: perguntas, opções e explicações. */
-  --font-bola: "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* O que está escrito dentro da bola. Em teste. */
+  --font-bola: "Julius Sans One", "Montserrat", system-ui, sans-serif; /* O que está escrito dentro da bola. Em teste. */
   --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-accent: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-display: 700 31px/36px var(--font-display); /* Uma vez por tela, no topo. Na Google Sans 700. */
   --text-title: 700 23px/28px var(--font-display); /* Nome do prato no card e no detalhe. Na Google Sans 700. */
   --text-subtitle: 500 17px/24px var(--font-accent); /* Subtítulo da tela inicial, logo abaixo do display, em ink-muted, na Plus Jakarta Sans. Sem ponto final. */
-  --text-bola-abre: 500 15px/20px var(--font-bola); /* A saudação e as frases da abertura, em on-bola. Na Fira Code 500. */
-  --text-bola-fala: 500 19px/26px var(--font-bola); /* Uma fala curta, sozinha no meio da bola. Na Fira Code 500. */
-  --text-bola-prato: 600 38px/44px var(--font-bola); /* O prato, no meio da bola. O prato vem antes do lugar também aqui. Na Fira Code 600. */
-  --text-bola-lugar: 500 18px/24px var(--font-bola); /* O lugar, na terceira linha da bola. Na Fira Code 500. */
+  --text-bola-abre: 400 15px/20px var(--font-bola); /* A saudação e as frases da abertura, em on-bola. Na Julius Sans One. */
+  --text-bola-fala: 400 19px/26px var(--font-bola); /* Uma fala curta, sozinha no meio da bola. Na Julius Sans One. */
+  --text-bola-prato: 400 38px/44px var(--font-bola); /* O prato, no meio da bola. O prato vem antes do lugar também aqui. Na Julius Sans One. */
+  --text-bola-lugar: 400 18px/24px var(--font-bola); /* O lugar, na terceira linha da bola. Na Julius Sans One. */
   --text-conci: 500 23px/28px var(--font-conci); /* A fala e as perguntas do Conci numa conversa. Na Quicksand 500. */
   --text-heading: 600 17px/24px var(--font-sans); /* Nome do lugar. */
   --text-body: 400 15px/22px var(--font-sans); /* Relatos e falas do concierge. */
@@ -116,28 +116,28 @@
   font-family: var(--font-bola);
   font-size: 15px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .bola-fala {
   font-family: var(--font-bola);
   font-size: 19px;
   line-height: 26px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .bola-prato {
   font-family: var(--font-bola);
   font-size: 38px;
   line-height: 44px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .bola-lugar {
   font-family: var(--font-bola);
   font-size: 18px;
   line-height: 24px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .conci {

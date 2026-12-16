@@ -20,6 +20,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   border-radius: var(--radius-pill);
   color: var(--on-bola);
   font-family: var(--font-bola);
+  font-weight: 400; // o único peso que ela tem
   text-align: center;
   cursor: pointer;
   transform-origin: 50% 0;
@@ -58,14 +59,11 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__abre {
     font-size: u(17);
     line-height: u(24);
-    font-weight: 500;
   }
 
   &__prato {
     font-size: u(38);
     line-height: u(44);
-    font-weight: 600;
-    letter-spacing: -0.01em;
   }
 
   // Nome comprido: o tamanho de display.
@@ -77,7 +75,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__lugar {
     font-size: u(18);
     line-height: u(24);
-    font-weight: 500;
   }
 
   // Com nome comprido, o lugar desce para onde a bola já é estreita.
@@ -108,7 +105,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     padding: 2px 8px;
     background: var(--dende-fill);
     color: var(--ink);
-    font-weight: 700;
   }
 
   &__nome {
@@ -116,15 +112,12 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     margin-top: u(5);
     font-size: u(21);
     line-height: u(26);
-    font-weight: 600;
-    letter-spacing: -0.01em;
   }
 
   &__onde {
     --i: 2;
     font-size: u(13);
     line-height: u(18);
-    font-weight: 600;
   }
 
   &__relato {
@@ -135,7 +128,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     margin-top: u(7);
     font-size: u(12);
     line-height: u(17);
-    font-weight: 600;
     text-align: left;
     text-wrap: wrap;
   }
@@ -162,7 +154,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     padding: 3px 9px;
     background: var(--surface-raised);
     color: var(--aviso);
-    font-weight: 600;
   }
 
   &__ver {
@@ -170,7 +161,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     margin-top: u(8);
     font-size: u(13);
     line-height: u(17);
-    font-weight: 700;
 
     &::after {
       content: ' ›';
