@@ -1,12 +1,13 @@
-import { NewReport, type NewReportProps, parsePrice } from './new-report';
+import { NewReport, type NewReportProps, parsePrice, problemIn } from './new-report';
 
 const valid: NewReportProps = {
   place: { kind: 'new', name: 'Mar de Dentro' },
   neighborhood: ' Ribeira ',
+  experience: 'food',
   dish: { kind: 'new', name: 'Moqueca' },
+  price: '59,90',
   text: 'Veio fervendo.',
   rating: 5,
-  price: '59,90',
 };
 
 describe('NewReport', () => {
@@ -18,14 +19,19 @@ describe('NewReport', () => {
     expect(NewReport.create({ ...valid, neighborhood: ' ' }).neighborhood).toBeNull();
   });
 
-  it('sem prato, é um relato do lugar, sem preço', () => {
-    expect(NewReport.create({ ...valid, dish: null }).priceCents).toBeNull();
+  it('só a experiência gastronômica tem prato e valor', () => {
+    expect(NewReport.create({ ...valid, experience: 'service', price: 'abc' })).toMatchObject({ experience: 'service', dish: null, priceCents: null });
   });
 
-  it('diz o que falta, na língua de quem preenche', () => {
-    expect(() => NewReport.create({ ...valid, place: null })).toThrow('Diga em que lugar foi.');
+  it('diz o que falta em cada pergunta, na língua de quem preenche', () => {
+    expect(problemIn('place', { ...valid, place: null })).toBe('Diga em que lugar foi.');
+    expect(problemIn('experience', { ...valid, experience: null })).toBe('Escolha o tipo da experiência.');
+    expect(problemIn('experience', { ...valid, dish: null })).toBe('Diga qual foi o prato.');
+    expect(problemIn('experience', { ...valid, price: 'abc' })).toContain('Confira o valor');
+    expect(problemIn('experience', { ...valid, experience: 'custom', dish: null })).toBeNull();
+    expect(problemIn('story', { ...valid, text: '  ' })).toContain('Conte como foi');
+    expect(problemIn('rating', { ...valid, rating: null })).toBe('Dê uma nota de 1 a 5.');
     expect(() => NewReport.create({ ...valid, rating: null })).toThrow('Dê uma nota de 1 a 5.');
-    expect(() => NewReport.create({ ...valid, text: '  ' })).toThrow('Conte como foi');
   });
 });
 
@@ -38,5 +44,5 @@ describe('parsePrice', () => {
     ['1.200', 120_000],
   ])('%s → %s', (text, cents) => expect(parsePrice(text)).toBe(cents));
 
-  it.each(['abc', '0', '-5', '5,999', '99999'])('recusa %s', (text) => expect(() => parsePrice(text)).toThrow('Confira o preço'));
+  it.each(['abc', '0', '-5', '5,999', '99999'])('recusa %s', (text) => expect(parsePrice(text)).toBe('invalid'));
 });

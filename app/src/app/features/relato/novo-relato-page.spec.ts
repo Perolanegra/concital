@@ -23,15 +23,16 @@ const catalog = toCatalog({
   lists: [],
 });
 
-function setup(query: Record<string, string>, ...results: PublishResult[]) {
+function setup(query: Record<string, string>, results: PublishResult[] = [], canGoBack = true) {
   const sent: { report: NewReport; confirmed: boolean }[] = [];
-  const navigateRoot = vi.fn().mockResolvedValue(true);
+  const pop = vi.fn().mockResolvedValue(canGoBack);
+  const navigateBack = vi.fn().mockResolvedValue(true);
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       provideIonicAngular(),
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
-      { provide: NavController, useValue: { navigateRoot } },
+      { provide: NavController, useValue: { pop, navigateBack } },
       { provide: IdentityFacade, useValue: { available: true } },
       {
         provide: CatalogFacade,
@@ -70,48 +71,113 @@ function setup(query: Record<string, string>, ...results: PublishResult[]) {
     el.querySelectorAll('.cc-nota__input')[n - 1]?.dispatchEvent(new Event('change'));
     fixture.detectChanges();
   };
-  return { el, sent, navigateRoot, type, click, rate };
+  const choose = (value: string): void => {
+    const select = el.querySelector('select');
+    if (!select) throw new Error('sem a lista de experiências');
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+  };
+  const back = (): void => {
+    el.querySelector<HTMLElement>('.novo-relato-page__previous')?.click();
+    fixture.detectChanges();
+  };
+  const title = (): string => el.querySelector('h1')?.textContent ?? '';
+  return { fixture, el, sent, pop, navigateBack, type, click, rate, choose, title, back };
 }
 
 describe('NovoRelatoPage', () => {
-  it('sugere o lugar que já existe e os pratos dele, e publica com os ids', () => {
-    const { sent, navigateRoot, type, click, rate } = setup({}, { kind: 'published', placeId: 'franca', dishId: 'arroz' });
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('pergunta uma coisa por vez, publica, confirma e volta para onde a pessoa estava', async () => {
+    const { fixture, el, sent, pop, navigateBack, type, click, rate, choose, title } = setup({}, [{ kind: 'published', placeId: 'franca', dishId: 'arroz' }]);
+    expect(title()).toBe('Onde foi?');
     type('relato-lugar', 'boteco franca');
     click('Boteco do França');
     type('relato-bairro', 'Ribeira');
+    click('Avançar');
+    expect(el.querySelector('#relato-prato')).toBeNull();
+    choose('food');
     type('relato-prato', 'arroz');
     click('Arroz de polvo');
-    rate(4);
+    type('relato-preco', '59,90');
+    click('Avançar');
+    expect(title()).toBe('Conte sua experiência');
     type('relato-texto', 'Sinistro.');
-    click('Publicar');
-    expect(sent[0]?.report).toMatchObject({ place: { kind: 'known', id: 'franca' }, dish: { kind: 'known', id: 'arroz' }, neighborhood: 'Ribeira', rating: 4 });
-    expect(navigateRoot).toHaveBeenCalledWith(['/prato', 'arroz']);
+    click('Avançar');
+    rate(4);
+    click('Finalizar relato');
+    expect(sent[0]?.report).toMatchObject({
+      place: { kind: 'known', id: 'franca' },
+      neighborhood: 'Ribeira',
+      experience: 'food',
+      dish: { kind: 'known', id: 'arroz' },
+      priceCents: 5990,
+      rating: 4,
+    });
+    expect(el.querySelector('[role=status]')?.textContent).toContain('Relato publicado');
+    expect(pop).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2000);
+    fixture.detectChanges();
+    expect(pop).toHaveBeenCalledOnce();
+    expect(navigateBack).not.toHaveBeenCalled();
   });
 
-  it('nome parecido: pergunta antes, e escolher um publica nele', () => {
-    const { el, sent, navigateRoot, type, click, rate } = setup(
-      {},
-      { kind: 'similar', places: [{ id: 'piaui', name: 'Piauí', neighborhood: null }], dishes: [] },
-      { kind: 'published', placeId: 'piaui', dishId: null },
+  it('não avança sem a resposta, diz o que falta, e voltar guarda o que foi escrito', () => {
+    const { el, type, click, choose, title, back } = setup({});
+    const error = (): string | undefined => el.querySelector('[role=alert]')?.textContent ?? undefined;
+    click('Avançar');
+    expect(error()).toBe('Diga em que lugar foi.');
+    type('relato-lugar', 'Mar de Dentro');
+    expect(error()).toBeUndefined();
+    click('Avançar');
+    choose('food');
+    click('Avançar');
+    expect(error()).toBe('Diga qual foi o prato.');
+    choose('service');
+    expect(el.querySelector('#relato-preco')).toBeNull();
+    click('Avançar');
+    expect(title()).toBe('Conte sua experiência');
+    for (let i = 0; i < 2; i++) back();
+    expect(title()).toBe('Onde foi?');
+    expect(el.querySelector<HTMLInputElement>('#relato-lugar')?.value).toBe('Mar de Dentro');
+  });
+
+  it('nome parecido: pergunta no fim, e escolher um publica nele', async () => {
+    const { el, sent, navigateBack, type, click, rate, choose } = setup(
+      { lugar: 'nao-existe' },
+      [
+        { kind: 'similar', places: [{ id: 'piaui', name: 'Piauí', neighborhood: null }], dishes: [] },
+        { kind: 'published', placeId: 'piaui', dishId: null },
+      ],
+      false,
     );
     type('relato-lugar', 'Piauhy');
-    rate(5);
+    click('Avançar');
+    choose('service');
+    click('Avançar');
     type('relato-texto', 'Chegue cedo.');
-    click('Publicar');
+    click('Avançar');
+    rate(5);
+    click('Finalizar');
     expect(el.textContent).toContain('É algum destes lugares?');
     click('Piauí');
     expect(sent.map((s) => [s.report.place.kind, s.confirmed])).toEqual([
       ['new', false],
       ['known', false],
     ]);
-    expect(navigateRoot).toHaveBeenCalledWith(['/lugar', 'piaui']);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(navigateBack).toHaveBeenCalledWith(['/lugar', 'nao-existe']);
   });
 
-  it('diz o que falta e não envia', () => {
-    const { el, sent, click } = setup({ prato: 'arroz' });
+  it('aberta por um prato, já vem com o lugar, o tipo e o prato', () => {
+    const { el, click } = setup({ prato: 'arroz', texto: 'Muito bom' });
     expect(el.querySelector('.cc-sugestao__chosen')?.textContent).toContain('Boteco do França');
-    click('Publicar');
-    expect(el.querySelector('[role=alert]')?.textContent).toBe('Dê uma nota de 1 a 5.');
-    expect(sent).toEqual([]);
+    click('Avançar');
+    expect(el.querySelector('select')?.value).toBe('food');
+    expect(el.querySelector('.cc-sugestao__chosen')?.textContent).toContain('Arroz de polvo');
+    click('Avançar');
+    expect(el.querySelector('textarea')?.value).toBe('Muito bom');
   });
 });
