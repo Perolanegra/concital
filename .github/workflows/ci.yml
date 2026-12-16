@@ -148,9 +148,12 @@ jobs:
         run: |
           npm ci
           npx ng build --base-href "/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/"
-          # Na prévia não há 404 próprio. A tela de testes não tem link no app, então o endereço dela precisa existir.
-          mkdir -p dist/app/browser/lab/concierge
-          cp dist/app/browser/index.html dist/app/browser/lab/concierge/
+          # Na prévia não há 404 próprio: recarregar numa rota abriria a versão oficial. Então o endereço de cada tela
+          # existe. Ficam de fora as de um cadastro só (prato/:id, lugar/:id e lista/:id).
+          for screen in concierge buscar salvos perfil explorar relato entrar lab/concierge; do
+            mkdir -p "dist/app/browser/$screen"
+            cp dist/app/browser/index.html "dist/app/browser/$screen/"
+          done
       - uses: rossjrw/pr-preview-action@v1
         with:
           source-dir: app/dist/app/browser
