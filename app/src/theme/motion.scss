@@ -60,6 +60,12 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     transform-origin: top;
   }
 
+  // Acima do brilho da bola.
+  &__content {
+    position: relative;
+    z-index: 1;
+  }
+
   &__ball,
   &__content {
     transition: transform 320ms $ease;

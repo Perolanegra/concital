@@ -11,6 +11,13 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     min-height: 100%;
   }
 
+  // Os textos em volta ficam acima do brilho da bola.
+  &__intro,
+  &__facts {
+    position: relative;
+    z-index: 2;
+  }
+
   &__intro {
     display: flex;
     flex-direction: column;
@@ -36,9 +43,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     color: var(--ink-muted);
   }
 
-  // Por cima dos dados que voam para dentro dela.
   &__ball {
-    z-index: 1;
     margin-top: clamp(var(--space-4), 6.5svh - 27px, 28px);
   }
 
@@ -70,6 +75,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     padding: 2px 8px;
     border: 1px solid var(--dende);
     border-radius: var(--radius-xs);
+    background: var(--surface-raised); // o brilho da bola chega até aqui
     color: var(--dende);
     font: var(--text-label);
     letter-spacing: 0.02em;

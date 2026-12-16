@@ -36,7 +36,6 @@ import { BolaFundo } from '../bola-fundo/bola-fundo';
       height: var(--bola);
       padding-inline: calc(var(--bola) * 0.1);
       border-radius: var(--radius-pill);
-      box-shadow: var(--shadow-bola);
       color: var(--on-bola);
       text-align: center;
       text-shadow: var(--shadow-bola-texto);

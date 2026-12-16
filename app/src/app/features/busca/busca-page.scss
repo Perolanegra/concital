@@ -37,7 +37,6 @@ ion-content::part(background) {
     margin: 0;
     padding-inline: calc(var(--ball) * 0.13);
     border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-bola);
     color: var(--on-bola);
     text-align: center;
     text-shadow: var(--shadow-bola-texto);
