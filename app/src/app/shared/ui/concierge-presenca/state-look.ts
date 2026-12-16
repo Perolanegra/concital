@@ -27,7 +27,9 @@ export const STATES: Readonly<Record<ConciergeState, StateLook>> = {
   empty: { label: 'Não encontrei nada', forms: ['sad'], intensity: 0, night: 0.82 },
 };
 
-/** As formas de luz clara, que só aparecem sobre o escuro. */
-export const NIGHT_FORMS: ReadonlySet<ConciergeForm> = new Set<ConciergeForm>(['universe', 'neutrons', 'black-hole', 'confused']);
+const NIGHT_FORMS: ReadonlySet<ConciergeForm> = new Set<ConciergeForm>(['universe', 'neutrons', 'black-hole', 'confused']);
+
+/** As formas de luz clara só aparecem sobre o escuro. */
+export const needsNight = (form: ConciergeForm): boolean => NIGHT_FORMS.has(form);
 
 export const isNight = (state: ConciergeState): boolean => STATES[state].night > 0;

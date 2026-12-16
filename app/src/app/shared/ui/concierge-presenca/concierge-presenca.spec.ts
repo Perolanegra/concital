@@ -51,4 +51,15 @@ describe('ConciergePresenca', () => {
     vi.advanceTimersByTime(60_000);
     expect(fixture.componentInstance.form()).toBe(first);
   });
+
+  it('onde a tela não anoitece, a forma clara traz o próprio pedaço de noite', () => {
+    const { fixture, el, show } = render();
+    show('doubting');
+    expect(el.querySelector('.cc-presenca__ceu')).toBeNull();
+    fixture.componentRef.setInput('ownNight', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.cc-presenca__ceu')).not.toBeNull();
+    show('listening');
+    expect(el.querySelector('.cc-presenca__forma:not(.cc-presenca__forma--leaving) .cc-presenca__ceu')).toBeNull();
+  });
 });

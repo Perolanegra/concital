@@ -10,7 +10,7 @@ import { FormaFogo } from './formas/forma-fogo';
 import { FormaNeutrons } from './formas/forma-neutrons';
 import { FormaSolzinho } from './formas/forma-solzinho';
 import { FormaUniverso } from './formas/forma-universo';
-import { type ConciergeForm, NIGHT_FORMS, STATES } from './state-look';
+import { type ConciergeForm, STATES, needsNight } from './state-look';
 
 /** Se o estado demora, outra forma dele assume. É uma volta inteira dos nêutrons, a mais longa. */
 const SWAP_MS = 12_000;
@@ -30,7 +30,7 @@ const SWAP_MS = 12_000;
     @for (shown of [form()]; track shown) {
       <span class="cc-presenca__faisca"></span>
       <span class="cc-presenca__forma" animate.enter="cc-presenca__forma--entering" animate.leave="cc-presenca__forma--leaving">
-        @if (ownNight() && nightForms.has(shown)) {
+        @if (hasSky()) {
           <span class="cc-presenca__ceu"></span>
         }
         @switch (shown) {
@@ -70,7 +70,6 @@ export class ConciergePresenca {
   private readonly picker = new FormPicker();
   private readonly again = new Subject<void>();
 
-  protected readonly nightForms = NIGHT_FORMS;
   protected readonly intensity = computed(() => STATES[this.state()].intensity);
 
   /** A forma de agora: sorteada ao entrar no estado, e de novo se ele demora ou se a tela pede outra. */
@@ -85,6 +84,8 @@ export class ConciergePresenca {
     ),
     { initialValue: 'sun' satisfies ConciergeForm },
   );
+
+  protected readonly hasSky = computed(() => this.ownNight() && needsNight(this.form()));
 
   /** Outra forma do mesmo estado, se houver. */
   swap(): void {
