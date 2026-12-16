@@ -3,7 +3,7 @@
 O padrão das operações do app (contar como foi e as próximas): o concierge conduz, uma pergunta por vez.
 
 **O Conci não sai do lugar.** Centralizado, com 264 a 300 px conforme a altura da tela, do começo ao fim. O que muda é o
-corpo dele, com o estado, e o que flutua em volta. A fala vem em `conci` (Quicksand 700) e `on-bola`.
+corpo dele, com o estado, e o que flutua em volta. A fala vem em `bola-abre` e `conci` (Quicksand) e `on-bola`. Nessas telas, a fonte dele vale para tudo, dos botões aos campos.
 
 **O corpo acompanha o estado** ([ConciergePresenca](../ConciergePresenca/README.md)). A fala só aparece em duas formas: no
 sol, em `on-bola`; no anel de fogo, em `ink` sobre o miolo claro, e o anel cresce para ela caber. Nas outras, ela fica só

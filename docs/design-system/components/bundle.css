@@ -37,9 +37,9 @@ body { margin: 0; font-family: var(--font-sans); background: var(--surface); col
 .cc-bola__coroa { box-shadow: 0 0 calc(40 / 3 * 1cqw) calc(20 / 3 * 1cqw) color-mix(in srgb, var(--bola-halo) 80%, transparent), inset calc(-5 / 3 * 1cqw) 0 calc(10 / 3 * 1cqw) calc(1 / 3 * 1cqw) var(--bola-aro), inset calc(15 / 3 * 1cqw) calc(2 / 3 * 1cqw) calc(40 / 3 * 1cqw) calc(20 / 3 * 1cqw) color-mix(in srgb, var(--bola-caramelo) 77%, transparent), inset calc(-24 / 3 * 1cqw) calc(-2 / 3 * 1cqw) calc(50 / 3 * 1cqw) calc(25 / 3 * 1cqw) color-mix(in srgb, var(--bola-pessego) 76%, transparent), inset calc(150 / 3 * 1cqw) 0 calc(80 / 3 * 1cqw) calc(35 / 3 * 1cqw) color-mix(in srgb, var(--bola-ambar) 67%, transparent); animation: cc-bola-repouso 5s ease-in-out infinite; }
 .cc-bola__coroa--cheia { box-shadow: 0 0 calc(60 / 3 * 1cqw) calc(30 / 3 * 1cqw) color-mix(in srgb, var(--bola-halo) 90%, transparent), inset calc(-5 / 3 * 1cqw) 0 calc(20 / 3 * 1cqw) calc(5 / 3 * 1cqw) var(--bola-aro), inset calc(15 / 3 * 1cqw) calc(2 / 3 * 1cqw) calc(60 / 3 * 1cqw) calc(30 / 3 * 1cqw) color-mix(in srgb, var(--bola-caramelo) 77%, transparent), inset calc(-24 / 3 * 1cqw) calc(-2 / 3 * 1cqw) calc(70 / 3 * 1cqw) calc(35 / 3 * 1cqw) color-mix(in srgb, var(--bola-pessego) 76%, transparent), inset calc(150 / 3 * 1cqw) 0 calc(100 / 3 * 1cqw) calc(45 / 3 * 1cqw) color-mix(in srgb, var(--bola-ambar) 67%, transparent); opacity: 0; animation-name: cc-bola-pulso; }
 .cc-bola__fala { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; font-family: var(--font-conci); text-shadow: var(--shadow-bola-texto); }
-.cc-bola__abre { font-size: 18px; line-height: 22px; font-weight: 700; }
-.cc-bola__prato { font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.01em; }
-.cc-bola__lugar { font-size: 21px; line-height: 26px; font-weight: 700; }
+.cc-bola__abre { font-size: 18px; line-height: 22px; font-weight: 600; }
+.cc-bola__prato { font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.01em; }
+.cc-bola__lugar { font-size: 21px; line-height: 26px; font-weight: 600; }
 .cc-bola-legenda { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); text-align: center; }
 .cc-bola-legenda b { display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); }
 @keyframes cc-bola-giro { to { transform: translateX(50%); } }

@@ -1,6 +1,11 @@
 $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 // Bloco novo-relato-page (BEM): o que é só desta tela; os campos vêm de form.scss.
+// A tela inteira é conversa com ele: tudo na fonte do Conci, dos botões ao que a pessoa escreve.
+:host {
+  --font-sans: var(--font-conci);
+}
+
 .novo-relato-page {
   // O Conci fica no mesmo lugar e do mesmo tamanho do começo ao fim; o resto flutua em volta dele.
   &__stage {
@@ -124,8 +129,13 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     animation: novo-relato-nudge 640ms $ease 480ms;
   }
 
+  // O chevron-back dos Ionicons, o mesmo do ion-back-button das outras telas.
   &__arrow {
-    fill: currentColor;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 48;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   &__actions {
@@ -160,7 +170,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &__count {
-    font: var(--text-caption);
+    font: 600 13px/18px var(--font-conci);
     color: var(--ink); // ink-muted some sobre o véu
   }
 
@@ -190,7 +200,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   &__lead {
     margin: 0;
-    font: var(--text-body);
+    font: var(--text-why);
     color: var(--ink-muted);
   }
 
@@ -223,4 +233,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   40% {
     transform: translateX(-6px);
   }
+}
+
+.form__hint {
+  font-family: var(--font-conci);
 }

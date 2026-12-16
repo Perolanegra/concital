@@ -98,6 +98,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
       margin: 0;
       outline: none; // recebe o foco só para ser anunciado
       font: var(--text-conci);
+      font-weight: 600; // sobre o sol, como bola-abre
       text-wrap: balance;
       white-space: pre-line;
     }

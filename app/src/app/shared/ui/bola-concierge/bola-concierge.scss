@@ -45,11 +45,11 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     text-wrap: balance;
   }
 
-  // A família do Conci (Quicksand 700) vale para a fala e para o nome do prato; o resto dos dados fica na do texto.
+  // A família do Conci (Quicksand 600) vale para a fala e para o nome do prato; o resto dos dados fica na do texto.
   &__fala,
   &__nome {
     font-family: var(--font-conci);
-    font-weight: 700;
+    font-weight: 600;
   }
 
   // A fala. Os tamanhos são os de bola-abre, bola-prato e bola-lugar.

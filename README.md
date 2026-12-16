@@ -38,7 +38,7 @@ comentado no PR.
 
 ## Pontos de atenção (plano × design system × planilha)
 
-- **Cores e fontes:** vale o design system v3, não as cores do plano: tema único e claro, **Milho com dendê** (fundo amarelo em degradê, texto café, vermelho do dendê como cor de ação), Google Sans 700 nos títulos, Quicksand 700 nas falas do Conci, Montserrat no texto e Plus Jakarta Sans como acento.
+- **Cores e fontes:** vale o design system v3, não as cores do plano: tema único e claro, **Milho com dendê** (fundo amarelo em degradê, texto café, vermelho do dendê como cor de ação), Google Sans 700 nos títulos, Quicksand nas falas do Conci, Montserrat no texto e Plus Jakarta Sans como acento.
 - **Microfone:** no design system, falar é o jeito principal de usar o concierge. O plano fala em campo de conversa e não define voz. Falta decidir como a fala vira texto (no aparelho ou no servidor).
 - **Relatos com estrelas e respostas:** o design system tem estrelas nos relatos e respostas citadas. O ranking público por estrelas, que o plano deixa para depois, é dos lugares, não dos relatos.
 - **Planilha incompleta:** só veio a aba Pratos. O modelo de dados pede uma tabela Lugar (apelidos, bairro, endereço, pagamento, bom saber), que estaria na aba Lugares, mas ela não veio. O plano também lista bairros em branco e o endereço do Gilson's como pendentes.
