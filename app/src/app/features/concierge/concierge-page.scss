@@ -49,7 +49,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   // Só aparece se o catálogo demorar: numa conexão boa, nem dá tempo de ver.
   &__ball--waiting {
-    --bola: clamp(calc(var(--size-bola-hero) * 0.83), 28svh, var(--size-bola-hero));
+    --bola: clamp(calc(var(--size-bola-hero) * 0.72), 25svh, calc(var(--size-bola-hero) * 0.9));
+    margin-top: calc(var(--bola) * 0.14 + var(--space-3)); // a noite em volta dela não encosta no texto
     animation-delay: 400ms;
   }
 

@@ -15,10 +15,12 @@ import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
   host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': "form() === 'fire'", '[class.cc-fala--silent]': 'silent()' },
   template: `
     <app-concierge-presenca class="cc-fala__body" ownNight [state]="state()" />
-    <ng-content />
-    @for (line of [fala()]; track line) {
-      <h1 class="cc-fala__text cc-motion cc-motion--speech" tabindex="-1">{{ line }}</h1>
-    }
+    <div class="cc-fala__words">
+      <ng-content />
+      @for (line of [fala()]; track line) {
+        <h1 class="cc-fala__text cc-motion cc-motion--speech" tabindex="-1">{{ line }}</h1>
+      }
+    </div>
   `,
   styles: `
     // Bloco cc-fala (BEM). Do tamanho da bola da tela inicial; dentro de um cc-stage, quem manda é ele.
@@ -28,31 +30,47 @@ import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
       isolation: isolate;
       display: flex;
       flex: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: var(--space-1);
       align-self: center;
       box-sizing: border-box;
       width: var(--bola);
       height: var(--bola);
       padding-inline: calc(var(--bola) * 0.1);
       border-radius: var(--radius-pill);
-      color: var(--on-bola);
-      text-align: center;
-      text-shadow: var(--shadow-bola-texto);
     }
 
     .cc-fala__body {
       position: absolute;
       inset: 0;
       z-index: -1;
+      transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    // O miolo do anel de fogo é claro.
+    // A cor espera a forma nova nascer. Fica aqui, e não na fala, porque a fala nova já nasceria com a cor seguinte.
+    .cc-fala__words {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-1);
+      color: var(--on-bola);
+      text-align: center;
+      text-shadow: var(--shadow-bola-texto);
+      transition:
+        color 0s 320ms,
+        text-shadow 0s 320ms;
+    }
+
+    // O miolo do anel de fogo é claro, e o anel cresce para a fala caber nele.
     :host(.cc-fala--on-light) {
-      color: var(--ink);
-      text-shadow: none;
+      .cc-fala__body {
+        transform: scale(1.28);
+      }
+
+      .cc-fala__words {
+        color: var(--ink);
+        text-shadow: none;
+      }
     }
 
     :host(.cc-fala--silent) .cc-fala__text {
