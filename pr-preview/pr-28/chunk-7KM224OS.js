@@ -1,1 +1,0 @@
-var o="M19 12H5M11 6l-6 6 6 6",t=`data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${o}' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/></svg>`;export{o as a,t as b};
