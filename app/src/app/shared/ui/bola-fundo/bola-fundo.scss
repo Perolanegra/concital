@@ -1,111 +1,99 @@
-// Bloco cc-bola-fundo (BEM): três tons, faixas de luz que correm e um reflexo. É provisório, e trocá-lo não mexe em quem
-// o usa. Quem o usa é a bola: redonda, com position e isolation.
-// Um tom da bola: luz em cima à esquerda, borda escura.
-@function tom($luz, $corpo, $sombra) {
-  @return radial-gradient(75% 75% at 34% 28%, var($luz) 0%, var($corpo) 48%, var($sombra) 100%);
+// Bloco cc-bola-fundo (BEM): o sol do concierge. Quem o usa é a bola: redonda, com position e isolation, e sem
+// overflow hidden, porque a coroa e as estrelas passam da borda.
+
+// As medidas do desenho são para uma bola de 300 px; aqui elas acompanham a largura da bola.
+@function u($px) {
+  @return calc($px / 3 * 1cqw);
 }
 
-@function claro($alpha) {
-  @return color-mix(in srgb, var(--surface-raised) $alpha, transparent);
-}
-
-@function escuro($alpha) {
-  @return color-mix(in srgb, var(--bola-cobre-sombra) $alpha, transparent);
+// A coroa, por fora e por dentro da borda. O pulso vai de 0 a 1.
+@function coroa($pulso) {
+  @return 0 0 u(40 + 20 * $pulso) u(20 + 10 * $pulso) color-mix(in srgb, var(--bola-halo) (80% + 10% * $pulso), transparent),
+    inset u(-5) 0 u(10 + 10 * $pulso) u(1 + 4 * $pulso) var(--bola-aro),
+    inset u(15) u(2) u(40 + 20 * $pulso) u(20 + 10 * $pulso) color-mix(in srgb, var(--bola-caramelo) 77%, transparent),
+    inset u(-24) u(-2) u(50 + 20 * $pulso) u(25 + 10 * $pulso) color-mix(in srgb, var(--bola-pessego) 76%, transparent),
+    inset u(150) 0 u(80 + 20 * $pulso) u(35 + 10 * $pulso) color-mix(in srgb, var(--bola-ambar) 67%, transparent);
 }
 
 :host {
   position: absolute;
   inset: 0;
   z-index: -1;
+  container-type: size;
   border-radius: inherit;
-  overflow: hidden;
-  background: tom(--bola-luz, --bola-corpo, --bola-sombra);
+  pointer-events: none;
 }
 
 .cc-bola-fundo {
-  &__tom,
-  &__luz {
+  &__disco,
+  &__coroa {
     position: absolute;
     inset: 0;
+    border-radius: 50%;
   }
 
-  &__tom {
-    opacity: 0;
+  &__disco {
+    overflow: hidden;
   }
 
-  &__tom--cobre {
-    background: tom(--bola-cobre-luz, --bola-cobre-corpo, --bola-cobre-sombra);
-    animation: cc-bola-fundo-cobre 10s ease-in-out infinite;
-  }
-
-  &__tom--acafrao {
-    background: tom(--bola-acafrao-luz, --bola-acafrao-corpo, --bola-acafrao-sombra);
-    animation: cc-bola-fundo-acafrao 10s ease-in-out infinite;
-  }
-
-  // Duas repetições da mesma faixa: ao andar metade, o ciclo recomeça sem emenda.
-  &__giro {
+  // A textura se repete a cada bola. São duas lado a lado: ao andar uma inteira, o giro recomeça sem salto.
+  &__superficie {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 400%;
-    background: linear-gradient(90deg, claro(0%) 0%, claro(30%) 20%, claro(0%) 42%, escuro(0%) 56%, escuro(45%) 78%, escuro(0%) 100%) 0 0 / 50% 100%;
-    animation: cc-bola-fundo-giro 5s linear infinite;
+    inset: 0 auto 0 -100%;
+    width: 200%;
+    background: url('../../../../../../docs/design-system/assets/bola-sol.jpg') 0 0 / 50% 100%;
+    animation: cc-bola-fundo-giro 22.5s linear infinite;
   }
 
-  &__brilho {
+  // A coroa pulsa trocando uma pela outra: só a opacidade anima.
+  &__coroa {
+    box-shadow: coroa(0);
+    animation: cc-bola-fundo-repouso 5s ease-in-out infinite;
+  }
+
+  &__coroa--cheia {
+    box-shadow: coroa(1);
+    opacity: 0;
+    animation-name: cc-bola-fundo-pulso;
+  }
+
+  &__estrela {
     position: absolute;
-    inset: -25% auto -25% 0;
-    width: 30%;
-    background: linear-gradient(90deg, transparent 22%, claro(26%) 22% 48%, transparent 48% 64%, claro(16%) 64% 72%, transparent 72%);
-    transform: translateX(-160%) skewX(-24deg);
-    animation: cc-bola-fundo-brilho 5s ease-in-out infinite;
-  }
-
-  &__luz {
-    background:
-      radial-gradient(circle at 32% 24%, claro(45%) 0%, claro(0%) 36%),
-      radial-gradient(circle, escuro(0%) 50%, escuro(70%) 100%);
-  }
-}
-
-@keyframes cc-bola-fundo-cobre {
-  0%,
-  26%,
-  80%,
-  100% {
-    opacity: 0;
-  }
-  36%,
-  72% {
-    opacity: 1;
-  }
-}
-
-@keyframes cc-bola-fundo-acafrao {
-  0%,
-  60%,
-  100% {
-    opacity: 0;
-  }
-  70%,
-  90% {
-    opacity: 1;
+    width: u(8);
+    height: u(10);
+    fill: var(--dende-fill);
+    animation: cc-bola-fundo-pisca 3s ease infinite;
   }
 }
 
 @keyframes cc-bola-fundo-giro {
   to {
-    transform: translateX(-50%);
+    transform: translateX(50%);
   }
 }
 
-@keyframes cc-bola-fundo-brilho {
-  0%,
-  40% {
-    transform: translateX(-160%) skewX(-24deg);
+@keyframes cc-bola-fundo-repouso {
+  50% {
+    opacity: 0;
   }
-  82%,
+}
+
+@keyframes cc-bola-fundo-pulso {
+  0%,
   100% {
-    transform: translateX(520%) skewX(-24deg);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cc-bola-fundo-pisca {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 1;
   }
 }

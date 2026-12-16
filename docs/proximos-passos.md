@@ -35,8 +35,8 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
       peso;
     - fundo em degradê parado no shell (`--screen-background`, em `src/theme/screen.scss`);
     - **MenuLosango:** o estado (fechado, em foco, aberto) é um fluxo do RxJS em signal. O "mais" abre o novo relato;
-    - **BolaConcierge:** a frase e os dados do prato se alternam a cada 4,5 s, com `interval`. O fundo provisório mora
-      só em `cc-bola__fundo`. Só existe o tamanho da tela inicial: os de 120 e 44 px esperam uma tela que os use;
+    - **BolaConcierge:** a frase e os dados do prato se alternam a cada 4,5 s, com `interval`. O fundo, um sol, mora só na
+      `BolaFundo`. Só existe o tamanho da tela inicial: os de 120 e 44 px esperam uma tela que os use;
     - o "Porque" não aparece até o concierge escolher de verdade (Fase 4). Bairro e bom saber, e com ele a linha curva
       de cima, aparecem quando o catálogo os tiver;
     - "reduzir movimento": a bola fica na frase e o menu abre e fecha sem giro (`shared/reduced-motion.ts`);
@@ -149,9 +149,8 @@ Falta: o contraste da segunda linha dentro da bola (a pendência da bola).
 
 ## Pendências de design
 
-- **Contraste do texto pequeno dentro da bola:** em branco sobre o degradê atual fica perto de 3:1; o mínimo é
-  4,5:1. Resolver junto com o fundo definitivo.
-- **Fundo definitivo da bola.**
+- **Contraste do texto pequeno dentro da bola:** com o sol (fundo definitivo) e a sombra mais forte, fica perto de 6:1
+  na maior parte, e cai para uns 4:1 quando uma mancha clara passa por trás.
 - **Novo relato, Entrar e detalhe do lugar:** feitos com os tokens e componentes do tema, sem desenho próprio no design
   system. Validar o visual.
 - **Detalhe do prato e relatos** redesenhados na direção nova. O desenho antigo está em

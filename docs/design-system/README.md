@@ -20,8 +20,8 @@ Esta versão reflete a direção nova da tela inicial: tema claro Milho com dend
 ## A bola é o concierge
 
 - **O concierge tem um corpo: a bola.** Onde ele sugere, fala, ouve ou pensa, a bola aparece. Na tela inicial ela é grande e diz o prato e o lugar; nas outras telas pode ser média ou pequena.
-- **Toda interação com o concierge mostra a bola de algum jeito.** O tamanho muda com o peso do momento. O que não muda: é redonda, sem contorno, tem a sombra da cor do dendê e o fundo dela está sempre se mexendo.
-- **O fundo da bola é provisório.** Hoje é um degradê de dendê que passa por cobre e açafrão, com faixas de luz girando e um reflexo fino. Ele pode mudar depois sem mexer no resto: mora nos tokens `bola-*` e em três classes do componente BolaConcierge. A ideia fica; o desenho do fundo, não necessariamente.
+- **Toda interação com o concierge mostra a bola de algum jeito.** O tamanho muda com o peso do momento. O que não muda: é redonda, sem contorno, tem um brilho laranja em volta e está sempre se mexendo.
+- **A bola é um sol.** A superfície gira devagar, a coroa em volta pulsa e pequenas estrelas piscam ao redor. Mora na imagem `assets/bola-sol.jpg`, nos tokens `bola-*` e no componente `BolaFundo` do app. Adaptado de "Major Sun", de reyrojo2 (uiverse.io, licença MIT).
 - **Tamanhos:** `size-bola-hero` (236 px) na tela inicial; `size-bola-busca` (300 px) na de busca; `size-bola-media` (120 px) e `size-bola-pequena` (44 px) são propostas para as próximas telas.
 
 ## Fundamentos visuais
@@ -30,7 +30,7 @@ Esta versão reflete a direção nova da tela inicial: tema claro Milho com dend
 - **Fundo com degradê.** As telas não são chapadas: um degradê radial sobe do pé da tela, do sol para o milho e a manteiga. Classe `.cc-screen` no bundle. O calor fica embaixo, onde estão o microfone e o menu.
 - **Duas linhas curvas de fundo.** Arcos finos de 1 px em dendê quase transparente (9% e 12%), com o mesmo centro, abaixo da tela. O de cima passa pelo selo do bom saber e some junto com ele quando os dados do prato entram na bola; o de baixo passa pelo microfone e fica sempre. Ficam atrás de tudo e nunca cruzam uma linha de texto.
 - **Onde cada cor de texto pode ficar.** `ink` e `ink-muted` valem em qualquer ponto do degradê. `destaque` e `dende` como texto só sobre `surface` e `surface-raised`: sobre `surface-sun` ficam abaixo de 4,5:1.
-- **Pertencer à tela, não colar nela.** Nada de relevo, luz interna ou contorno grosso. O que flutua se separa pela sombra, que tem a cor do próprio elemento: `shadow-bola` na bola, `shadow-acao` no microfone, `shadow-brilho` no losango. Cards e a barra do menu usam sombra em café (`shadow-card`, `shadow-float`).
+- **Pertencer à tela, não colar nela.** Nada de relevo, luz interna ou contorno grosso. O que flutua se separa pela sombra, que tem a cor do próprio elemento: o brilho (`bola-halo`) na bola, `shadow-acao` no microfone, `shadow-brilho` no losango. Cards e a barra do menu usam sombra em café (`shadow-card`, `shadow-float`).
 - **Sem botões dentro dos cards.** O card inteiro é o toque; a bola inteira também. Botões cheios em `destaque` são só dois: o microfone e o losango.
 - **Tipografia.** Três famílias, cada uma com um papel. A **Nunito** (800, pontas redondas) é a dos títulos: o título da tela (`display`), o nome do prato (`title`) e a fala da bola (`bola-abre`, `bola-prato`, `bola-lugar`). A **Montserrat** é a do texto: lugar, relatos, metadados e rótulos. A **Plus Jakarta Sans** é o acento: o subtítulo da tela inicial (`subtitle`), a frase do concierge (`why`, "**Porque** …"), o selo de carro-chefe (`label`) e a segunda linha do balão de dica. Bairro, data e metadados em `caption` com `ink-muted`. Título nunca vai em Montserrat; texto corrido nunca vai em Nunito.
 - **Espaço.** `space-6` (24 px) de margem lateral em todas as telas, inclusive na barra do menu e no painel de relatos; `space-6` também entre blocos.
@@ -48,7 +48,7 @@ Ainda não são tokens (o sistema não tem família de movimento), então valem 
 
 - **Durações:** 160 ms para toques e hover; 240–320 ms para entradas e para a barra do menu abrindo.
 - **Curva:** `cubic-bezier(0.2, 0.8, 0.2, 1)`, que entra rápido e assenta devagar.
-- **A bola está sempre viva:** o tom passa por cobre e açafrão a cada 10 s, as faixas de luz giram em 5 s e um reflexo fino a cruza a cada 5 s.
+- **A bola está sempre viva:** a superfície do sol dá a volta em 22,5 s, a coroa pulsa a cada 5 s e as estrelas piscam entre 1,5 e 4 s.
 - **Na tela inicial, a bola troca sozinha** num ciclo de 9 s: a frase, depois os dados do prato voando para dentro dela enquanto ela cresce 18%, depois tudo de volta. Não há hover no celular, então nada depende dele.
 - **O microfone pulsa:** duas ondas em `pulse-destaque` saem dele e somem (2,8 s), por trás do texto.
 - **O menu gira:** no toque, o losango dá duas voltas no anti-horário, o ícone pula e vira "mais", a barra abre e o "Novo relato" fica em foco por uns 3 s, com véu, halo e balão. Ao fechar, a barra recolhe e o losango volta no sentido horário.
@@ -95,8 +95,7 @@ O primeiro ícone próprio é o do menu: um garfo de três dentes e uma faca de 
 
 ## O que falta
 
-- **Contraste do texto dentro da bola.** Sobre o degradê atual, o texto pequeno em branco fica perto de 3:1. Resolver junto com o fundo definitivo da bola.
-- **Fundo definitivo da bola.** O atual é provisório.
+- **Contraste do texto dentro da bola.** Com `shadow-bola-texto`, o branco fica perto de 6:1 na maior parte, mas cai para uns 4:1 quando uma mancha clara do sol passa por trás (10% a 20% da área).
 - **A bola nas outras telas:** média e pequena são propostas, sem tela desenhada.
 - **Tela de novo relato:** o "mais" do menu ainda não leva a lugar nenhum.
 - **Detalhe do prato e relatos** redesenhados no tema novo; hoje só os componentes trocaram de cor.

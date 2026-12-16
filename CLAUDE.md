@@ -51,7 +51,7 @@ mudar telas, dados ou o concierge.
   Exceções do design system: a abertura do menu em losango (uns 1,5 s) e a bola do concierge, que está sempre viva.
   Vibração leve (Haptics) só ao dar estrela e ao salvar.
 - **Acessibilidade:** texto com contraste de pelo menos 4,5:1 (pendência conhecida: o texto pequeno dentro da bola,
-  até o fundo definitivo dela); botões só de ícone têm `aria-label`.
+  quando uma mancha clara do sol passa por trás); botões só de ícone têm `aria-label`.
 - **Idiomas:**
   - **em inglês:** código e identificadores, nomes de branch, mensagens de commit, títulos e descrições de PR;
   - **em português (pt-BR):** comentários e doc blocks no código, a documentação em `docs/` e os textos do app.

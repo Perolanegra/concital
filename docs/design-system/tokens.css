@@ -22,22 +22,16 @@
   --on-ink-muted: var(--line); /* Segunda linha do balão de dica, sobre ink. */
   --divider: rgba(43,27,14,0.10); /* Linha bem fina entre seções do detalhe (Endereço, Fotos da galera, Combina com), com 20 px de respiro acima. */
   --scroll-thumb: rgba(181,54,12,0.28); /* Barra de rolagem: 4 px, arredondada, sem trilho. */
-  --bola-luz: #F29A44; /* Bola do concierge, ponto de luz do degradê (em cima, à esquerda). Provisório: o fundo da bola ainda pode mudar. */
-  --bola-corpo: #DC6A22; /* Bola do concierge, meio do degradê. Provisório. */
-  --bola-sombra: #A03C12; /* Bola do concierge, borda escura do degradê. Provisório. */
-  --bola-cobre-luz: #E9A04A; /* Segundo tom da bola (cobre), luz. A bola passa por ele e volta, sem sair da família do degradê. Provisório. */
-  --bola-cobre-corpo: #C26A1E; /* Segundo tom da bola (cobre), meio. Provisório. */
-  --bola-cobre-sombra: #7E3A0E; /* Segundo tom da bola (cobre), borda. Provisório. */
-  --bola-acafrao-luz: #F2B84E; /* Terceiro tom da bola (açafrão), luz. Provisório. */
-  --bola-acafrao-corpo: #D0821C; /* Terceiro tom da bola (açafrão), meio. Provisório. */
-  --bola-acafrao-sombra: #8F4A0C; /* Terceiro tom da bola (açafrão), borda. Provisório. */
-  --on-bola: #FFFFFF; /* Texto dentro da bola, sempre com shadow-bola-texto. Atenção: nas partes claras da bola o texto pequeno fica abaixo de 4,5:1; o fundo definitivo precisa resolver isso. */
+  --bola-halo: #FF8C00; /* O brilho em volta da bola (coroa do sol). */
+  --bola-aro: #FFB453; /* O fio de luz na borda de dentro da bola. */
+  --bola-caramelo: #BB6D01; /* A sombra da borda de dentro da bola. */
+  --bola-pessego: #FFA265; /* A luz da borda direita da bola. */
+  --bola-ambar: #C55F00; /* O lado escuro da bola, à esquerda. */
+  --on-bola: #FFFFFF; /* Texto dentro da bola, sempre com shadow-bola-texto. Quando uma mancha clara do sol passa por trás, o texto pequeno cai para uns 4:1. */
   --shadow-card: 0 1px 3px rgba(43,27,14,0.06), 0 8px 24px rgba(43,27,14,0.10); /* Cards de relato e do prato. Duas camadas, curta e longa, em café: sem relevo nem luz interna. */
   --shadow-card-hover: 0 2px 6px rgba(43,27,14,0.08), 0 12px 30px rgba(43,27,14,0.14); /* No toque ou hover de um card clicável, junto com subir 1 a 2 px. */
   --shadow-float: 0 2px 6px rgba(43,27,14,0.08), 0 12px 28px rgba(43,27,14,0.16); /* A barra do menu, quando aberta. */
-  --shadow-bola: 0 2px 4px rgba(120,40,10,0.16), 0 12px 24px rgba(170,62,18,0.26), 0 32px 64px rgba(170,62,18,0.20); /* A bola do concierge no tamanho da tela inicial: três camadas na cor do dendê, sem contorno. */
-  --shadow-bola-sm: 0 1px 3px rgba(120,40,10,0.16), 0 6px 14px rgba(170,62,18,0.26); /* A bola nos tamanhos médio e pequeno. */
-  --shadow-bola-texto: 0 1px 3px rgba(90,25,8,0.65); /* Sombra de texto para tudo que é escrito em on-bola dentro da bola. */
+  --shadow-bola-texto: 0 1px 3px rgba(74,24,4,0.9), 0 0 14px rgba(74,24,4,0.75); /* Sombra de texto para tudo que é escrito em on-bola dentro da bola. */
   --shadow-acao: 0 6px 16px rgba(181,54,12,0.38); /* O microfone: sombra quente, da cor dele. */
   --shadow-brilho: 0 0 18px rgba(181,54,12,0.42); /* O brilho em volta do losango do menu, em repouso e aberto. */
   --shadow-foco: 0 0 0 3px rgba(255,246,217,0.55), 0 0 34px 10px rgba(242,105,46,0.75); /* Halo do "Novo relato" enquanto ele está em foco: um anel claro e um clarão de dendê. */

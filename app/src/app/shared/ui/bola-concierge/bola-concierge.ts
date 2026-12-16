@@ -11,7 +11,7 @@ const LONG_NAME = 16;
 
 /**
  * BolaConcierge (design system), no tamanho da tela inicial: a presença do concierge. A bola inteira é o toque que
- * abre o prato. O fundo é provisório e mora só na BolaFundo.
+ * abre o prato. O sol do fundo mora na BolaFundo.
  */
 @Component({
   selector: 'app-bola-concierge',
