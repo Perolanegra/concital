@@ -17,7 +17,7 @@ ion-content {
     margin-bottom: calc(var(--space-2) * -1);
   }
 
-  // Botão de ícone quadrado, com o fio "line" (design system).
+  // Voltar: botão de ícone quadrado, com o fio "line" (design system).
   &__back {
     --color: var(--destaque);
     --icon-font-size: 22px;
@@ -28,10 +28,14 @@ ion-content {
     display: block;
     width: 44px;
     height: 44px;
+    box-sizing: border-box;
+    min-width: 0; // os mínimos do Ionic, maiores, deixariam o botão fora do quadrado
+    min-height: 0;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
     background: var(--surface-raised);
     color: var(--destaque);
+    pointer-events: auto;
   }
 
   // Seções separadas por um fio "divider", com 20 px de respiro acima.

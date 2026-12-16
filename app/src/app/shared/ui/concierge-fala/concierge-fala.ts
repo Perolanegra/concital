@@ -1,31 +1,48 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, viewChild } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { of, switchMap } from 'rxjs';
 import type { ConciergeState } from '../../../concierge/domain/concierge-state';
+import { REDUCED_MOTION } from '../../reduced-motion';
 import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
+import { TextoDigitado } from '../texto-digitado/texto-digitado';
+import { ARRIVAL_MS, type Conversa, conversa } from './conversa';
+
+const QUIET: Conversa = { settled: false, phrase: null };
 
 /**
- * ConciergeFala: a bola do concierge conduz uma operação. A fala é o título da tela; quando muda, a bola fica e só o
- * texto troca. O que ela apresenta vem embaixo, com cc-motion--rise, dentro de um cc-stage (theme/motion.scss). Um ícone pode vir acima da
- * fala, como conteúdo. O corpo acompanha o `state`; só o sol e o anel de fogo têm lugar para o texto. Nas outras formas a
+ * ConciergeFala: a bola do concierge conduz uma operação. A fala é o título da tela, digitada letra a letra; quando
+ * muda, a bola fica e só o texto troca. Vazia, ele só está presente. Com `frases`, ele puxa conversa: a fala encolhe para o
+ * canto de cima, à esquerda, e as frases se revezam embaixo dela. Um ícone pode vir acima da fala, como conteúdo. O corpo acompanha o `state`; só o sol e o anel de fogo têm lugar para o texto. Nas outras formas a
  * fala fica só para o leitor de tela, e quem usa diz na tela o que está acontecendo.
  */
 @Component({
   selector: 'app-concierge-fala',
-  imports: [ConciergePresenca],
+  imports: [ConciergePresenca, TextoDigitado],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': "form() === 'fire'", '[class.cc-fala--silent]': 'silent()' },
   template: `
     <app-concierge-presenca class="cc-fala__body" ownNight [state]="state()" />
+    @if (frases().length) {
+      <div class="cc-fala__opening" animate.leave="cc-motion--fade">
+        <h1 class="cc-fala__greeting" [class.cc-fala__greeting--settled]="talk().settled" tabindex="-1">
+          <app-texto-digitado [texto]="fala()" [espera]="arrival" />
+        </h1>
+        @if (talk().phrase; as phrase) {
+          <p class="cc-fala__phrase" animate.leave="cc-motion--fade"><app-texto-digitado [texto]="phrase" /></p>
+        }
+      </div>
+    }
     <div class="cc-fala__words">
       <ng-content />
-      @for (line of [fala()]; track line) {
-        <h1 class="cc-fala__text cc-motion cc-motion--speech" tabindex="-1">{{ line }}</h1>
+      @if (!frases().length && fala(); as line) {
+        <h1 class="cc-fala__text" animate.leave="cc-motion--fade" tabindex="-1"><app-texto-digitado [texto]="line" [espera]="200" /></h1>
       }
     </div>
   `,
   styles: `
-    // Bloco cc-fala (BEM). Do tamanho da bola da tela inicial; dentro de um cc-stage, quem manda é ele.
+    // Bloco cc-fala (BEM). Do tamanho da bola da tela inicial; a tela pode dar outro em --bola-fala.
     :host {
-      --bola: var(--stage-ball, var(--size-bola-hero));
+      --bola: var(--bola-fala, var(--size-bola-hero));
       position: relative;
       isolation: isolate;
       display: flex;
@@ -36,7 +53,8 @@ import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
       box-sizing: border-box;
       width: var(--bola);
       height: var(--bola);
-      padding-inline: calc(var(--bola) * 0.1);
+      padding-inline: calc(var(--bola) * 0.16);
+      -webkit-text-stroke: var(--traco-bola) currentColor; // a fonte da bola só tem um peso
       border-radius: var(--radius-pill);
     }
 
@@ -64,7 +82,7 @@ import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
     // O miolo do anel de fogo é claro, e o anel cresce para a fala caber nele.
     :host(.cc-fala--on-light) {
       .cc-fala__body {
-        transform: scale(1.28);
+        transform: scale(var(--fire-scale, 1.28));
       }
 
       .cc-fala__words {
@@ -80,21 +98,62 @@ import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
     .cc-fala__text {
       margin: 0;
       outline: none; // recebe o foco só para ser anunciado
-      font: var(--text-title);
+      font: var(--text-bola-fala);
       text-wrap: balance;
+      white-space: pre-line;
+    }
+
+    // A abertura: tudo à esquerda, no quadrado que cabe no sol.
+    .cc-fala__opening {
+      position: absolute;
+      inset: 20% 14% 16% 16%;
+      container-type: size;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+      color: var(--on-bola);
+      text-align: left;
+      text-shadow: var(--shadow-bola-texto);
+    }
+
+    // Grande e no meio enquanto é digitada; depois encolhe para o canto. As linhas não mudam, então só o transform anima.
+    .cc-fala__greeting {
+      margin: 0;
+      outline: none;
+      font: var(--text-bola-abre);
+      white-space: pre;
+      transform-origin: top left;
+      transform: translate(calc(50cqw - 75%), calc(50cqh - 75%)) scale(1.5);
+      transition: transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .cc-fala__greeting--settled {
+      transform: scale(0.87);
+    }
+
+    .cc-fala__phrase {
+      margin: 0;
+      font: var(--text-bola-abre);
+      text-wrap: pretty;
     }
   `,
 })
 export class ConciergeFala {
   readonly fala = input.required<string>();
   readonly state = input<ConciergeState>('resting');
+  /** O que ele diz para puxar conversa, enquanto a pessoa não começa. */
+  readonly frases = input<readonly string[]>([]);
   private readonly body = viewChild.required(ConciergePresenca);
   protected readonly form = computed(() => this.body().form());
   protected readonly silent = computed(() => this.form() !== 'sun' && this.form() !== 'fire');
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  /** Leva o foco à fala, para o leitor de tela anunciar a pergunta nova. */
-  focus(): void {
-    this.host.nativeElement.querySelector('h1')?.focus({ preventScroll: true });
-  }
+  private readonly still = inject(REDUCED_MOTION);
+  protected readonly arrival = ARRIVAL_MS;
+  protected readonly talk = toSignal(
+    toObservable(computed(() => ({ fala: this.fala(), frases: this.frases() }))).pipe(
+      switchMap(({ fala, frases }) => (frases.length ? conversa(fala, frases, this.still) : of(QUIET))),
+    ),
+    { initialValue: QUIET },
+  );
 }

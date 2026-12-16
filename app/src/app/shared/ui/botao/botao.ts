@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 
 /**
- * Botão de texto do design system: pílula translúcida de destaque, da largura do bloco. Cheios em destaque são só o
- * microfone e o losango. Com `square`, os cantos acompanham os campos: é o botão das operações (ConciergeFala).
+ * Botão de texto do design system: pílula translúcida de destaque, da largura do bloco. Com `solid`, é a ação das
+ * conversas com o Conci: cheio em destaque, da largura do texto.
  */
 @Component({
   selector: 'button[app-botao], a[app-botao]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'cc-botao', '[class.cc-botao--square]': 'square()' },
+  host: { class: 'cc-botao', '[class.cc-botao--solid]': 'solid()' },
   template: `<ng-content />`,
   styles: `
     // Bloco cc-botao (BEM): as regras do bloco no :host, que leva a classe.
@@ -31,8 +31,16 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
       -webkit-tap-highlight-color: transparent;
     }
 
-    :host(.cc-botao--square) {
-      border-radius: var(--radius-md);
+    :host(.cc-botao--solid) {
+      --glint: color-mix(in srgb, var(--on-destaque) 45%, transparent);
+      align-self: center;
+      width: auto;
+      min-width: 132px;
+      padding-inline: var(--space-8);
+      border-radius: var(--radius-lg);
+      background: var(--destaque);
+      box-shadow: var(--shadow-acao);
+      color: var(--on-destaque);
     }
 
     :host(:active) {
@@ -46,5 +54,5 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
   `,
 })
 export class Botao {
-  readonly square = input(false, { transform: booleanAttribute });
+  readonly solid = input(false, { transform: booleanAttribute });
 }
