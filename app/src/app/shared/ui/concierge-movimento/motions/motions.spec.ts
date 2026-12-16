@@ -1,0 +1,59 @@
+import type { Glow } from './glow';
+import { type Frame, Still } from './motion';
+import { type ConciergeMotion, MOTIONS } from './motions';
+
+const DT = 1 / 60;
+
+/** Um acaso que se repete, para o teste dar sempre igual. */
+const seeded = (seed = 7): (() => number) => {
+  let state = seed;
+  return () => (state = (state * 16807) % 2147483647) / 2147483647;
+};
+
+const play = (name: ConciergeMotion, seconds: number): Frame[] => {
+  const motion = MOTIONS[name].create(seeded());
+  return Array.from({ length: Math.round(seconds / DT) }, () => motion.advance(DT));
+};
+const spread = (values: readonly number[]): number => Math.max(...values) - Math.min(...values);
+const kinds = (frames: readonly Frame[]): Set<string> => new Set(frames.flatMap((frame): readonly Glow[] => [...frame.behind, ...frame.front]).map((glow) => glow.kind));
+
+const names = Object.keys(MOTIONS).filter((name): name is ConciergeMotion => name in MOTIONS);
+
+describe('MOTIONS', () => {
+  it.each(names)('%s anda pelo palco, sem sair dele', (name) => {
+    const frames = play(name, 30);
+    expect(spread(frames.map((frame) => frame.at.x))).toBeGreaterThan(40);
+    expect(frames.every(({ at }) => at.x > -60 && at.x < 420 && at.y > -80 && at.y < 280)).toBe(true);
+  });
+
+  it.each(names)('%s começa de onde o outro parou e não salta', (name) => {
+    const first = MOTIONS[name].create(seeded()).startFrom({ x: 180, y: 100 }).advance(DT);
+    expect(Math.hypot(first.at.x - 180, first.at.y - 100)).toBeLessThan(20);
+  });
+
+  it('rola no chão: a superfície só anda de lado', () => {
+    expect(play('roll', 5).every((frame) => Math.abs(frame.roll.y) < 0.001)).toBe(true);
+  });
+
+  it('os rastros são os de cada movimento', () => {
+    expect([...kinds(play('drift', 10))]).toEqual([]);
+    expect([...kinds(play('comet', 2))]).toEqual(['trail']);
+    expect([...kinds(play('leap', 4))].sort()).toEqual(['ring', 'spark', 'streak']);
+    expect([...kinds(play('teleport', 4))].sort()).toEqual(['dot', 'halo', 'ring', 'spark', 'target']);
+    expect([...kinds(play('shooting-star', 3))].sort()).toEqual(['core', 'spark', 'tail']);
+  });
+
+  it('no teleporte, muda de lugar só quando não está em nenhum', () => {
+    const frames = play('teleport', 20);
+    const jumps = frames.filter((frame, i) => i > 0 && Math.abs(frame.at.x - (frames[i - 1]?.at.x ?? 0)) > 30);
+    expect(jumps.length).toBeGreaterThan(0);
+    expect(jumps.every((frame) => frame.scale.y < 0.01)).toBe(true);
+  });
+
+  it('parado, volta ao meio e termina', () => {
+    const still = new Still(seeded()).startFrom({ x: 300, y: 40 });
+    const frames = Array.from({ length: 120 }, () => still.advance(DT));
+    expect(still.settled).toBe(true);
+    expect(frames.at(-1)?.at.x).toBeCloseTo(180, 0);
+  });
+});

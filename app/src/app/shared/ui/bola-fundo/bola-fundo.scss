@@ -36,12 +36,21 @@
     overflow: hidden;
   }
 
-  // A textura se repete a cada bola. São duas lado a lado: ao andar uma inteira, o giro recomeça sem salto.
+  // O que o movimento faz com a superfície. Sem movimento, fica no lugar.
+  &__giro {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--giro, 0deg)) translate(var(--rola-x, 0%), var(--rola-y, 0%));
+  }
+
+  // A textura se repete a cada bola, e sobra uma para cada lado aonde ela pode ir: ao andar uma inteira, recomeça sem salto.
   &__superficie {
     position: absolute;
-    inset: 0 auto 0 -100%;
-    width: 200%;
-    background: url('../../../../../../docs/design-system/assets/bola-sol.jpg') 0 0 / 50% 100%;
+    top: 0;
+    left: -100%;
+    width: 300%;
+    height: 200%;
+    background: url('../../../../../../docs/design-system/assets/bola-sol.jpg') 0 0 / calc(100% / 3) 50%;
     animation: cc-bola-fundo-giro 22.5s linear infinite;
   }
 
@@ -68,7 +77,7 @@
 
 @keyframes cc-bola-fundo-giro {
   to {
-    transform: translateX(50%);
+    transform: translateX(calc(100% / 3));
   }
 }
 

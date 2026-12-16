@@ -1,0 +1,72 @@
+// Bloco cc-movimento (BEM): o palco em que o concierge se move. Ocupa o lugar da bola e não empurra nada.
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+}
+
+.cc-movimento {
+  &__corpo {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  // Toda luz tem o tamanho da bola e encolhe até o dela: assim só o transform e a opacidade mudam.
+  &__luz {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  &__luz--spark {
+    background: radial-gradient(closest-side, var(--astro-luz), var(--bola-aro) 55%, transparent);
+  }
+
+  &__luz--trail,
+  &__luz--halo {
+    background: radial-gradient(closest-side, var(--bola-halo), transparent);
+  }
+
+  &__luz--ring {
+    border: 2cqw solid var(--bola-aro);
+    box-shadow:
+      0 0 14cqw color-mix(in srgb, var(--bola-halo) 55%, transparent),
+      inset 0 0 10cqw color-mix(in srgb, var(--bola-halo) 35%, transparent);
+  }
+
+  &__luz--target {
+    border: 2cqw dashed var(--bola-halo);
+  }
+
+  &__luz--dot {
+    background: var(--bola-halo);
+  }
+
+  // Estas saem do meio da bola e vão para um lado só.
+  &__luz--streak,
+  &__luz--tail,
+  &__luz--core {
+    left: 50%;
+    width: 100%;
+    border-radius: 0;
+    transform-origin: 0 50%;
+  }
+
+  &__luz--streak {
+    background: linear-gradient(90deg, transparent, var(--bola-aro));
+  }
+
+  &__luz--tail {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bola-aro) 75%, transparent), color-mix(in srgb, var(--bola-halo) 25%, transparent) 45%, transparent);
+    clip-path: polygon(0 4%, 100% 47%, 100% 53%, 0 96%);
+  }
+
+  &__luz--core {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--astro-luz) 90%, transparent), color-mix(in srgb, var(--bola-aro) 40%, transparent) 50%, transparent);
+    clip-path: polygon(0 0, 100% 46%, 100% 54%, 0 100%);
+  }
+}
