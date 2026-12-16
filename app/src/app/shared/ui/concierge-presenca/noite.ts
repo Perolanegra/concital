@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { type ConciergeState, STATES } from './concierge-state';
+import type { ConciergeState } from '../../../concierge/domain/concierge-state';
+import { STATES } from './state-look';
 
 /**
  * A noite que cai sobre a tela enquanto o concierge raciocina, e amanhece com a resposta. Fica atrás do conteúdo; com ela

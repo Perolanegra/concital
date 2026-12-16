@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 import { provideCatalog } from '../catalog/catalog.providers';
 import { provideCommunity } from '../community/community.providers';
+import { provideConcierge } from '../concierge/concierge.providers';
 import type { ConciScreen } from '../features/conci/conci-guide';
 import { requireLogin } from '../features/entrar/require-login';
 import { provideIdentity } from '../identity/identity.providers';
@@ -14,7 +15,7 @@ export const SHELL_ROUTES: Routes = [
   {
     path: '',
     component: Shell,
-    providers: [provideIdentity(), provideCatalog(), provideCommunity()],
+    providers: [provideIdentity(), provideCatalog(), provideCommunity(), provideConcierge()],
     children: [
       { path: 'concierge', data: screen('leads'), loadComponent: () => import('../features/concierge/concierge-page').then((m) => m.ConciergePage) },
       { path: 'buscar', data: screen('leads'), loadComponent: () => import('../features/busca/busca-page').then((m) => m.BuscaPage) },

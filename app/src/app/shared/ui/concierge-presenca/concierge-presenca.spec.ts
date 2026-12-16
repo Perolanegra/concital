@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import type { ConciergeState } from '../../../concierge/domain/concierge-state';
 import { REDUCED_MOTION } from '../../reduced-motion';
 import { ConciergePresenca } from './concierge-presenca';
-import type { ConciergeState } from './concierge-state';
 
 function render(still = false) {
   TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: still }] });

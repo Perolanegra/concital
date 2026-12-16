@@ -10,8 +10,10 @@ API, e o corpo dele acompanha sozinho.
 
 ## Onde parou
 
-**O código está escrito, mas nunca foi testado:** a execução foi interrompida antes do primeiro teste. Não se sabe se
-compila. Não foi visto no navegador, não há PR e, ao escrever esta nota, as mudanças em `app/` não estavam commitadas.
+**O código está escrito e compila, mas não está pronto para o merge.** Na única rodada completa dos testes, 5 de 79
+falharam: os 4 do novo relato e 1 da busca, com `Cannot read properties of undefined (reading 'has')` na
+`ConciergePresenca` (o `nightForms`, usado com `ownNight`). Rodando só os do relato, os 4 passam, e a causa ainda não foi
+achada. Nada foi visto no navegador.
 
 | Parte | Onde (`app/src/app/`) | O que faz |
 |---|---|---|
@@ -38,7 +40,7 @@ A API manda uma delas a cada passo. Dependem do raciocínio, que ainda não exis
 
 ## Para terminar
 
-- [ ] Rodar `npx ng test --watch=false` e `npx ng build` em `app/`, e corrigir o que aparecer.
+- [ ] Achar por que `nightForms` vem `undefined` na rodada completa, e deixar `npx ng test --watch=false` verde em `app/`.
 - [ ] Escrever testes do que mudou na busca, no relato, no início e no painel.
 - [ ] Ver no navegador:
   - [ ] **o texto dentro da bola no relato:** escuro sobre o anel de fogo; nas outras formas, some da vista e fica só para
@@ -49,12 +51,10 @@ A API manda uma delas a cada passo. Dependem do raciocínio, que ainda não exis
   - [ ] voltar de uma tela para outra: o estado é o da tela que está na frente;
   - [ ] "reduzir movimento" e a tela de 375 × 664.
 - [ ] Documentar as chaves em `conci.md` e atualizar `proximos-passos.md` e os READMEs de ConciergePresenca e ConciergeFala.
-- [ ] Commitar, abrir o PR e deixar o merge com o Igor.
+- [ ] Tirar o PR do rascunho e deixar o merge com o Igor.
 
 ## Decisões do Igor
 
-- [ ] **O Conci pequeno no campo da busca.** O código põe ele no lugar da lupa enquanto a pessoa digita, mas a decisão de
-  2026-12-15 (`todo-list.md`, item 1) foi a bola sumir por completo, sem ícone ao lado do campo. Manter ou tirar?
 - [ ] **O raciocínio:** quando ele responde direto, quando pergunta de volta e quando discorda.
 - [ ] **Como a API manda os passos** (um fluxo aberto, como SSE, ou outra forma) e o que vem junto do estado.
 - [ ] **Como o pedido entra:** texto primeiro ou voz, e onde a fala vira texto.

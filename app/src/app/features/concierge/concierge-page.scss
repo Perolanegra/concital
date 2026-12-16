@@ -47,6 +47,17 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     margin-top: clamp(var(--space-4), 6.5svh - 27px, 28px);
   }
 
+  // Só aparece se o catálogo demorar: numa conexão boa, nem dá tempo de ver.
+  &__ball--waiting {
+    --bola: clamp(calc(var(--size-bola-hero) * 0.83), 28svh, var(--size-bola-hero));
+    animation-delay: 400ms;
+  }
+
+  &__waiting {
+    margin-top: var(--space-8);
+    text-align: center;
+  }
+
   &__facts {
     display: flex;
     flex-direction: column;

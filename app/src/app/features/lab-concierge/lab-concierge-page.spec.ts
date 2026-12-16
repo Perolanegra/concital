@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideIonicAngular } from '@ionic/angular/provide';
+import { provideConcierge } from '../../concierge/concierge.providers';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { LabConciergePage } from './lab-concierge-page';
 
@@ -8,7 +9,7 @@ describe('LabConciergePage', () => {
   afterEach(() => vi.useRealTimers());
 
   it('toca a conversa: anoitece ao raciocinar e amanhece com a resposta', () => {
-    TestBed.configureTestingModule({ providers: [provideIonicAngular(), { provide: REDUCED_MOTION, useValue: false }] });
+    TestBed.configureTestingModule({ providers: [provideIonicAngular(), provideConcierge(), { provide: REDUCED_MOTION, useValue: false }] });
     const fixture = TestBed.createComponent(LabConciergePage);
     const el: HTMLElement = fixture.nativeElement;
     const settle = (): void => {

@@ -5,7 +5,9 @@ import { NavController } from '@ionic/angular/nav-controller';
 import { provideIonicAngular } from '@ionic/angular/provide';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
+import { provideConcierge } from '../../concierge/concierge.providers';
 import { FullScreen } from '../../layout/full-screen';
+import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { BuscaPage } from './busca-page';
 
 const place = { aliases: [], address: null, payment: null, goodToKnow: null };
@@ -29,6 +31,8 @@ function render() {
     providers: [
       provideRouter([]),
       provideIonicAngular(),
+      provideConcierge(),
+      { provide: REDUCED_MOTION, useValue: false },
       { provide: NavController, useValue: { navigateForward } },
       {
         provide: CatalogFacade,

@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular/ion-content';
 import { NavController } from '@ionic/angular/nav-controller';
 import { EMPTY, fromEvent, map } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import type { SearchResult } from '../../catalog/domain/search';
+import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { FullScreen } from '../../layout/full-screen';
 import { BolaFundo } from '../../shared/ui/bola-fundo/bola-fundo';
+import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
 import { type SearchRow, toRow } from './search-row';
 
 const ICONS: Readonly<Record<SearchResult['kind'], string>> = {
@@ -27,7 +30,7 @@ const visibleHeight = (): number => window.visualViewport?.height ?? window.inne
  */
 @Component({
   selector: 'app-busca-page',
-  imports: [RouterLink, IonContent, BolaFundo],
+  imports: [RouterLink, IonContent, BolaFundo, ConciergePresenca],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'busca-page', '[class.busca-page--active]': 'active()', '[style.--visible-height.px]': 'visibleHeight()' },
   template: `
@@ -108,6 +111,7 @@ const visibleHeight = (): number => window.visualViewport?.height ?? window.inne
             </ul>
           } @else {
             <div class="busca-page__none" (mousedown)="$event.preventDefault()">
+              <app-concierge-presenca class="busca-page__answer" ownNight [state]="conci.state()" />
               @if (catalog.state().status === 'ready') {
                 <p class="busca-page__none-title">Nada com “{{ query().trim() }}” por aqui ainda</p>
                 <p class="busca-page__none-text">Foi a algum lugar assim? Seu relato coloca ele no catálogo.</p>
@@ -148,6 +152,15 @@ export class BuscaPage {
       .slice(0, MAX_ROWS)
       .map((result) => toRow(result, this.query(), this.catalog)),
   );
+  protected readonly conci = inject(ConciergeFacade);
+  /** O que o Conci faz aqui: ouve enquanto a pessoa digita, e diz quando não achou nada. */
+  private readonly steps = toObservable(
+    computed((): ConciergeState => {
+      if (!this.searching()) return 'resting';
+      if (this.rows().length) return 'listening';
+      return this.catalog.state().status === 'loading' ? 'searching' : 'empty';
+    }),
+  );
   /** Dito pelo leitor de tela a cada busca. */
   protected readonly count = computed(() => {
     if (!this.searching()) return '';
@@ -157,6 +170,11 @@ export class BuscaPage {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.active.set(false));
+  }
+
+  /** O Ionic chama a cada vez que a tela entra. */
+  ionViewWillEnter(): void {
+    this.conci.follow(this.steps);
   }
 
   protected leaveIfEmpty(): void {

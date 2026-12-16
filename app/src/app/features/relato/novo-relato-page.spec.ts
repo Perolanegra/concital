@@ -9,7 +9,9 @@ import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
 import { CommunityFacade } from '../../community/application/community.facade';
 import type { PublishResult } from '../../community/domain/community.repository';
 import type { NewReport } from '../../community/domain/new-report';
+import { provideConcierge } from '../../concierge/concierge.providers';
 import { IdentityFacade } from '../../identity/application/identity.facade';
+import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { NovoRelatoPage } from './novo-relato-page';
 
 const place = { aliases: [], address: null, payment: null, goodToKnow: null };
@@ -31,6 +33,8 @@ function setup(query: Record<string, string>, results: PublishResult[] = [], can
     providers: [
       provideRouter([]),
       provideIonicAngular(),
+      provideConcierge(),
+      { provide: REDUCED_MOTION, useValue: false },
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
       { provide: NavController, useValue: { pop, navigateBack } },
       { provide: IdentityFacade, useValue: { available: true } },

@@ -1,4 +1,5 @@
-import { type ConciergeForm, type ConciergeState, STATES } from './concierge-state';
+import type { ConciergeState } from '../../../concierge/domain/concierge-state';
+import { type ConciergeForm, STATES } from './state-look';
 
 /** Sorteia a forma de cada estado, sem repetir a última que aquele estado usou: assim o concierge nunca faz igual. */
 export class FormPicker {
