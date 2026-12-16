@@ -24,6 +24,10 @@ foi feito e a ordem geral do projeto ficam em `proximos-passos.md`.
 - [ ] **Começar pelo que já existe.** Como a busca cobre tudo, alguns destinos ainda não têm tela; dá para entregar
   bastante coisa com as telas de hoje.
 
+| Ao abrir pela lupa | Digitando |
+|---|---|
+| ![A bola do concierge grande, com "Pesquise sobre experiências" dentro, e o campo de busca abaixo](todo/busca-ao-abrir.png) | ![O campo no topo com "lam" digitado e cinco resultados, cada um com três linhas](todo/busca-digitando.png) |
+
 **Protótipo:** os quadros "Busca: ao abrir pela lupa" (toque no campo para ver a transição) e "Busca: digitando", no
 canvas "Concital – Tela do concierge". Proposta do protótipo, não pedido: os chips "Para começar, tente", e cinco
 resultados visíveis acima do teclado, com o resto rolando dentro da lista.
