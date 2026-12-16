@@ -41,8 +41,9 @@ func newRef(id, name, field string) (Ref, error) {
 
 // DraftProps é o que a pessoa preencheu.
 type DraftProps struct {
-	PlaceID      string
-	PlaceName    string
+	PlaceID   string
+	PlaceName string
+	// Neighborhood: onde foi a experiência; vazio se a pessoa não disse.
 	Neighborhood string
 	// DishID e DishName vazios: o relato é só do lugar.
 	DishID     string

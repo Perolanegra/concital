@@ -73,7 +73,7 @@ func readPlaces(ctx context.Context, q db.Querier, reports map[string][]domain.R
 // readReports separa os relatos por prato e, os que não têm prato, por lugar. A data só vale para os da comunidade: a
 // dos relatos da semente é a da importação. Em report_stars o RLS só deixa ver as estrelas de quem pediu.
 func readReports(ctx context.Context, q db.Querier) (byDish, byPlace map[string][]domain.Report, err error) {
-	rows, err := q.Query(ctx, `SELECT r.id, r.dish_id, r.place_id, r.body, r.author_name, r.stars, r.rating, r.price_cents,
+	rows, err := q.Query(ctx, `SELECT r.id, r.dish_id, r.place_id, r.body, r.author_name, r.stars, r.rating, r.price_cents, r.neighborhood,
 			CASE WHEN r.user_id IS NOT NULL THEN r.created_at END, EXISTS (SELECT FROM report_stars s WHERE s.report_id = r.id)
 		FROM reports r ORDER BY r.created_at, r.id`)
 	if err != nil {
@@ -85,7 +85,7 @@ func readReports(ctx context.Context, q db.Querier) (byDish, byPlace map[string]
 		var p domain.ReportProps
 		var dishID *string
 		var placeID string
-		if err := rows.Scan(&p.ID, &dishID, &placeID, &p.Text, &p.Author, &p.Stars, &p.Rating, &p.PriceCents, &p.CreatedAt, &p.Starred); err != nil {
+		if err := rows.Scan(&p.ID, &dishID, &placeID, &p.Text, &p.Author, &p.Stars, &p.Rating, &p.PriceCents, &p.Neighborhood, &p.CreatedAt, &p.Starred); err != nil {
 			return nil, nil, err
 		}
 		r, err := domain.NewReport(p)

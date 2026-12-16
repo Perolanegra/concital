@@ -12,19 +12,20 @@ import (
 
 // refDTO: um cadastro que existe (id) ou um novo (name).
 type refDTO struct {
-	ID           string `json:"id"`
-	Name         string `json:"name"`
-	Neighborhood string `json:"neighborhood"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // NewReportDTO é o relato enviado pelo app.
 type NewReportDTO struct {
 	Place refDTO `json:"place"`
 	// Dish ausente ou null: o relato é só do lugar.
-	Dish       *refDTO `json:"dish"`
-	Text       string  `json:"text"`
-	Rating     int     `json:"rating"`
-	PriceCents *int    `json:"priceCents"`
+	Dish *refDTO `json:"dish"`
+	// Neighborhood: onde foi a experiência; opcional.
+	Neighborhood string `json:"neighborhood"`
+	Text         string `json:"text"`
+	Rating       int    `json:"rating"`
+	PriceCents   *int   `json:"priceCents"`
 	// Confirmed: a pessoa já viu os parecidos e quer criar mesmo assim.
 	Confirmed bool `json:"confirmed"`
 }
@@ -71,7 +72,7 @@ func (h *Handler) publish(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, err)
 		return
 	}
-	props := domain.DraftProps{PlaceID: in.Place.ID, PlaceName: in.Place.Name, Neighborhood: in.Place.Neighborhood,
+	props := domain.DraftProps{PlaceID: in.Place.ID, PlaceName: in.Place.Name, Neighborhood: in.Neighborhood,
 		Text: in.Text, Rating: in.Rating, PriceCents: in.PriceCents}
 	if in.Dish != nil {
 		props.DishID, props.DishName = in.Dish.ID, in.Dish.Name

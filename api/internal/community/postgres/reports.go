@@ -99,9 +99,9 @@ func (Reports) CreateDish(ctx context.Context, userID, id, placeID, name string)
 
 // CreateReport grava o relato com o nome atual de quem escreveu.
 func (Reports) CreateReport(ctx context.Context, userID, id, placeID string, dishID *string, d domain.Draft) error {
-	return exec(ctx, `INSERT INTO reports (id, place_id, dish_id, user_id, author_name, body, rating, price_cents)
-		SELECT $1, $2, $3, u.id, u.display_name, $5, $6, $7 FROM users u WHERE u.id = $4`,
-		id, placeID, dishID, userID, d.Text(), d.Rating(), d.PriceCents())
+	return exec(ctx, `INSERT INTO reports (id, place_id, dish_id, user_id, author_name, body, rating, price_cents, neighborhood)
+		SELECT $1, $2, $3, u.id, u.display_name, $5, $6, $7, $8 FROM users u WHERE u.id = $4`,
+		id, placeID, dishID, userID, d.Text(), d.Rating(), d.PriceCents(), d.Neighborhood())
 }
 
 // SetStar grava ou apaga a estrela; o gatilho do banco atualiza o total.

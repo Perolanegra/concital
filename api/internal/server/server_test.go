@@ -137,17 +137,21 @@ func TestAccountLifecycle(t *testing.T) {
 
 func TestFirstReportCreatesPlaceAndDish(t *testing.T) {
 	ana, bia := register(t, "Ana"), register(t, "Bia")
-	report := m{"place": m{"name": "Mar de Dentro", "neighborhood": "Ribeira"}, "dish": m{"name": "Moqueca de arraia"},
+	report := m{"place": m{"name": "Mar de Dentro"}, "dish": m{"name": "Moqueca de arraia"}, "neighborhood": " Ribeira ",
 		"text": "Veio fervendo.", "rating": 5, "priceCents": 5990}
 	call[failure](t, "POST", "/reports", "", report, 401)
 	out := call[published](t, "POST", "/reports", ana.AccessToken, report, 201)
 
-	// O segundo relato se associa ao mesmo prato: a nota entra na média, e o preço continua o do original.
-	second := m{"place": m{"id": out.PlaceID}, "dish": m{"id": *out.DishID}, "text": "Boa, mas demorou.", "rating": 3, "priceCents": 8000}
+	// O segundo relato se associa ao mesmo prato: a nota entra na média, o preço continua o do original, e
+	// cada relato guarda o próprio bairro.
+	second := m{"place": m{"id": out.PlaceID}, "dish": m{"id": *out.DishID}, "neighborhood": "Pituba", "text": "Boa, mas demorou.", "rating": 3, "priceCents": 8000}
 	call[published](t, "POST", "/reports", bia.AccessToken, second, 201)
 	d := dish(t, "", *out.DishID)
 	if len(d.Reports) != 2 || d.Reports[0].Author != "Ana" || *d.Reports[0].Rating != 5 || *d.Reports[1].Rating != 3 || d.Reports[0].CreatedAt == nil {
 		t.Fatalf("relatos inesperados: %+v", d.Reports)
+	}
+	if *d.Reports[0].Neighborhood != "Ribeira" || *d.Reports[1].Neighborhood != "Pituba" {
+		t.Fatalf("bairros: %s e %s", *d.Reports[0].Neighborhood, *d.Reports[1].Neighborhood)
 	}
 	if *d.PriceApprox != "R$ 59,90" {
 		t.Fatalf("preço: %s", *d.PriceApprox)
