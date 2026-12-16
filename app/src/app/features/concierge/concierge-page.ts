@@ -110,7 +110,7 @@ export class ConciergePage {
   }
 
   protected async voiceSoon(): Promise<void> {
-    const toast = await this.toasts.create({ message: 'Falar com o concierge chega na próxima fase.', duration: 2500, position: 'top' });
+    const toast = await this.toasts.create({ message: 'Falar com o Conci chega na próxima fase.', duration: 2500, position: 'top' });
     await toast.present();
   }
 }

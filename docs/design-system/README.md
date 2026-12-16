@@ -19,6 +19,8 @@ Esta versão reflete a direção nova da tela inicial: tema claro Milho com dend
 
 ## A bola é o concierge
 
+Ele se chama **Conci**, e está em todas as telas. Quem ele é e as regras dele estão em [`docs/conci.md`](../conci.md).
+
 - **O concierge tem um corpo: a bola.** Onde ele sugere, fala, ouve ou pensa, a bola aparece. Na tela inicial ela é grande e diz o prato e o lugar; nas outras telas pode ser média ou pequena.
 - **Toda interação com o concierge mostra a bola de algum jeito.** O tamanho muda com o peso do momento. O que não muda: é redonda, sem contorno, tem um brilho laranja em volta e está sempre se mexendo.
 - **A bola é um sol.** A superfície gira devagar, a coroa em volta pulsa e pequenas estrelas piscam ao redor. Mora na imagem `assets/bola-sol.jpg`, nos tokens `bola-*` e no componente `BolaFundo` do app. Adaptado de "Major Sun", de reyrojo2 (uiverse.io, licença MIT).
@@ -86,6 +88,7 @@ Peças do Ionic que já entregam o comportamento: o modal em formato *sheet* (co
 - **RelatoDestaque** — o relato com mais estrelas no detalhe: abre o painel.
 - **ConciergeFala** — a bola que pergunta e conduz uma operação, como contar como foi.
 - **ConciergePresenca** — o corpo do concierge, que muda com o estado dele: ouvindo, entendendo, procurando, decidindo, respondendo, em dúvida, discordando ou sem nada para indicar.
+- **ConciIcone** — o Conci em miniatura, como linhas de voz, nas telas em que ele não conduz.
 - **Chip** — pílulas de informação e de bom saber, todas da mesma altura.
 - **Relato** — cada post do painel, como card solto, com estrela, responder e citação.
 - **CampoResposta** — o campo com os ícones de limpar e enviar dentro dele.

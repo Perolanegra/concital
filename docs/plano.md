@@ -6,6 +6,7 @@ Dec 14, 2026 · @Igor Silva
 
 O Concital é um concierge digital que indica o prato certo no lugar certo em Salvador, com base em relatos com contexto da comunidade. O MVP valida isso com um catálogo semeado pela equipe, como ponto de partida, que os relatos da comunidade fazem crescer.
 
+- **O Conci é o centro**: o concierge é uma entidade que conhece o app inteiro e acompanha a pessoa em todas as telas. Quem ele é está em [conci.md](conci.md).
 - **A unidade é o par prato + lugar**: "vai no Boteco do França e pede o arroz de polvo". A nota de estrela do lugar não é o centro.
 - **O concierge escolhe, mas não prende**: sugere de 3 a 5 opções e explica o motivo de cada uma. A pessoa continua livre para explorar e filtrar.
 - **Nada inventado**: o concierge só recomenda o que está no catálogo e tem relato real.

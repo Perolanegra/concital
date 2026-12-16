@@ -135,6 +135,8 @@ app, com cada estado e quatro conversas inteiras.
   bola de sempre.
 - **Na Fase 4,** a API avisa em que passo está (entendeu o pedido, buscou no banco, escolheu, discordou, não achou) e a tela
   passa esse passo para a `ConciergePresenca`. Nada de estado por relógio.
+- **O ícone do Conci** (linhas de voz) está nas telas de visualização: prato, lugar, lista, Explorar, Salvos, Perfil e
+  Entrar. Ao tocar, ele diz o que sabe da tela e leva aos caminhos dali (`features/conci/`). Conversar fica para a Fase 4.
 - **Estado novo:** uma linha em `concierge-state.ts`. **Forma nova:** um componente em `formas/` e um caso no template.
 
 ## Busca (feita em 2026-12-15, a partir de `docs/todo-list.md`)

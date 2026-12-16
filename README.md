@@ -12,6 +12,7 @@ comentado no PR.
 
 | Caminho | O que é |
 |---|---|
+| [`docs/conci.md`](docs/conci.md) | O Conci, a entidade que conduz o app: quem é, onde aparece, os limites e o que toda tela precisa responder |
 | [`docs/plano.md`](docs/plano.md) | Plano de design e implementação: visão do MVP, stack, modelo de dados, telas, como o concierge funciona, fases e decisões em aberto |
 | [`docs/deploy-vps.md`](docs/deploy-vps.md) | Produção da API: preparar a VPS, ligar o deploy, backup e restauração |
 | [`docs/catalogo/salvador-pratos.csv`](docs/catalogo/salvador-pratos.csv) | Catálogo semente: 18 pratos em 8 lugares (aba Pratos da planilha) |
