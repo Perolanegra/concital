@@ -98,7 +98,7 @@ só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `
   pessoas); o painel mostra a média e quantas pessoas deram nota. A *estrela* é o apoio dos outros a um relato, uma por
   pessoa. Relato da semente não tem nota e não entra na média.
 - **Preço:** vale o do relato original. Os seguintes guardam o que a pessoa pagou, mas não mudam o preço do prato.
-- **Uma pergunta por vez,** na mesma rota: onde foi (e o bairro), o tipo da experiência, como foi e a nota. Ao
+- **Uma pergunta por vez,** feita pelo concierge (padrão ConciergeFala do design system), na mesma rota: onde foi, o bairro (dá para pular), o tipo da experiência, como foi e a nota. Ao
   finalizar, a bola confirma e a pessoa volta para a tela de onde veio.
 - **Tipo da experiência:** gastronômica, serviço ou personalizada (`reports.kind`, migração `0006`). A gastronômica pede
   o prato e, se a pessoa quiser, o valor. As outras são relatos do lugar, sem prato, e aparecem em `/lugar/:id`.

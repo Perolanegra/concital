@@ -53,6 +53,7 @@ Ainda não são tokens (o sistema não tem família de movimento), então valem 
 - **O microfone pulsa:** duas ondas em `pulse-destaque` saem dele e somem (2,8 s), por trás do texto.
 - **O menu gira:** no toque, o losango dá duas voltas no anti-horário, o ícone pula e vira "mais", a barra abre e o "Novo relato" fica em foco por uns 3 s, com véu, halo e balão. Ao fechar, a barra recolhe e o losango volta no sentido horário.
 - **Painéis sobem de baixo** (sheet), com alça e paradas de altura.
+- **Operações seguem um padrão só** (veja o componente ConciergeFala): a bola chega e pergunta, o campo sobe embaixo dela, e o botão surge quando há resposta. No app, são as classes `cc-motion` (`src/theme/motion.scss`), com 80 ms entre um elemento e outro.
 - **Anime posição (`transform`) e opacidade.** Nunca altura, largura ou desfoque.
 - **Vibração leve** (Haptics do Capacitor) ao dar estrela e ao salvar. Nunca em rolagem.
 - **Respeite "reduzir movimento":** com ele ligado, nada se move.
@@ -81,6 +82,7 @@ Peças do Ionic que já entregam o comportamento: o modal em formato *sheet* (co
 - **MenuLosango** — o menu: um losango com garfo e faca que gira, abre a barra e vira o botão de novo relato.
 - **PratoCard** — o card de prato, lugar, relato e bom saber. Saiu da tela inicial; fica para listas.
 - **RelatoDestaque** — o relato com mais estrelas no detalhe: abre o painel.
+- **ConciergeFala** — a bola que pergunta e conduz uma operação, como contar como foi.
 - **Chip** — pílulas de informação e de bom saber, todas da mesma altura.
 - **Relato** — cada post do painel, como card solto, com estrela, responder e citação.
 - **CampoResposta** — o campo com os ícones de limpar e enviar dentro dele.

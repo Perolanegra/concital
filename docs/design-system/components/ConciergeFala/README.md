@@ -1,0 +1,19 @@
+# ConciergeFala
+
+O padrão das operações do app (contar como foi e as próximas): o concierge conduz, uma pergunta por vez.
+
+**A bola** fica no alto, centralizada, com 236 px (encolhe até 180 px em telas baixas), e a pergunta dentro dela é o título da tela, em `title` e `on-bola`. Só a pergunta: texto pequeno não vai na bola.
+
+**A ordem de chegada** (classes `cc-motion` do app, 80 ms entre um elemento e outro):
+
+1. a bola desce e cresce até o lugar (`--ball`);
+2. o campo sobe logo abaixo dela (`--rise`);
+3. o botão só existe quando há resposta: surge crescendo, com um reflexo que o cruza uma vez (`--reveal`). Se a pessoa apaga a resposta, ele some (`--vanish`).
+
+**Entre as perguntas** a bola não sai: só a fala troca (`--speech`), e o campo novo sobe.
+
+**Ao digitar no celular,** a bola encolhe para 56% e o campo sobe (bloco `cc-stage`): o campo e o botão que surge ficam acima do teclado. Por isso, cada pergunta tem um campo só, sempre que der.
+
+**O botão da operação** é o botão de texto com cantos `radius-md`, não em pílula: ele fica alinhado com os campos.
+
+**No fim,** a bola confirma com um "feito" acima da fala, e a pessoa volta para onde estava.
