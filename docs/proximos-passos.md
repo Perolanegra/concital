@@ -125,7 +125,11 @@ só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `
 
 A bola convida; ao tocar no campo ela some, o campo sobe para o topo e a busca toma a tela, com os resultados a cada
 letra. Procura em pratos, lugares, listas e relatos, por trecho, sem acento nem maiúscula e com as palavras em qualquer
-ordem ("lambreta piaui"). Digitar um bairro traz os pratos e os lugares dele.
+ordem ("lambreta piaui").
+
+**O bairro é do relato** (decisão do Igor): não há tela de bairro. Quem conta como foi diz em que bairro foi, e digitar
+um bairro na busca lista as experiências de lá, depois os pratos e os lugares. O relato que não diz o bairro usa o do
+lugar. No banco, `reports.neighborhood` (migração `0005`).
 
 Escolhas feitas para o que estava em aberto, fáceis de mudar:
 
@@ -137,7 +141,7 @@ Escolhas feitas para o que estava em aberto, fáceis de mudar:
 - **"Para começar, tente"** mostra só nomes de prato e bairros que se repetem no catálogo.
 - **O botão de buscar do teclado** abre o primeiro resultado, que aparece marcado.
 
-Falta: uma tela do bairro, e o contraste da segunda linha dentro da bola (a pendência da bola).
+Falta: o contraste da segunda linha dentro da bola (a pendência da bola).
 
 ## Pendências de design
 
