@@ -7,6 +7,7 @@ export interface ReportDto {
   /** Ausentes na semente. */
   starred?: boolean;
   rating?: number | null;
+  neighborhood?: string | null;
   /** ISO 8601; ausente ou null na semente. */
   createdAt?: string | null;
 }

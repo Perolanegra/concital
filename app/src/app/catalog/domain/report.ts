@@ -1,4 +1,4 @@
-import { DomainError, requiredText } from '../../shared/domain-error';
+import { DomainError, optionalText, requiredText } from '../../shared/domain-error';
 
 export interface ReportProps {
   id: string;
@@ -9,6 +9,8 @@ export interface ReportProps {
   starred?: boolean;
   /** A nota de 1 a 5 de quem escreveu; a semente não tem. */
   rating?: number | null;
+  /** Onde foi a experiência; null ou ausente se quem escreveu não disse. */
+  neighborhood?: string | null;
   /** Quando foi escrito (ISO 8601). A semente ainda não tem a data: fica null. */
   createdAt?: string | null;
 }
@@ -23,6 +25,7 @@ export class Report {
     readonly stars: number,
     readonly starred: boolean,
     readonly rating: number | null,
+    readonly neighborhood: string | null,
     readonly createdAt: Date | null,
   ) {}
 
@@ -37,6 +40,7 @@ export class Report {
       props.stars,
       props.starred ?? false,
       rating,
+      optionalText(props.neighborhood ?? null),
       parseDate(props.createdAt, props.id),
     );
   }

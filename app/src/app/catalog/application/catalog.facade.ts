@@ -6,6 +6,7 @@ import { CatalogRepository } from '../domain/catalog.repository';
 import type { Dish } from '../domain/dish';
 import type { DishList } from '../domain/dish-list';
 import type { Place } from '../domain/place';
+import type { Report } from '../domain/report';
 import type { SearchResult } from '../domain/search';
 
 /** Estado do catálogo para as telas. */
@@ -64,6 +65,10 @@ export class CatalogFacade {
 
   dishesOf(placeId: string): readonly Dish[] {
     return this.catalog()?.dishesOf(placeId) ?? [];
+  }
+
+  reportsAt(place: Place): readonly Report[] {
+    return this.catalog()?.reportsAt(place) ?? [];
   }
 
   findList(listId: string): DishList | null {

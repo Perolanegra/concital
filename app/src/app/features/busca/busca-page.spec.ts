@@ -18,7 +18,7 @@ const catalog = toCatalog({
   ],
   dishes: [
     { ...dish, id: 'l1', name: 'Lambreta', placeId: 'piaui', reports: [{ id: 'r1', text: 'Sinistra.', author: 'Igor', stars: 1 }] },
-    { ...dish, id: 'l2', name: 'Lambreta', placeId: 'lambao', reports: [{ id: 'r2', text: 'O caldo vem limpinho e as lambretas são grandes.', author: 'Ana', stars: 0 }] },
+    { ...dish, id: 'l2', name: 'Lambreta', placeId: 'lambao', reports: [{ id: 'r2', text: 'O caldo vem limpinho e as lambretas são grandes.', author: 'Ana', stars: 0, neighborhood: 'Barra' }] },
   ],
   lists: [{ id: 'lista', name: 'Lambretas de Salvador', description: null, dishIds: ['l1', 'l2'] }],
 });
@@ -38,6 +38,7 @@ function render() {
           search: (q: string) => catalog.search(q),
           popularTerms: (n: number) => catalog.popularTerms(n),
           dishesOf: (id: string) => catalog.dishesOf(id),
+          reportsAt: (p: (typeof catalog.places)[number]) => catalog.reportsAt(p),
           itemsOf: (list: (typeof catalog.lists)[number]) => catalog.itemsOf(list),
         },
       },
@@ -79,10 +80,10 @@ describe('BuscaPage', () => {
     type('lam');
     expect(rows()).toEqual([
       ['Lambreta', 'Prato · Piauí, Pituba', 'Carro-chefe · “Sinistra.”'],
-      ['Lambreta', 'Prato · Dom Lambão', 'Carro-chefe · “O caldo vem limpinho e as lambretas são grandes.”'],
-      ['Dom Lambão', 'Lugar', '1 prato · carro-chefe: Lambreta'],
+      ['Lambreta', 'Prato · Dom Lambão, Barra', 'Carro-chefe · “O caldo vem limpinho e as lambretas são grandes.”'],
+      ['Dom Lambão', 'Lugar · Barra', '1 prato · carro-chefe: Lambreta'],
       ['Lambretas de Salvador', 'Lista', '2 pratos · Piauí e Dom Lambão'],
-      ['“…e as lambretas são grandes.”', 'Relato · Lambreta, Dom Lambão', 'Por Ana'],
+      ['“…e as lambretas são grandes.”', 'Relato · Lambreta, Dom Lambão, Barra', 'Por Ana'],
     ]);
     expect(el.querySelector('.busca-page__match')?.textContent).toBe('Lam');
     expect([...el.querySelectorAll('.busca-page__row')].map((a) => a.getAttribute('href'))).toEqual(['/prato/l1', '/prato/l2', '/lugar/lambao', '/lista/lista', '/prato/l2?relatos=']);
@@ -92,7 +93,7 @@ describe('BuscaPage', () => {
     const { fire, type, navigateForward } = render();
     type('pituba');
     fire(new KeyboardEvent('keydown', { key: 'Enter' }));
-    expect(navigateForward).toHaveBeenCalledWith(['/prato', 'l1'], { queryParams: undefined });
+    expect(navigateForward).toHaveBeenCalledWith(['/prato', 'l1'], { queryParams: { relatos: '' } });
   });
 
   it('um termo sugerido já busca; sem resultado, convida a contar', () => {

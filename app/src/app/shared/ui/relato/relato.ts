@@ -5,7 +5,7 @@ import { Estrelas } from '../estrelas/estrelas';
 const DATE = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
- * Relato (design system): um post do painel de relatos, como card solto. Avatar, autor, data (quando houver),
+ * Relato (design system): um post do painel de relatos, como card solto. Avatar, autor, bairro e data (quando houver),
  * a nota que a pessoa deu, o texto, a estrela dos outros com contador e o responder.
  */
 @Component({
@@ -18,8 +18,11 @@ const DATE = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', 
     <div class="cc-post__body">
       <p class="cc-post__who">
         {{ report().author }}
+        @if (report().neighborhood; as hood) {
+          <span class="cc-post__meta">{{ hood }}</span>
+        }
         @if (date(); as date) {
-          <time class="cc-post__date" [attr.datetime]="report().createdAt?.toISOString()">{{ date }}</time>
+          <time class="cc-post__meta" [attr.datetime]="report().createdAt?.toISOString()">{{ date }}</time>
         }
       </p>
       @if (report().rating; as rating) {
@@ -83,13 +86,14 @@ const DATE = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', 
 
       &__who {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: var(--space-2);
+        gap: 0 var(--space-2);
         margin: 0;
         font: 600 13px/18px var(--font-sans);
       }
 
-      &__date {
+      &__meta {
         font: 400 12px/16px var(--font-sans);
         color: var(--ink-muted);
       }

@@ -32,8 +32,9 @@ export class HttpCommunityRepository extends CommunityRepository {
 
   publish(report: NewReport, confirmed: boolean): Observable<PublishResult> {
     const body = {
-      place: { ...toRef(report.place), neighborhood: report.neighborhood ?? '' },
+      place: toRef(report.place),
       dish: report.dish && toRef(report.dish),
+      neighborhood: report.neighborhood ?? '',
       text: report.text,
       rating: report.rating,
       priceCents: report.priceCents,

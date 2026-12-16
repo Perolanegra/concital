@@ -1,4 +1,5 @@
 import type { Catalog } from '../../catalog/domain/catalog';
+import { neighborhoodOf, neighborhoodsOf } from '../../catalog/domain/neighborhood';
 import type { SearchResult } from '../../catalog/domain/search';
 import { type TextPart, splitMatches } from '../../shared/plain-text';
 
@@ -20,7 +21,7 @@ const LEAD = 12;
 const join = (...parts: readonly (string | null | undefined | false)[]): string => parts.filter(Boolean).join(' · ');
 const dishCount = (n: number): string => (n === 1 ? '1 prato' : `${n} pratos`);
 
-export function toRow(result: SearchResult, query: string, catalog: Pick<Catalog, 'dishesOf' | 'itemsOf'>): SearchRow {
+export function toRow(result: SearchResult, query: string, catalog: Pick<Catalog, 'dishesOf' | 'itemsOf' | 'reportsAt'>): SearchRow {
   switch (result.kind) {
     case 'dish': {
       const { dish, place } = result;
@@ -29,7 +30,7 @@ export function toRow(result: SearchResult, query: string, catalog: Pick<Catalog
         key: `dish-${dish.id}`,
         kind: 'dish',
         title: splitMatches(dish.name, query),
-        where: join('Prato', [place.name, place.neighborhood].filter(Boolean).join(', ')),
+        where: join('Prato', [place.name, ...neighborhoodsOf(place, dish.reports)].join(', ')),
         more: join(dish.signature && 'Carro-chefe', top && `“${top.text}”`),
         path: ['/prato', dish.id],
       };
@@ -42,7 +43,7 @@ export function toRow(result: SearchResult, query: string, catalog: Pick<Catalog
         key: `place-${place.id}`,
         kind: 'place',
         title: splitMatches(place.name, query),
-        where: join('Lugar', place.neighborhood),
+        where: join('Lugar', neighborhoodsOf(place, catalog.reportsAt(place)).join(', ')),
         more: join(dishes.length > 0 && dishCount(dishes.length), signature && `carro-chefe: ${signature.name}`),
         path: ['/lugar', place.id],
       };
@@ -64,7 +65,7 @@ export function toRow(result: SearchResult, query: string, catalog: Pick<Catalog
         key: `report-${report.id}`,
         kind: 'report',
         title: excerpt(splitMatches(`“${report.text}”`, query)),
-        where: join('Relato', [dish?.name, place.name].filter(Boolean).join(', ')),
+        where: join('Relato', [dish?.name, place.name, neighborhoodOf(report, place)].filter(Boolean).join(', ')),
         more: `Por ${report.author}`,
         path: dish ? ['/prato', dish.id] : ['/lugar', place.id],
         ...(dish && { params: { relatos: '' } }),

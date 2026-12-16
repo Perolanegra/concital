@@ -5,7 +5,7 @@ export type Subject = { readonly kind: 'known'; readonly id: string } | { readon
 
 export interface NewReportProps {
   place: Subject | null;
-  /** Só vale para lugar novo. */
+  /** Onde foi a experiência; vazio se a pessoa não disse. */
   neighborhood: string;
   /** null: o relato é só do lugar. */
   dish: Subject | null;
@@ -33,7 +33,7 @@ export class NewReport {
     if (!props.text.trim()) throw new DomainError('Conte como foi, nem que seja numa frase.');
     return new NewReport(
       props.place,
-      props.place.kind === 'new' ? optionalText(props.neighborhood) : null,
+      optionalText(props.neighborhood),
       props.dish,
       requiredText(props.text, 'relato'),
       props.rating,

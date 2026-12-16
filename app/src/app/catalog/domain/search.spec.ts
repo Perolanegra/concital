@@ -6,7 +6,7 @@ import { Place } from './place';
 import { Report } from './report';
 import type { SearchResult } from './search';
 
-const report = (id: string, text: string): Report => Report.create({ id, text, author: 'Igor', stars: 0 });
+const report = (id: string, text: string, neighborhood?: string): Report => Report.create({ id, text, author: 'Igor', stars: 0, neighborhood });
 const dish = (id: string, name: string, placeId: string, reports: readonly Report[] = []): Dish =>
   Dish.create({ id, name, placeId, signature: false, priceApprox: null, portion: null, tags: [], listIds: [], reports });
 const place = (id: string, name: string, neighborhood: string | null, reports: readonly Report[] = []): Place =>
@@ -17,7 +17,7 @@ const catalog = Catalog.create({
   places: [place('piaui', 'Piauí', 'Pituba'), place('lambao', 'Dom Lambão', null, [report('r3', 'Chegue cedo.')])],
   dishes: [
     dish('l1', 'Lambreta', 'piaui', [report('r1', 'Sinistra.')]),
-    dish('l2', 'Lambreta', 'lambao', [report('r2', 'Lambretas grandes.')]),
+    dish('l2', 'Lambreta', 'lambao', [report('r2', 'Lambretas grandes.', 'Barra')]),
     dish('s', 'Caldo de sururu', 'lambao'),
   ],
   lists: [DishList.create({ id: 'lista', name: 'Lambretas de Salvador', description: null, dishIds: ['l1', 'l2'] })],
@@ -33,9 +33,13 @@ describe('busca no catálogo', () => {
 
   it('ignora acento e maiúscula, e cruza prato, lugar e bairro', () => {
     expect(ids('LAMBRETA piaui')).toEqual(['l1']);
-    expect(ids('pituba')).toEqual(['l1', 'piaui']);
+    expect(ids('pituba')).toEqual(['r1', 'l1', 'piaui']);
     expect(ids('cedo')).toEqual(['r3']);
     expect(ids('dom lambao')[0]).toBe('lambao');
+  });
+
+  it('um bairro traz as experiências de lá, pelo relato, e depois o prato e o lugar delas', () => {
+    expect(ids('barra')).toEqual(['r2', 'l2', 'lambao']);
   });
 
   it('sem letra nem número, não acha nada', () => {
@@ -45,6 +49,8 @@ describe('busca no catálogo', () => {
 
   it('sugere para começar só o que se repete', () => {
     expect(catalog.popularTerms(3)).toEqual(['Lambreta']);
+    const pituba = ['Pituba', 'pituba'].map((hood, i) => dish(`d${i}`, `Prato ${i}`, 'lambao', [report(`x${i}`, 'Bom.', hood)]));
+    expect(Catalog.create({ city: 'Salvador', places: catalog.places, dishes: pituba, lists: [] }).popularTerms(3)).toEqual(['Pituba']);
   });
 });
 

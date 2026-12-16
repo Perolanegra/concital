@@ -41,7 +41,7 @@ function outcomeOf(result: PublishResult): Outcome {
 }
 
 /**
- * Novo relato, aberto pelo "mais" do menu: o lugar, o prato (opcional), quanto pagou, a nota e como foi. O primeiro
+ * Novo relato, aberto pelo "mais" do menu: o lugar, o bairro e o prato (opcionais), quanto pagou, a nota e como foi. O primeiro
  * relato cria o lugar e o prato; antes de criar, a API pergunta se não é um dos parecidos.
  * Abre preenchida com ?prato=, ?lugar= e ?texto=.
  */
@@ -65,13 +65,11 @@ function outcomeOf(result: PublishResult): Outcome {
             <label class="form__label" for="relato-lugar">Onde</label>
             <app-campo-sugestao inputId="relato-lugar" placeholder="Ex.: Piauí" [options]="placeOptions()" [(text)]="placeText" [(chosen)]="place" />
           </div>
-          @if (!place() && placeText().trim()) {
-            <div class="form__field">
-              <label class="form__label" for="relato-bairro">Bairro</label>
-              <input class="form__input" id="relato-bairro" #hood maxlength="80" [value]="neighborhood()" (input)="neighborhood.set(hood.value)" />
-              <p class="form__hint">Se o lugar for novo por aqui, ajuda a não confundir com outro</p>
-            </div>
-          }
+          <div class="form__field">
+            <label class="form__label" for="relato-bairro">Em que bairro</label>
+            <input class="form__input" id="relato-bairro" #hood maxlength="80" placeholder="Ex.: Pituba" [value]="neighborhood()" (input)="neighborhood.set(hood.value)" />
+            <p class="form__hint">{{ place()?.detail ? 'Deixe vazio se foi em ' + place()?.detail : 'Opcional. Quem procurar pelo bairro acha seu relato' }}</p>
+          </div>
           <div class="form__field">
             <label class="form__label" for="relato-prato">O que você comeu</label>
             <app-campo-sugestao inputId="relato-prato" placeholder="Ex.: Lambreta" [options]="dishOptions()" [(text)]="dishText" [(chosen)]="dish" />

@@ -78,12 +78,13 @@ describe('NovoRelatoPage', () => {
     const { sent, navigateRoot, type, click, rate } = setup({}, { kind: 'published', placeId: 'franca', dishId: 'arroz' });
     type('relato-lugar', 'boteco franca');
     click('Boteco do França');
+    type('relato-bairro', 'Ribeira');
     type('relato-prato', 'arroz');
     click('Arroz de polvo');
     rate(4);
     type('relato-texto', 'Sinistro.');
     click('Publicar');
-    expect(sent[0]?.report).toMatchObject({ place: { kind: 'known', id: 'franca' }, dish: { kind: 'known', id: 'arroz' }, rating: 4 });
+    expect(sent[0]?.report).toMatchObject({ place: { kind: 'known', id: 'franca' }, dish: { kind: 'known', id: 'arroz' }, neighborhood: 'Ribeira', rating: 4 });
     expect(navigateRoot).toHaveBeenCalledWith(['/prato', 'arroz']);
   });
 
