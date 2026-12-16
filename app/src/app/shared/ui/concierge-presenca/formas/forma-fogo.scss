@@ -1,0 +1,45 @@
+@use './forma' as *;
+
+// Bloco cc-forma-fogo (BEM). As medidas do desenho são para um anel de 96 px numa bola de 112.
+@function u($px) {
+  @return calc($px / 1.12 * 1cqw);
+}
+
+:host {
+  @include forma;
+}
+
+.cc-forma-fogo {
+  // O desfoque é parado: o que anima é o giro do conjunto.
+  &__anel {
+    @include no-centro(u(96));
+    animation: cc-forma-fogo-giro 1.2s linear infinite;
+  }
+
+  &__chama {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(var(--fogo-brasa), var(--fogo-chama));
+    filter: blur(u(2));
+  }
+
+  &__chama--perto {
+    filter: blur(u(8));
+  }
+
+  &__chama--longe {
+    filter: blur(u(22));
+  }
+
+  &__miolo {
+    @include no-centro(u(78));
+    background: var(--astro-luz);
+  }
+}
+
+@keyframes cc-forma-fogo-giro {
+  to {
+    transform: rotate(1turn);
+  }
+}

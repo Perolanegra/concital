@@ -125,6 +125,18 @@ só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `
 - **Juntar cadastros duplicados** sem perder os relatos, e uma tela de moderação no lugar do SQL.
 - **Conta:** confirmar o e-mail e recuperar a senha.
 
+## Estados do concierge (o corpo dele, feito em 2026-12-16)
+
+O concierge é uma entidade: o corpo muda com o que ele está fazendo (`shared/ui/concierge-presenca/`, descrito em
+`docs/design-system/components/ConciergePresenca/`). **Para ver todos:** `/lab/concierge`, uma tela de testes sem link no
+app, com cada estado e quatro conversas inteiras.
+
+- **Ainda não está em nenhuma tela do app:** o estado vem do raciocínio, que só existe na Fase 4. A tela inicial segue com a
+  bola de sempre.
+- **Na Fase 4,** a API avisa em que passo está (entendeu o pedido, buscou no banco, escolheu, discordou, não achou) e a tela
+  passa esse passo para a `ConciergePresenca`. Nada de estado por relógio.
+- **Estado novo:** uma linha em `concierge-state.ts`. **Forma nova:** um componente em `formas/` e um caso no template.
+
 ## Busca (feita em 2026-12-15, a partir de `docs/todo-list.md`)
 
 A bola convida; ao tocar no campo ela some, o campo sobe para o topo e a busca toma a tela, com os resultados a cada

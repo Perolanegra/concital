@@ -1,0 +1,72 @@
+@use './forma' as *;
+
+// Bloco cc-forma-buraco (BEM). As medidas do desenho são para uma bola de 200 px.
+@function u($px) {
+  @return calc($px / 2 * 1cqw);
+}
+
+:host {
+  @include forma;
+}
+
+.cc-forma-buraco {
+  &__brilho {
+    @include no-centro(u(350));
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--astro-luz) 30%, transparent), transparent);
+  }
+
+  // Do miolo para fora: preto, um anel branco, um fio preto e outro anel branco.
+  &__vazio {
+    @include no-centro(u(128));
+    background: var(--astro-vazio);
+    box-shadow:
+      inset 0 0 u(10) color-mix(in srgb, var(--astro-luz) 53%, transparent),
+      0 0 u(8) u(6) var(--astro-vazio),
+      0 0 u(8) u(17) var(--astro-luz),
+      0 0 u(2) u(19) var(--astro-vazio),
+      0 0 u(12) u(23) var(--astro-luz);
+  }
+
+  // O plano do disco, deitado: cada braço dá a volta nele levando uma luz na ponta.
+  &__plano {
+    position: absolute;
+    inset: 0;
+    transform: rotateX(75deg);
+  }
+
+  &__braco {
+    position: absolute;
+    inset: 0;
+    animation: cc-forma-buraco-volta 2.4s linear infinite;
+  }
+
+  &__luz {
+    @include no-centro(u(120), u(22));
+    top: u(-11);
+    background: radial-gradient(closest-side, var(--astro-luz), color-mix(in srgb, var(--astro-luz) 40%, transparent) 60%, transparent);
+    filter: drop-shadow(0 0 u(6) var(--astro-luz)) drop-shadow(0 0 u(20) var(--astro-luz));
+  }
+}
+
+// Passa pela frente do disco e some por trás.
+@keyframes cc-forma-buraco-volta {
+  0% {
+    transform: rotate(80deg);
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(280deg);
+    opacity: 0;
+  }
+}
+
+// Parado, as luzes ficariam empilhadas no alto.
+@media (prefers-reduced-motion: reduce) {
+  .cc-forma-buraco__plano {
+    transform: rotateX(75deg) rotate(180deg);
+  }
+}

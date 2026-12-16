@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+import { REDUCED_MOTION } from '../../reduced-motion';
+import { ConciergePresenca } from './concierge-presenca';
+import type { ConciergeState } from './concierge-state';
+
+function render(still = false) {
+  TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: still }] });
+  const fixture = TestBed.createComponent(ConciergePresenca);
+  const el: HTMLElement = fixture.nativeElement;
+  const show = (state: ConciergeState): void => {
+    fixture.componentRef.setInput('state', state);
+    fixture.detectChanges();
+    fixture.detectChanges();
+  };
+  show('resting');
+  return { fixture, show, el };
+}
+
+describe('ConciergePresenca', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('em repouso é o sol', () => {
+    expect(render().el.querySelector('app-bola-fundo')).not.toBeNull();
+  });
+
+  it('muda de forma e de intensidade com o estado', () => {
+    const { el, show } = render();
+    show('listening');
+    expect(el.querySelector('app-forma-fogo')).not.toBeNull();
+    expect(el.style.getPropertyValue('--intensity')).toBe('0.25');
+    show('doubting');
+    expect(el.querySelector('app-forma-solzinho')).not.toBeNull();
+  });
+
+  it('troca de forma quando o estado demora ou a tela pede', () => {
+    const { fixture, show } = render();
+    show('searching');
+    const first = fixture.componentInstance.form();
+    vi.advanceTimersByTime(12_000);
+    const second = fixture.componentInstance.form();
+    expect(second).not.toBe(first);
+    fixture.componentInstance.swap();
+    expect(fixture.componentInstance.form()).toBe(first);
+  });
+
+  it('com "reduzir movimento", não troca sozinho', () => {
+    const { fixture, show } = render(true);
+    show('searching');
+    const first = fixture.componentInstance.form();
+    vi.advanceTimersByTime(60_000);
+    expect(fixture.componentInstance.form()).toBe(first);
+  });
+});

@@ -1,0 +1,239 @@
+@use './forma' as *;
+
+// Bloco cc-forma-neutrons (BEM). As medidas do desenho são para uma bola de 140 px. O ciclo, de 12 s (22 no original),
+// é um só para tudo: monta até 8%, vive até 58%, alinha em 68%, desaba em 85% e explode em 86%.
+$ciclo: 12s;
+
+@function u($px) {
+  @return calc($px / 1.4 * 1cqw);
+}
+
+@function luz($forca) {
+  @return color-mix(in srgb, var(--astro-luz) $forca, transparent);
+}
+
+:host {
+  @include forma;
+  perspective: 340cqw;
+}
+
+.cc-forma-neutrons {
+  &__orbita {
+    @include no-centro(u(var(--size)));
+    border: 1px solid luz(34%);
+    border-left-color: luz(70%);
+    opacity: var(--shine);
+    transform: var(--tilt);
+    animation: cc-forma-neutrons-orbita $ciclo ease-in-out infinite;
+  }
+
+  &__giro {
+    position: absolute;
+    inset: 0;
+    animation: cc-forma-neutrons-giro 4s linear infinite;
+  }
+
+  &__eletron {
+    @include no-centro(u(5));
+    left: calc(100% - #{u(2.5)});
+    background: var(--astro-luz);
+    box-shadow: 0 0 u(5) u(1) var(--astro-gelo);
+  }
+
+  &__poeira {
+    position: absolute;
+    width: u(var(--size));
+    height: u(var(--size));
+    border-radius: 50%;
+    background: luz(60%);
+    animation: cc-forma-neutrons-poeira 6s ease-in-out infinite alternate;
+  }
+
+  &__fragmento {
+    @include no-centro(u(3));
+    background: var(--astro-gelo);
+    box-shadow: 0 0 u(5) var(--astro-gelo);
+    opacity: 0.6;
+    transform: var(--from);
+    animation: cc-forma-neutrons-fragmento $ciclo ease-in-out infinite;
+  }
+
+  // A onda de choque da explosão.
+  &__onda {
+    @include no-centro(u(170));
+    border: 2px solid var(--astro-gelo);
+    opacity: 0;
+    animation: cc-forma-neutrons-onda $ciclo cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+  }
+
+  &__onda--depois {
+    animation-delay: 180ms;
+  }
+
+  &__nucleo {
+    @include no-centro(u(44));
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--astro-gelo) 45%, transparent), transparent);
+    animation: cc-forma-neutrons-nucleo $ciclo cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  &__anel {
+    @include no-centro(u(32));
+    border: 1px solid luz(25%);
+    border-top-color: luz(80%);
+    animation: cc-forma-neutrons-giro 9s linear infinite;
+  }
+
+  &__anel--dentro {
+    @include no-centro(u(20));
+    border: 1px dashed var(--astro-gelo);
+    animation-duration: 6s;
+    animation-direction: reverse;
+  }
+
+  &__centro {
+    @include no-centro(u(7));
+    background: var(--astro-luz);
+    box-shadow: 0 0 u(8) u(2) var(--astro-gelo);
+    animation: cc-forma-neutrons-pulso 2.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes cc-forma-neutrons-giro {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes cc-forma-neutrons-orbita {
+  0% {
+    transform: var(--tilt) scale(0.1);
+    opacity: 0;
+  }
+  8%,
+  58%,
+  95%,
+  100% {
+    transform: var(--tilt) scale(1);
+    opacity: var(--shine);
+  }
+  68% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+    opacity: 1;
+  }
+  75% {
+    transform: var(--tumble) scale(1.05);
+  }
+  82% {
+    transform: var(--tilt) scale(0.1);
+    opacity: 0.3;
+  }
+  85% {
+    transform: var(--tilt) scale(0);
+    opacity: 0;
+  }
+  89% {
+    transform: var(--tilt) scale(1.2);
+    opacity: 0.6;
+  }
+}
+
+@keyframes cc-forma-neutrons-fragmento {
+  0%,
+  96%,
+  100% {
+    transform: var(--from);
+    opacity: 0.5;
+  }
+  32% {
+    transform: var(--to);
+    opacity: 0.9;
+  }
+  58% {
+    transform: var(--from);
+    opacity: 0.7;
+  }
+  81% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 0.9;
+  }
+  85% {
+    transform: translate(0, 0) scale(0);
+    opacity: 0;
+  }
+  88% {
+    transform: var(--burst) scale(1.6);
+    opacity: 1;
+  }
+}
+
+@keyframes cc-forma-neutrons-onda {
+  0%,
+  85% {
+    transform: scale(0.03);
+    opacity: 0;
+  }
+  86% {
+    transform: scale(0.05);
+    opacity: 1;
+  }
+  92% {
+    transform: scale(0.76);
+    opacity: 0.5;
+  }
+  96%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes cc-forma-neutrons-nucleo {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.2;
+  }
+  6%,
+  58%,
+  95%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  68% {
+    transform: scale(0.95);
+  }
+  74% {
+    transform: scale(1.3);
+  }
+  80% {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  85% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  86.5% {
+    transform: scale(2.2);
+    opacity: 1;
+  }
+}
+
+@keyframes cc-forma-neutrons-pulso {
+  from {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes cc-forma-neutrons-poeira {
+  50% {
+    transform: translate(200%, -250%) scale(1.2);
+  }
+  100% {
+    transform: translate(-130%, 200%) scale(0.9);
+  }
+}

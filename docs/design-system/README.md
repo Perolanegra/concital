@@ -22,6 +22,7 @@ Esta versão reflete a direção nova da tela inicial: tema claro Milho com dend
 - **O concierge tem um corpo: a bola.** Onde ele sugere, fala, ouve ou pensa, a bola aparece. Na tela inicial ela é grande e diz o prato e o lugar; nas outras telas pode ser média ou pequena.
 - **Toda interação com o concierge mostra a bola de algum jeito.** O tamanho muda com o peso do momento. O que não muda: é redonda, sem contorno, tem um brilho laranja em volta e está sempre se mexendo.
 - **A bola é um sol.** A superfície gira devagar, a coroa em volta pulsa e pequenas estrelas piscam ao redor. Mora na imagem `assets/bola-sol.jpg`, nos tokens `bola-*` e no componente `BolaFundo` do app. Adaptado de "Major Sun", de reyrojo2 (uiverse.io, licença MIT).
+- **O corpo muda com o que ele faz.** O sol é a base: ao ouvir, raciocinar, duvidar ou discordar, ele se recolhe numa faísca e vira outra forma, e no fim volta. Enquanto raciocina, a tela anoitece; com a resposta, amanhece. Veja o componente ConciergePresenca.
 - **Tamanhos:** `size-bola-hero` (236 px) na tela inicial; `size-bola-busca` (300 px) na de busca; `size-bola-media` (120 px) e `size-bola-pequena` (44 px) são propostas para as próximas telas.
 
 ## Fundamentos visuais
@@ -49,6 +50,7 @@ Ainda não são tokens (o sistema não tem família de movimento), então valem 
 - **Durações:** 160 ms para toques e hover; 240–320 ms para entradas e para a barra do menu abrindo.
 - **Curva:** `cubic-bezier(0.2, 0.8, 0.2, 1)`, que entra rápido e assenta devagar.
 - **A bola está sempre viva:** a superfície do sol dá a volta em 22,5 s, a coroa pulsa a cada 5 s e as estrelas piscam entre 1,5 e 4 s.
+- **O concierge troca de forma** em menos de 1 s: a atual se recolhe (400 ms), a faísca do sol pisca e a próxima nasce dela (560 ms). A noite cai e amanhece em 720 ms.
 - **Na tela inicial, a bola troca sozinha** num ciclo de 9 s: a frase, depois os dados do prato voando para dentro dela enquanto ela cresce 18%, depois tudo de volta. Não há hover no celular, então nada depende dele.
 - **O microfone pulsa:** duas ondas em `pulse-destaque` saem dele e somem (2,8 s), por trás do texto.
 - **O menu gira:** no toque, o losango dá duas voltas no anti-horário, o ícone pula e vira "mais", a barra abre e o "Novo relato" fica em foco por uns 3 s, com véu, halo e balão. Ao fechar, a barra recolhe e o losango volta no sentido horário.
@@ -83,6 +85,7 @@ Peças do Ionic que já entregam o comportamento: o modal em formato *sheet* (co
 - **PratoCard** — o card de prato, lugar, relato e bom saber. Saiu da tela inicial; fica para listas.
 - **RelatoDestaque** — o relato com mais estrelas no detalhe: abre o painel.
 - **ConciergeFala** — a bola que pergunta e conduz uma operação, como contar como foi.
+- **ConciergePresenca** — o corpo do concierge, que muda com o estado dele: ouvindo, entendendo, procurando, decidindo, respondendo, em dúvida, discordando ou sem nada para indicar.
 - **Chip** — pílulas de informação e de bom saber, todas da mesma altura.
 - **Relato** — cada post do painel, como card solto, com estrela, responder e citação.
 - **CampoResposta** — o campo com os ícones de limpar e enviar dentro dele.
