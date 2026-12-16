@@ -19,7 +19,9 @@ type refDTO struct {
 // NewReportDTO é o relato enviado pelo app.
 type NewReportDTO struct {
 	Place refDTO `json:"place"`
-	// Dish ausente ou null: o relato é só do lugar.
+	// Kind: food, service ou custom.
+	Kind string `json:"kind"`
+	// Dish só quando Kind é food.
 	Dish *refDTO `json:"dish"`
 	// Neighborhood: onde foi a experiência; opcional.
 	Neighborhood string `json:"neighborhood"`
@@ -72,7 +74,7 @@ func (h *Handler) publish(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, err)
 		return
 	}
-	props := domain.DraftProps{PlaceID: in.Place.ID, PlaceName: in.Place.Name, Neighborhood: in.Neighborhood,
+	props := domain.DraftProps{PlaceID: in.Place.ID, PlaceName: in.Place.Name, Neighborhood: in.Neighborhood, Kind: domain.Kind(in.Kind),
 		Text: in.Text, Rating: in.Rating, PriceCents: in.PriceCents}
 	if in.Dish != nil {
 		props.DishID, props.DishName = in.Dish.ID, in.Dish.Name

@@ -137,14 +137,14 @@ func TestAccountLifecycle(t *testing.T) {
 
 func TestFirstReportCreatesPlaceAndDish(t *testing.T) {
 	ana, bia := register(t, "Ana"), register(t, "Bia")
-	report := m{"place": m{"name": "Mar de Dentro"}, "dish": m{"name": "Moqueca de arraia"}, "neighborhood": " Ribeira ",
+	report := m{"kind": "food", "place": m{"name": "Mar de Dentro"}, "dish": m{"name": "Moqueca de arraia"}, "neighborhood": " Ribeira ",
 		"text": "Veio fervendo.", "rating": 5, "priceCents": 5990}
 	call[failure](t, "POST", "/reports", "", report, 401)
 	out := call[published](t, "POST", "/reports", ana.AccessToken, report, 201)
 
 	// O segundo relato se associa ao mesmo prato: a nota entra na média, o preço continua o do original, e
 	// cada relato guarda o próprio bairro.
-	second := m{"place": m{"id": out.PlaceID}, "dish": m{"id": *out.DishID}, "neighborhood": "Pituba", "text": "Boa, mas demorou.", "rating": 3, "priceCents": 8000}
+	second := m{"kind": "food", "place": m{"id": out.PlaceID}, "dish": m{"id": *out.DishID}, "neighborhood": "Pituba", "text": "Boa, mas demorou.", "rating": 3, "priceCents": 8000}
 	call[published](t, "POST", "/reports", bia.AccessToken, second, 201)
 	d := dish(t, "", *out.DishID)
 	if len(d.Reports) != 2 || d.Reports[0].Author != "Ana" || *d.Reports[0].Rating != 5 || *d.Reports[1].Rating != 3 || d.Reports[0].CreatedAt == nil {
@@ -158,13 +158,16 @@ func TestFirstReportCreatesPlaceAndDish(t *testing.T) {
 	}
 
 	// Prato de outro lugar não passa, e o erro não deixa nada gravado.
-	call[failure](t, "POST", "/reports", ana.AccessToken, m{"place": m{"id": "piaui"}, "dish": m{"id": *out.DishID}, "text": "x", "rating": 4}, 404)
+	call[failure](t, "POST", "/reports", ana.AccessToken, m{"kind": "food", "place": m{"id": "piaui"}, "dish": m{"id": *out.DishID}, "text": "x", "rating": 4}, 404)
 }
 
 func TestReportWithoutDishBelongsToThePlace(t *testing.T) {
 	s := register(t, "Caio")
-	call[failure](t, "POST", "/reports", s.AccessToken, m{"place": m{"id": "piaui"}, "text": "Cheio.", "rating": 4, "priceCents": 100}, 422)
-	call[published](t, "POST", "/reports", s.AccessToken, m{"place": m{"id": "piaui"}, "text": "Chegue cedo.", "rating": 4}, 201)
+	call[failure](t, "POST", "/reports", s.AccessToken, m{"kind": "service", "place": m{"id": "piaui"}, "text": "Cheio.", "rating": 4, "priceCents": 100}, 422)
+	for _, kind := range []string{"", "food", "outro"} { // sem tipo, gastronômica sem prato e tipo que não existe
+		call[failure](t, "POST", "/reports", s.AccessToken, m{"kind": kind, "place": m{"id": "piaui"}, "text": "Cheio.", "rating": 4}, 422)
+	}
+	call[published](t, "POST", "/reports", s.AccessToken, m{"kind": "service", "place": m{"id": "piaui"}, "text": "Chegue cedo.", "rating": 4}, 201)
 	for _, p := range call[cataloghttp.CatalogDTO](t, "GET", "/catalog", "", nil, 200).Places {
 		if p.ID == "piaui" && len(p.Reports) == 1 && p.Reports[0].Text == "Chegue cedo." {
 			return
@@ -176,16 +179,16 @@ func TestReportWithoutDishBelongsToThePlace(t *testing.T) {
 func TestSimilarNamesAskBeforeCreating(t *testing.T) {
 	s := register(t, "Duda")
 	for name, want := range map[string]string{"boteco franca": "Boteco do França", "PIAUI": "Piauí", "Bar do Piauí": "Piauí", "gilsons": "Gilson's"} {
-		got := call[similar](t, "POST", "/reports", s.AccessToken, m{"place": m{"name": name}, "text": "Bom.", "rating": 4}, 409)
+		got := call[similar](t, "POST", "/reports", s.AccessToken, m{"kind": "service", "place": m{"name": name}, "text": "Bom.", "rating": 4}, 409)
 		if got.Code != "similar" || len(got.Places) == 0 || got.Places[0].Name != want {
 			t.Errorf("%s: esperava %s, veio %+v", name, want, got)
 		}
 	}
-	got := call[similar](t, "POST", "/reports", s.AccessToken, m{"place": m{"id": "piaui"}, "dish": m{"name": "lambretas"}, "text": "Bom.", "rating": 4}, 409)
+	got := call[similar](t, "POST", "/reports", s.AccessToken, m{"kind": "food", "place": m{"id": "piaui"}, "dish": m{"name": "lambretas"}, "text": "Bom.", "rating": 4}, 409)
 	if len(got.Dishes) != 1 || got.Dishes[0].Name != "Lambreta" {
 		t.Errorf("prato parecido: %+v", got)
 	}
-	call[published](t, "POST", "/reports", s.AccessToken, m{"place": m{"name": "Boteco Franca"}, "text": "É outro.", "rating": 4, "confirmed": true}, 201)
+	call[published](t, "POST", "/reports", s.AccessToken, m{"kind": "service", "place": m{"name": "Boteco Franca"}, "text": "É outro.", "rating": 4, "confirmed": true}, 201)
 }
 
 func TestStarCountsOncePerPerson(t *testing.T) {
@@ -208,7 +211,7 @@ func TestStarCountsOncePerPerson(t *testing.T) {
 // Ocultar um lugar tira junto os pratos e os relatos dele, sem quebrar o catálogo.
 func TestHiddenPlaceLeavesTheCatalog(t *testing.T) {
 	s := register(t, "Gal")
-	out := call[published](t, "POST", "/reports", s.AccessToken, m{"place": m{"name": "Xpto Qwerty"}, "dish": m{"name": "Nada"}, "text": "Spam.", "rating": 1}, 201)
+	out := call[published](t, "POST", "/reports", s.AccessToken, m{"kind": "food", "place": m{"name": "Xpto Qwerty"}, "dish": m{"name": "Nada"}, "text": "Spam.", "rating": 1}, 201)
 	if _, err := owner.Exec(context.Background(), "UPDATE places SET hidden_at = now() WHERE id = $1", out.PlaceID); err != nil {
 		t.Fatal(err)
 	}
@@ -217,5 +220,5 @@ func TestHiddenPlaceLeavesTheCatalog(t *testing.T) {
 			t.Fatal("prato de lugar oculto apareceu")
 		}
 	}
-	call[failure](t, "POST", "/reports", s.AccessToken, m{"place": m{"id": out.PlaceID}, "text": "De novo.", "rating": 1}, 404)
+	call[failure](t, "POST", "/reports", s.AccessToken, m{"kind": "service", "place": m{"id": out.PlaceID}, "text": "De novo.", "rating": 1}, 404)
 }
