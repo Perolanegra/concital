@@ -94,6 +94,12 @@ ion-content::part(background) {
     stroke-linejoin: round;
   }
 
+  &__answer {
+    --bola: var(--size-bola-media);
+    align-self: center;
+    margin-block: var(--space-4);
+  }
+
   &__input {
     flex: 1;
     min-width: 0;

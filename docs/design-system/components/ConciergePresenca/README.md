@@ -25,6 +25,9 @@ cresce com a intensidade do raciocínio e chega ao máximo em "decidindo".
 **A noite** (`noite`) cobre o fundo, atrás do conteúdo. Ou é dia, ou é pelo menos 82%: no meio do caminho nenhum texto teria
 contraste. De noite, os textos usam `on-ink` e `on-ink-muted`.
 
+**Onde a tela não anoitece,** use `ownNight`: as formas de luz clara (universo, nêutrons, buraco negro e solzinho confuso)
+trazem um pedaço de noite, com a borda esfumada, que passa 14% da bola para cada lado. Deixe essa folga até o texto.
+
 **O desenho não fala:** ele é `aria-hidden`. A tela escreve o que está acontecendo, num elemento com `role="status"`.
 
 **Reduzir movimento:** as formas ficam paradas, a troca é na hora e o estado não troca de forma sozinho.

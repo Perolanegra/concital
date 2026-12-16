@@ -1,8 +1,4 @@
-/**
- * O que o concierge está fazendo. Quem muda o estado é o raciocínio dele, nunca um relógio: a tela só mostra.
- * Para criar um estado, acrescente aqui e em `STATES`.
- */
-export type ConciergeState = 'resting' | 'listening' | 'understanding' | 'searching' | 'deciding' | 'answering' | 'doubting' | 'disagreeing' | 'empty';
+import type { ConciergeState } from '../../../concierge/domain/concierge-state';
 
 /** O corpo que o concierge assume. O sol é a base: ele se recolhe para virar outra forma, e volta no fim. */
 export type ConciergeForm = 'sun' | 'fire' | 'universe' | 'neutrons' | 'black-hole' | 'confused' | 'sad';
@@ -18,6 +14,7 @@ interface StateLook {
   readonly night: number;
 }
 
+/** Como cada estado aparece. Um estado novo no contrato não compila até ganhar uma linha aqui. */
 export const STATES: Readonly<Record<ConciergeState, StateLook>> = {
   resting: { label: 'Em repouso', forms: ['sun'], intensity: 0, night: 0 },
   listening: { label: 'Ouvindo', forms: ['fire'], intensity: 0.25, night: 0 },
@@ -29,5 +26,10 @@ export const STATES: Readonly<Record<ConciergeState, StateLook>> = {
   disagreeing: { label: 'Discordando', forms: ['black-hole'], intensity: 0.7, night: 0.9 },
   empty: { label: 'Não encontrei nada', forms: ['sad'], intensity: 0, night: 0.82 },
 };
+
+const NIGHT_FORMS: ReadonlySet<ConciergeForm> = new Set<ConciergeForm>(['universe', 'neutrons', 'black-hole', 'confused']);
+
+/** As formas de luz clara só aparecem sobre o escuro. */
+export const needsNight = (form: ConciergeForm): boolean => NIGHT_FORMS.has(form);
 
 export const isNight = (state: ConciergeState): boolean => STATES[state].night > 0;

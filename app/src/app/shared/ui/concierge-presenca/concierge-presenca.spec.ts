@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import type { ConciergeState } from '../../../concierge/domain/concierge-state';
 import { REDUCED_MOTION } from '../../reduced-motion';
 import { ConciergePresenca } from './concierge-presenca';
-import type { ConciergeState } from './concierge-state';
 
 function render(still = false) {
   TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: still }] });
@@ -50,5 +50,16 @@ describe('ConciergePresenca', () => {
     const first = fixture.componentInstance.form();
     vi.advanceTimersByTime(60_000);
     expect(fixture.componentInstance.form()).toBe(first);
+  });
+
+  it('onde a tela não anoitece, a forma clara traz o próprio pedaço de noite', () => {
+    const { fixture, el, show } = render();
+    show('doubting');
+    expect(el.querySelector('.cc-presenca__ceu')).toBeNull();
+    fixture.componentRef.setInput('ownNight', true);
+    fixture.detectChanges();
+    expect(el.querySelector('.cc-presenca__ceu')).not.toBeNull();
+    show('listening');
+    expect(el.querySelector('.cc-presenca__forma:not(.cc-presenca__forma--leaving) .cc-presenca__ceu')).toBeNull();
   });
 });

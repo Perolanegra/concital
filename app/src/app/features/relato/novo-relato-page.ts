@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { IonBackButton } from '@ionic/angular/ion-back-button';
 import { IonContent } from '@ionic/angular/ion-content';
@@ -11,6 +11,8 @@ import type { Place } from '../../catalog/domain/place';
 import { CommunityFacade } from '../../community/application/community.facade';
 import type { Match, PublishResult } from '../../community/domain/community.repository';
 import { type ExperienceKind, NewReport, type NewReportProps, REPORT_STEPS, type ReportStep, type Subject as ReportSubject, problemIn } from '../../community/domain/new-report';
+import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
 import { Botao } from '../../shared/ui/botao/botao';
@@ -70,7 +72,7 @@ function outcomeOf(result: PublishResult): Outcome {
     <ion-content>
       @if (outcome().status === 'published') {
         <div class="novo-relato-page__done" role="status">
-          <app-concierge-fala fala="Relato publicado">
+          <app-concierge-fala fala="Relato publicado" [state]="conci.state()">
             <svg class="novo-relato-page__check cc-motion cc-motion--reveal" style="--motion-order: 3" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </app-concierge-fala>
         </div>
@@ -91,9 +93,9 @@ function outcomeOf(result: PublishResult): Outcome {
           </div>
 
           <div class="cc-stage">
-            <app-concierge-fala class="cc-stage__ball" [fala]="question()" />
+            <app-concierge-fala class="cc-stage__ball" [fala]="question()" [state]="conci.state()" />
 
-            <form class="form cc-stage__content" (mousedown)="keepTyping($event)" (submit)="$event.preventDefault(); advance()">
+            <form class="form cc-stage__content" (focusin)="writing.set(isField($event.target))" (focusout)="writing.set(false)" (mousedown)="keepTyping($event)" (submit)="$event.preventDefault(); advance()">
               @switch (step()) {
                 @case ('place') {
                   <div class="novo-relato-page__step cc-motion cc-motion--rise" style="--motion-order: 2">
@@ -192,7 +194,7 @@ export class NovoRelatoPage {
   protected readonly index = signal(0);
   protected readonly step = computed(() => REPORT_STEPS[this.index()] ?? 'rating');
   protected readonly question = computed(() => QUESTIONS[this.step()]);
-  private readonly concierge = viewChild(ConciergeFala);
+  private readonly fala = viewChild(ConciergeFala);
   private readonly injector = inject(Injector);
 
   /** O prato de onde a pessoa veio, quando o catálogo chegar. */
@@ -257,10 +259,34 @@ export class NovoRelatoPage {
   /** Há resposta: o botão aparece. Um valor mal escrito não o esconde: ao tocar, a tela diz o que corrigir. */
   protected readonly answered = computed(() => problemIn(this.step(), { ...this.answers(), price: '' }) === null);
 
+  /** A pessoa está com um campo aberto: o Conci ouve. */
+  protected readonly writing = signal(false);
+  protected readonly conci = inject(ConciergeFacade);
+  /** O que o Conci faz nesta tela: ouve enquanto a pessoa escreve, procura parecidos ao publicar, pergunta se achou, confirma. */
+  private readonly steps = toObservable(
+    computed((): ConciergeState => {
+      if (this.similar()) return 'doubting';
+      const { status } = this.outcome();
+      if (status === 'sending') return 'searching';
+      if (status === 'published') return 'answering';
+      return this.writing() ? 'listening' : 'resting';
+    }),
+  );
+
   protected readonly action = computed(() => {
+    if (this.outcome().status === 'sending') return 'Publicando';
     if (this.step() === 'rating') return 'Finalizar relato';
     return this.step() === 'neighborhood' && !this.neighborhood().trim() ? 'Pular' : 'Avançar';
   });
+
+  /** O Ionic chama a cada vez que a tela entra. */
+  ionViewWillEnter(): void {
+    this.conci.follow(this.steps);
+  }
+
+  protected isField(target: EventTarget | null): boolean {
+    return target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type !== 'radio');
+  }
 
   /** Tocar num botão não tira o foco do campo: o palco não se move debaixo do dedo. */
   protected keepTyping(event: Event): void {
@@ -270,7 +296,7 @@ export class NovoRelatoPage {
   protected go(by: 1 | -1): void {
     this.tried.set(false);
     this.index.update((i) => i + by);
-    afterNextRender(() => this.concierge()?.focus(), { injector: this.injector });
+    afterNextRender(() => this.fala()?.focus(), { injector: this.injector });
   }
 
   /** O botão de baixo: confere a pergunta e passa para a próxima; na última, publica. */

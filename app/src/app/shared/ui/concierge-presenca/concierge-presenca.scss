@@ -49,6 +49,15 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     border-radius: inherit;
   }
 
+  // O pedaço de noite, com a borda esfumada.
+  &__ceu {
+    position: absolute;
+    inset: -14%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--noite) 82%, transparent);
+  }
+
   &__forma--entering {
     animation: cc-presenca-nasce 560ms $ease 320ms backwards;
   }

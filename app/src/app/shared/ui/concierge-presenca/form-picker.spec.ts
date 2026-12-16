@@ -1,5 +1,6 @@
+import type { ConciergeState } from '../../../concierge/domain/concierge-state';
 import { FormPicker } from './form-picker';
-import { type ConciergeState, STATES } from './concierge-state';
+import { STATES } from './state-look';
 
 describe('FormPicker', () => {
   it('não repete a forma quando o estado volta', () => {

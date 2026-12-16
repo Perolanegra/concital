@@ -1,15 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, interval, map, merge, startWith, switchMap } from 'rxjs';
+import type { ConciergeState } from '../../../concierge/domain/concierge-state';
 import { REDUCED_MOTION } from '../../reduced-motion';
 import { BolaFundo } from '../bola-fundo/bola-fundo';
-import { type ConciergeForm, type ConciergeState, STATES } from './concierge-state';
 import { FormPicker } from './form-picker';
 import { FormaBuraco } from './formas/forma-buraco';
 import { FormaFogo } from './formas/forma-fogo';
 import { FormaNeutrons } from './formas/forma-neutrons';
 import { FormaSolzinho } from './formas/forma-solzinho';
 import { FormaUniverso } from './formas/forma-universo';
+import { type ConciergeForm, STATES, needsNight } from './state-look';
 
 /** Se o estado demora, outra forma dele assume. É uma volta inteira dos nêutrons, a mais longa. */
 const SWAP_MS = 12_000;
@@ -29,6 +30,9 @@ const SWAP_MS = 12_000;
     @for (shown of [form()]; track shown) {
       <span class="cc-presenca__faisca"></span>
       <span class="cc-presenca__forma" animate.enter="cc-presenca__forma--entering" animate.leave="cc-presenca__forma--leaving">
+        @if (hasSky()) {
+          <span class="cc-presenca__ceu"></span>
+        }
         @switch (shown) {
           @case ('sun') {
             <app-bola-fundo />
@@ -59,6 +63,8 @@ const SWAP_MS = 12_000;
 })
 export class ConciergePresenca {
   readonly state = input<ConciergeState>('resting');
+  /** A tela não anoitece: a forma que precisa do escuro traz um pedaço de noite com ela. */
+  readonly ownNight = input(false, { transform: booleanAttribute });
 
   private readonly still = inject(REDUCED_MOTION);
   private readonly picker = new FormPicker();
@@ -78,6 +84,8 @@ export class ConciergePresenca {
     ),
     { initialValue: 'sun' satisfies ConciergeForm },
   );
+
+  protected readonly hasSky = computed(() => this.ownNight() && needsNight(this.form()));
 
   /** Outra forma do mesmo estado, se houver. */
   swap(): void {

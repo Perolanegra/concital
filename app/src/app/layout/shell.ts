@@ -5,8 +5,8 @@ import { NavController } from '@ionic/angular/nav-controller';
 import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { Platform } from '@ionic/angular/platform';
 import { filter, map } from 'rxjs';
+import { VIEWED_SCREENS, type ViewedScreen } from '../concierge/domain/conci-screen';
 import { Conci } from '../features/conci/conci';
-import { CONCI_SCREENS, type ConciScreen } from '../features/conci/conci-guide';
 import { MenuLosango } from '../shared/ui/menu-losango/menu-losango';
 import { FullScreen } from './full-screen';
 import { ScreenTransition } from './screen-transition';
@@ -95,7 +95,7 @@ export class Shell {
   /** O menu aparece, a não ser que a rota peça o contrário. */
   protected readonly showNav = computed(() => this.route().data['nav'] !== false);
   /** A tela de visualização em que o ícone representa o Conci; null onde ele mesmo conduz. */
-  protected readonly viewing = computed((): ConciScreen | null => CONCI_SCREENS.find((screen) => screen !== 'leads' && screen === this.route().data['conci']) ?? null);
+  protected readonly viewing = computed((): ViewedScreen | null => VIEWED_SCREENS.find((screen) => screen === this.route().data['conci']) ?? null);
   protected readonly id = computed(() => this.route().paramMap.get('id') ?? '');
 
   protected openReport(): void {

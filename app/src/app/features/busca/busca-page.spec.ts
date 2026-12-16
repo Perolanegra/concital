@@ -3,9 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
 import { provideIonicAngular } from '@ionic/angular/provide';
-import { CatalogFacade } from '../../catalog/application/catalog.facade';
+import { CatalogFacade, type CatalogState } from '../../catalog/application/catalog.facade';
 import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
+import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import { provideConcierge } from '../../concierge/concierge.providers';
 import { FullScreen } from '../../layout/full-screen';
+import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { BuscaPage } from './busca-page';
 
 const place = { aliases: [], address: null, payment: null, goodToKnow: null };
@@ -24,18 +27,21 @@ const catalog = toCatalog({
 });
 
 function render() {
+  const catalogState = signal<CatalogState>({ status: 'ready', catalog });
   const navigateForward = vi.fn().mockResolvedValue(true);
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       provideIonicAngular(),
+      provideConcierge(),
+      { provide: REDUCED_MOTION, useValue: false },
       { provide: NavController, useValue: { navigateForward } },
       {
         provide: CatalogFacade,
         useValue: {
-          state: signal({ status: 'ready', catalog }),
+          state: catalogState,
           error: signal(null),
-          search: (q: string) => catalog.search(q),
+          search: (q: string) => (catalogState().status === 'ready' ? catalog.search(q) : []),
           popularTerms: (n: number) => catalog.popularTerms(n),
           dishesOf: (id: string) => catalog.dishesOf(id),
           reportsAt: (p: (typeof catalog.places)[number]) => catalog.reportsAt(p),
@@ -45,6 +51,7 @@ function render() {
     ],
   });
   const fixture = TestBed.createComponent(BuscaPage);
+  fixture.componentInstance.ionViewWillEnter();
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
   const input = el.querySelector('input');
@@ -59,7 +66,7 @@ function render() {
   };
   const rows = (): string[][] =>
     [...el.querySelectorAll('.busca-page__row')].map((row) => [...row.querySelectorAll('.busca-page__name, .busca-page__where, .busca-page__more')].map((s) => s.textContent?.trim() ?? ''));
-  return { fixture, el, fire, type, rows, navigateForward, active: TestBed.inject(FullScreen).on };
+  return { fixture, el, fire, type, rows, navigateForward, catalogState, active: TestBed.inject(FullScreen).on, conci: TestBed.inject(ConciergeFacade).state };
 }
 
 describe('BuscaPage', () => {
@@ -104,5 +111,28 @@ describe('BuscaPage', () => {
     expect(rows()).toHaveLength(4);
     type('sushi');
     expect(el.querySelector('.busca-page__none')?.textContent).toContain('Nada com “sushi” por aqui ainda');
+  });
+
+  it('o Conci ouve enquanto a pessoa digita, e diz quando não achou', () => {
+    const { el, type, conci } = render();
+    expect(conci()).toBe('resting');
+    type('lam');
+    expect(conci()).toBe('listening');
+    type('sushi');
+    expect(conci()).toBe('empty');
+    expect(el.querySelector('.busca-page__none app-concierge-presenca')).not.toBeNull();
+    type('');
+    expect(conci()).toBe('resting');
+  });
+
+  it('sem o catálogo ainda, o Conci procura em vez de dizer que não há nada', () => {
+    const { fixture, el, type, conci, catalogState } = render();
+    catalogState.set({ status: 'loading' });
+    type('lam');
+    expect(conci()).toBe('searching');
+    expect(el.querySelector('.busca-page__none')?.textContent).toContain('Carregando o catálogo');
+    catalogState.set({ status: 'ready', catalog });
+    fixture.detectChanges();
+    expect(conci()).toBe('listening');
   });
 });

@@ -3,13 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
 import { provideIonicAngular } from '@ionic/angular/provide';
-import { type Observable, of } from 'rxjs';
+import { type Observable, Subject, of } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
 import { CommunityFacade } from '../../community/application/community.facade';
 import type { PublishResult } from '../../community/domain/community.repository';
 import type { NewReport } from '../../community/domain/new-report';
+import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import { provideConcierge } from '../../concierge/concierge.providers';
 import { IdentityFacade } from '../../identity/application/identity.facade';
+import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { NovoRelatoPage } from './novo-relato-page';
 
 const place = { aliases: [], address: null, payment: null, goodToKnow: null };
@@ -23,7 +26,7 @@ const catalog = toCatalog({
   lists: [],
 });
 
-function setup(query: Record<string, string>, results: PublishResult[] = [], canGoBack = true) {
+function setup(query: Record<string, string>, results: (PublishResult | Observable<PublishResult>)[] = [], canGoBack = true) {
   const sent: { report: NewReport; confirmed: boolean }[] = [];
   const pop = vi.fn().mockResolvedValue(canGoBack);
   const navigateBack = vi.fn().mockResolvedValue(true);
@@ -31,6 +34,8 @@ function setup(query: Record<string, string>, results: PublishResult[] = [], can
     providers: [
       provideRouter([]),
       provideIonicAngular(),
+      provideConcierge(),
+      { provide: REDUCED_MOTION, useValue: false },
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
       { provide: NavController, useValue: { pop, navigateBack } },
       { provide: IdentityFacade, useValue: { available: true } },
@@ -45,13 +50,14 @@ function setup(query: Record<string, string>, results: PublishResult[] = [], can
             sent.push({ report, confirmed });
             const result = results.shift();
             if (!result) throw new Error('publicação inesperada');
-            return of(result);
+            return 'kind' in result ? of(result) : result;
           },
         },
       },
     ],
   });
   const fixture = TestBed.createComponent(NovoRelatoPage);
+  fixture.componentInstance.ionViewWillEnter();
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
   const type = (id: string, value: string): void => {
@@ -88,7 +94,7 @@ function setup(query: Record<string, string>, results: PublishResult[] = [], can
     fixture.detectChanges();
   };
   const title = (): string => el.querySelector('h1')?.textContent ?? '';
-  return { fixture, el, sent, pop, navigateBack, type, click, rate, choose, title, back, enter, hasButton };
+  return { fixture, el, sent, pop, navigateBack, type, click, rate, choose, title, back, enter, hasButton, conci: TestBed.inject(ConciergeFacade).state };
 }
 
 describe('NovoRelatoPage', () => {
@@ -194,5 +200,35 @@ describe('NovoRelatoPage', () => {
     expect(el.querySelector('.cc-sugestao__chosen')?.textContent).toContain('Arroz de polvo');
     click('Avançar');
     expect(el.querySelector('textarea')?.value).toBe('Muito bom');
+  });
+
+  it('o Conci ouve, procura parecidos, pergunta se achou e confirma', () => {
+    const publishing = new Subject<PublishResult>();
+    const { fixture, el, type, click, rate, choose, conci } = setup({}, [publishing, { kind: 'published', placeId: 'piaui', dishId: null }]);
+    const focus = (kind: 'focusin' | 'focusout'): void => {
+      el.querySelector('input, textarea')?.dispatchEvent(new FocusEvent(kind, { bubbles: true }));
+      fixture.detectChanges();
+    };
+    expect(conci()).toBe('resting');
+    focus('focusin');
+    expect(conci()).toBe('listening');
+    type('relato-lugar', 'Piauhy');
+    focus('focusout');
+    expect(conci()).toBe('resting');
+    click('Avançar');
+    click('Pular');
+    choose('service');
+    click('Avançar');
+    type('relato-texto', 'Chegue cedo.');
+    click('Avançar');
+    rate(5);
+    click('Finalizar');
+    expect(conci()).toBe('searching');
+    publishing.next({ kind: 'similar', places: [{ id: 'piaui', name: 'Piauí', neighborhood: null }], dishes: [] });
+    publishing.complete();
+    fixture.detectChanges();
+    expect(conci()).toBe('doubting');
+    click('Piauí');
+    expect(conci()).toBe('answering');
   });
 });

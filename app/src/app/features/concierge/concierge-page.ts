@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { IonContent } from '@ionic/angular/ion-content';
 import { NavController } from '@ionic/angular/nav-controller';
 import { ToastController } from '@ionic/angular/toast-controller';
 import { distinctUntilChanged, interval, map, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
+import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { type BallPhase, BolaConcierge } from '../../shared/ui/bola-concierge/bola-concierge';
+import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { Microfone } from '../../shared/ui/microfone/microfone';
 import { salutationAt } from './salutation';
@@ -22,7 +25,7 @@ const SALUTATION_MS = 60_000;
  */
 @Component({
   selector: 'app-concierge-page',
-  imports: [IonContent, BolaConcierge, Microfone],
+  imports: [IonContent, BolaConcierge, ConciergePresenca, Microfone],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'concierge-page' },
   template: `
@@ -58,8 +61,9 @@ const SALUTATION_MS = 60_000;
               </p>
             }
           </div>
-        } @else if (catalog.error(); as error) {
-          <p class="page__empty">{{ error }}</p>
+        } @else {
+          <app-concierge-presenca class="concierge-page__ball concierge-page__ball--waiting cc-motion cc-motion--speech" ownNight [state]="conci.state()" />
+          <p class="page__empty concierge-page__waiting" role="status">{{ catalog.error() ?? 'Abrindo o catálogo' }}</p>
         }
         <div class="concierge-page__mic">
           <div class="concierge-page__speak">
@@ -103,6 +107,21 @@ export class ConciergePage {
 
   /** Com "reduzir movimento", a bola fica na frase: os dados do prato já estão todos do lado de fora. */
   protected readonly phase = computed((): BallPhase => (this.tick() % 2 === 1 && !this.still ? 'facts' : 'phrase'));
+
+  protected readonly conci = inject(ConciergeFacade);
+  /** O que o Conci faz aqui, por enquanto: procura enquanto o catálogo não chega. O raciocínio (Fase 4) entra por `conci.follow`. */
+  private readonly steps = toObservable(
+    computed((): ConciergeState => {
+      const { status } = this.catalog.state();
+      if (status === 'loading') return 'searching';
+      return status === 'error' ? 'empty' : 'resting';
+    }),
+  );
+
+  /** O Ionic chama a cada vez que a tela entra. */
+  ionViewWillEnter(): void {
+    this.conci.follow(this.steps);
+  }
 
   /** Tocar na bola abre o detalhe do prato. */
   protected openDish(id: string): void {
