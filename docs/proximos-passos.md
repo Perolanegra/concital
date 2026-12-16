@@ -17,7 +17,9 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
     BolaConcierge, MenuLosango e Microfone (com o pulso; tocar ainda só avisa que a voz vem depois).
   - **Telas:**
     - Concierge: a bola com os carros-chefes, num ciclo de 9 s, os dados do prato e o microfone;
-    - Explorar: os pratos e os lugares;
+    - Busca (`/buscar`, a lupa do menu): ver "Busca", abaixo;
+    - Explorar: os pratos e os lugares, aberto pela busca (saiu do menu);
+    - Lista (`/lista/:id`): os pratos de uma lista curada;
     - Salvos: só o texto de vazio. Perfil: entrar e sair.
   - **Contexto `catalog`** (`src/app/catalog/`, DDD lite):
     - `domain/`: entidades imutáveis com factories (`Dish.create`…) e a porta `CatalogRepository`, que
@@ -119,6 +121,24 @@ só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `
 - **Juntar cadastros duplicados** sem perder os relatos, e uma tela de moderação no lugar do SQL.
 - **Conta:** confirmar o e-mail e recuperar a senha.
 
+## Busca (feita em 2026-12-15, a partir de `docs/todo-list.md`)
+
+A bola convida; ao tocar no campo ela some, o campo sobe para o topo e a busca toma a tela, com os resultados a cada
+letra. Procura em pratos, lugares, listas e relatos, por trecho, sem acento nem maiúscula e com as palavras em qualquer
+ordem ("lambreta piaui"). Digitar um bairro traz os pratos e os lugares dele.
+
+Escolhas feitas para o que estava em aberto, fáceis de mudar:
+
+- **Roda no app,** sobre o catálogo já carregado (`catalog/domain/search.ts`): responde na hora e funciona sem a API.
+  Quando o catálogo não couber mais numa resposta só, passa para a API.
+- **O Explorar saiu do menu** e abre pela busca, em "Ver todos os pratos e lugares".
+- **O teclado não abre sozinho,** para a bola aparecer primeiro.
+- **Sem resultado,** a tela convida a contar como foi.
+- **"Para começar, tente"** mostra só nomes de prato e bairros que se repetem no catálogo.
+- **O botão de buscar do teclado** abre o primeiro resultado, que aparece marcado.
+
+Falta: uma tela do bairro, e o contraste da segunda linha dentro da bola (a pendência da bola).
+
 ## Pendências de design
 
 - **Contraste do texto pequeno dentro da bola:** em branco sobre o degradê atual fica perto de 3:1; o mínimo é
@@ -129,7 +149,7 @@ só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `
 - **Detalhe do prato e relatos** redesenhados na direção nova. O desenho antigo está em
   `docs/design-system/telas/`.
 - **A bola nas outras telas:** os tamanhos de 120 px e 44 px são proposta, sem tela desenhada.
-- **Telas que faltam:** microfone em ação, Explorar, Salvos, Perfil e onboarding.
+- **Telas que faltam:** microfone em ação, Salvos, Perfil e onboarding.
 - **Marca:** logo e símbolo, padrão das fotos dos pratos, e as fontes como arquivos em vez do Google Fonts.
 
 ## Bloqueios

@@ -13,7 +13,7 @@ O menu principal. Em repouso, só um losango em `destaque` no pé da tela, com u
 4. O "Novo relato" fica em foco: o véu `veil` cobre a tela, o halo `shadow-foco` acende em volta dele e sobe o balão de dica ("Novo relato / Toque para contar como foi").
 5. Depois de uns 3 s o foco se solta sozinho; o menu continua aberto, em repouso.
 
-**A barra.** Fundo `surface-raised`, cantos `radius-3xl`, sombra `shadow-float`, 54 px de altura, a 24 px das laterais. Quatro itens de 48 px (`size-toque`), só ícone, cada um com `aria-label`: Concierge e Explorar à esquerda, Salvos e Perfil à direita, com o losango no vão do meio. Ícones em `ink`; o item atual em `destaque` sobre `tint-destaque`.
+**A barra.** Fundo `surface-raised`, cantos `radius-3xl`, sombra `shadow-float`, 54 px de altura, a 24 px das laterais. Quatro itens de 48 px (`size-toque`), só ícone, cada um com `aria-label`: Concierge e Buscar à esquerda, Salvos e Perfil à direita, com o losango no vão do meio. Ícones em `ink`; o item atual em `destaque` sobre `tint-destaque`.
 
 **Ao fechar.** Tocar fora recolhe a barra; depois o losango gira no sentido horário e os talheres voltam ao X.
 

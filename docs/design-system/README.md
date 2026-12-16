@@ -22,7 +22,7 @@ Esta versão reflete a direção nova da tela inicial: tema claro Milho com dend
 - **O concierge tem um corpo: a bola.** Onde ele sugere, fala, ouve ou pensa, a bola aparece. Na tela inicial ela é grande e diz o prato e o lugar; nas outras telas pode ser média ou pequena.
 - **Toda interação com o concierge mostra a bola de algum jeito.** O tamanho muda com o peso do momento. O que não muda: é redonda, sem contorno, tem a sombra da cor do dendê e o fundo dela está sempre se mexendo.
 - **O fundo da bola é provisório.** Hoje é um degradê de dendê que passa por cobre e açafrão, com faixas de luz girando e um reflexo fino. Ele pode mudar depois sem mexer no resto: mora nos tokens `bola-*` e em três classes do componente BolaConcierge. A ideia fica; o desenho do fundo, não necessariamente.
-- **Tamanhos:** `size-bola-hero` (236 px) na tela inicial; `size-bola-media` (120 px) e `size-bola-pequena` (44 px) são propostas para as próximas telas.
+- **Tamanhos:** `size-bola-hero` (236 px) na tela inicial; `size-bola-busca` (300 px) na de busca; `size-bola-media` (120 px) e `size-bola-pequena` (44 px) são propostas para as próximas telas.
 
 ## Fundamentos visuais
 
@@ -100,5 +100,5 @@ O primeiro ícone próprio é o do menu: um garfo de três dentes e uma faca de 
 - **Detalhe do prato e relatos** redesenhados no tema novo; hoje só os componentes trocaram de cor.
 - Logo e símbolo.
 - Fotos dos pratos: padrão de enquadramento e luz.
-- Telas: microfone em ação, Explorar, Salvos, Perfil e onboarding.
+- Telas: microfone em ação, Salvos, Perfil e onboarding.
 - Nunito, Montserrat e Plus Jakarta Sans como arquivos, em vez do Google Fonts.
