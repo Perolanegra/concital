@@ -5,13 +5,17 @@ import { neighborhoodOf, neighborhoodsOf } from './neighborhood';
 import type { Place } from './place';
 import type { Report } from './report';
 
-/** O que a busca acha. Cada tipo tem a própria tela. */
-export type SearchResult =
-  | ({ readonly kind: 'dish' } & DishAtPlace)
-  | { readonly kind: 'place'; readonly place: Place }
-  | { readonly kind: 'list'; readonly list: DishList }
+interface Found {
+  readonly dish: DishAtPlace;
+  readonly place: { readonly place: Place };
+  readonly list: { readonly list: DishList };
   /** dish é null quando o relato é só do lugar. */
-  | { readonly kind: 'report'; readonly report: Report; readonly dish: DishAtPlace['dish'] | null; readonly place: Place };
+  readonly report: { readonly report: Report; readonly dish: DishAtPlace['dish'] | null; readonly place: Place };
+}
+
+export type SearchKind = keyof Found;
+/** O que a busca acha. Cada tipo tem a própria tela. */
+export type SearchResult<K extends SearchKind = SearchKind> = { [P in K]: { readonly kind: P } & Found[P] }[K];
 
 interface Candidate {
   readonly result: SearchResult;

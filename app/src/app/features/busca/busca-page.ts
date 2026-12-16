@@ -1,26 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular/ion-content';
-import { NavController } from '@ionic/angular/nav-controller';
 import { EMPTY, fromEvent, map } from 'rxjs';
-import { CatalogFacade } from '../../catalog/application/catalog.facade';
-import type { SearchResult } from '../../catalog/domain/search';
-import { ConciergeFacade } from '../../concierge/application/concierge.facade';
-import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { FullScreen } from '../../layout/full-screen';
 import { BolaFundo } from '../../shared/ui/bola-fundo/bola-fundo';
 import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
-import { type SearchRow, toRow } from './search-row';
-
-const ICONS: Readonly<Record<SearchResult['kind'], string>> = {
-  dish: 'M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7M10 7h4',
-  place: 'M12 21s6.5-5.7 6.5-11a6.5 6.5 0 0 0-13 0c0 5.3 6.5 11 6.5 11zM12 7.8a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4',
-  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
-  report: 'M4 5h16v12h-9l-5 4v-4H4z',
-};
-const MAX_ROWS = 30;
-const MAX_TERMS = 3;
+import { SearchFacade } from './search.facade';
 
 const visibleHeight = (): number => window.visualViewport?.height ?? window.innerHeight;
 
@@ -32,6 +18,7 @@ const visibleHeight = (): number => window.visualViewport?.height ?? window.inne
   selector: 'app-busca-page',
   imports: [RouterLink, IonContent, BolaFundo, ConciergePresenca],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [SearchFacade],
   host: { class: 'busca-page', '[class.busca-page--active]': 'active()', '[style.--visible-height.px]': 'visibleHeight()' },
   template: `
     <ion-content [scrollY]="!active()">
@@ -58,39 +45,39 @@ const visibleHeight = (): number => window.visualViewport?.height ?? window.inne
               maxlength="80"
               aria-label="Pesquisar no app"
               placeholder="Pesquise para encontrar no app"
-              [value]="query()"
+              [value]="search.query()"
               (focus)="active.set(true)"
               (blur)="leaveIfEmpty()"
-              (input)="query.set(field.value)"
-              (keydown.enter)="openFirst()"
+              (input)="search.query.set(field.value)"
+              (keydown.enter)="search.openFirst()"
               (keydown.escape)="close()"
             />
-            @if (searching()) {
+            @if (search.searching()) {
               <button type="button" class="busca-page__clear" aria-label="Limpar a busca" (mousedown)="$event.preventDefault()" (click)="clear()">
                 <svg class="busca-page__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             }
           </div>
 
-          @if (!searching()) {
+          @if (!search.searching()) {
             <div class="busca-page__start" (mousedown)="$event.preventDefault()">
-              @if (terms().length) {
+              @if (search.terms().length) {
                 <p class="busca-page__hint" id="busca-comecar">Para começar, tente</p>
                 <ul class="busca-page__terms" aria-labelledby="busca-comecar">
-                  @for (term of terms(); track term) {
+                  @for (term of search.terms(); track term) {
                     <li><button type="button" class="busca-page__term" (click)="start(term)">{{ term }}</button></li>
                   }
                 </ul>
               }
               <a class="busca-page__all" routerLink="/explorar">Ver todos os pratos e lugares</a>
             </div>
-          } @else if (rows().length) {
+          } @else if (search.rows().length) {
             <ul class="busca-page__results" aria-label="Resultados" animate.enter="busca-page__results--entering">
-              @for (row of rows(); track row.key) {
+              @for (row of search.rows(); track row.key) {
                 <li>
                   <a class="busca-page__row" [routerLink]="row.path" [queryParams]="row.params" (mousedown)="$event.preventDefault()">
                     <span class="busca-page__kind">
-                      <svg class="busca-page__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons[row.kind]" /></svg>
+                      <svg class="busca-page__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="row.icon" /></svg>
                     </span>
                     <span class="busca-page__texts">
                       <span class="busca-page__name">
@@ -111,18 +98,18 @@ const visibleHeight = (): number => window.visualViewport?.height ?? window.inne
             </ul>
           } @else {
             <div class="busca-page__none" (mousedown)="$event.preventDefault()">
-              <app-concierge-presenca class="busca-page__answer" ownNight [state]="conci.state()" />
-              @if (catalog.state().status === 'ready') {
-                <p class="busca-page__none-title">Nada com “{{ query().trim() }}” por aqui ainda</p>
+              <app-concierge-presenca class="busca-page__answer" ownNight [state]="search.conciState()" />
+              @if (search.waiting(); as message) {
+                <p class="busca-page__none-text">{{ message }}</p>
+              } @else {
+                <p class="busca-page__none-title">Nada com “{{ search.query().trim() }}” por aqui ainda</p>
                 <p class="busca-page__none-text">Foi a algum lugar assim? Seu relato coloca ele no catálogo.</p>
                 <a class="busca-page__all" routerLink="/relato">Contar como foi</a>
                 <a class="busca-page__all" routerLink="/explorar">Ver todos os pratos e lugares</a>
-              } @else {
-                <p class="busca-page__none-text">{{ catalog.error() ?? 'Carregando o catálogo' }}</p>
               }
             </div>
           }
-          <p class="busca-page__count" role="status">{{ count() }}</p>
+          <p class="busca-page__count" role="status">{{ search.count() }}</p>
         </div>
       </div>
     </ion-content>
@@ -130,42 +117,14 @@ const visibleHeight = (): number => window.visualViewport?.height ?? window.inne
   styleUrls: ['../page.scss', './busca-page.scss'],
 })
 export class BuscaPage {
-  protected readonly catalog = inject(CatalogFacade);
-  private readonly nav = inject(NavController);
+  protected readonly search = inject(SearchFacade);
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
-
   /** A busca tomou a tela: o menu some junto. */
   protected readonly active = inject(FullScreen).on;
-  protected readonly query = signal('');
-  protected readonly icons = ICONS;
 
   /** A altura que o teclado deixa livre: no iPhone ele cobre a página sem mudar o tamanho dela. */
   protected readonly visibleHeight = toSignal(window.visualViewport ? fromEvent(window.visualViewport, 'resize').pipe(map(visibleHeight)) : EMPTY, {
     initialValue: visibleHeight(),
-  });
-
-  protected readonly searching = computed(() => this.query().trim() !== '');
-  protected readonly terms = computed(() => this.catalog.popularTerms(MAX_TERMS));
-  protected readonly rows = computed((): readonly SearchRow[] =>
-    this.catalog
-      .search(this.query())
-      .slice(0, MAX_ROWS)
-      .map((result) => toRow(result, this.query(), this.catalog)),
-  );
-  protected readonly conci = inject(ConciergeFacade);
-  /** O que o Conci faz aqui: ouve enquanto a pessoa digita, e diz quando não achou nada. */
-  private readonly steps = toObservable(
-    computed((): ConciergeState => {
-      if (!this.searching()) return 'resting';
-      if (this.rows().length) return 'listening';
-      return this.catalog.state().status === 'loading' ? 'searching' : 'empty';
-    }),
-  );
-  /** Dito pelo leitor de tela a cada busca. */
-  protected readonly count = computed(() => {
-    if (!this.searching()) return '';
-    const n = this.rows().length;
-    return n === 1 ? '1 resultado' : `${n} resultados`;
   });
 
   constructor() {
@@ -174,34 +133,28 @@ export class BuscaPage {
 
   /** O Ionic chama a cada vez que a tela entra. */
   ionViewWillEnter(): void {
-    this.conci.follow(this.steps);
+    this.search.enter();
   }
 
   protected leaveIfEmpty(): void {
-    if (!this.searching()) this.close();
+    if (!this.search.searching()) this.close();
   }
 
   /** O X limpa e continua no campo, para procurar outra coisa. */
   protected clear(): void {
-    this.query.set('');
+    this.search.query.set('');
     this.field().nativeElement.focus();
   }
 
   protected close(): void {
-    this.query.set('');
+    this.search.query.set('');
     this.active.set(false);
     this.field().nativeElement.blur();
   }
 
   /** Um dos termos de "Para começar". */
   protected start(term: string): void {
-    this.query.set(term);
+    this.search.query.set(term);
     this.active.set(true);
-  }
-
-  /** O botão de buscar do teclado abre o primeiro resultado, que aparece marcado. */
-  protected openFirst(): void {
-    const first = this.rows()[0];
-    if (first) void this.nav.navigateForward([...first.path], { queryParams: first.params });
   }
 }
