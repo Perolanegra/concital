@@ -8,7 +8,7 @@ corpo dele, com o estado, e o que flutua em volta. Dentro da bola, a fala vem em
 botões aos campos.
 
 **O corpo acompanha o estado** ([ConciergePresenca](../ConciergePresenca/README.md)). A fala só aparece em duas formas: no
-sol, em `on-bola`; no anel de fogo, em `ink` sobre o miolo claro, e o anel cresce para ela caber. Nas outras, ela fica só
+sol, em `on-bola`; no anel de fogo, em `ink` sobre o miolo creme, e o anel cresce para ela caber. Nas outras, ela fica só
 para o leitor de tela, e o card diz o que está acontecendo.
 
 **Tudo o que ele diz é digitado** letra a letra, 32 ms cada (`TextoDigitado`). O texto inteiro já ocupa o lugar dele,
