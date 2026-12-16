@@ -1,0 +1,174 @@
+@use './forma' as *;
+
+// Bloco cc-forma-universo (BEM). As medidas do desenho são para uma bola de 230 px. No original a largura e a altura
+// animavam; aqui é a escala. O ciclo é de 4 s: estrela até 40%, buraco negro de 50% a 90%.
+$ciclo: 4s;
+
+@function u($px) {
+  @return calc($px / 2.3 * 1cqw);
+}
+
+:host {
+  @include forma;
+}
+
+.cc-forma-universo {
+  &__orbita {
+    --volta: 360deg;
+    --planeta: var(--planeta-areia);
+    @include no-centro(u(120));
+    border: 1px solid var(--astro-orbita);
+    animation: cc-forma-universo-orbita $ciclo infinite;
+
+    &::after {
+      content: '';
+      @include no-centro(u(10));
+      top: u(-5);
+      background: var(--planeta);
+    }
+  }
+
+  &__orbita--meio {
+    --volta: 250deg;
+    --planeta: var(--planeta-mar);
+    @include no-centro(u(170));
+  }
+
+  &__orbita--fora {
+    --volta: 170deg;
+    --planeta: var(--planeta-barro);
+    @include no-centro(u(220));
+  }
+
+  &__estrela {
+    @include no-centro(u(50));
+    background: var(--astro-estrela);
+    animation: cc-forma-universo-estrela $ciclo infinite;
+  }
+
+  &__sombra {
+    @include no-centro(u(50), u(20));
+    margin-top: u(34);
+    background: var(--astro-estrela);
+    filter: blur(u(5));
+    opacity: 0.1;
+    animation: cc-forma-universo-sombra $ciclo infinite;
+  }
+
+  &__buraco {
+    position: absolute;
+    inset: 0;
+    transform: scale(0);
+    animation: cc-forma-universo-buraco $ciclo infinite;
+  }
+
+  &__vazio {
+    @include no-centro(u(60));
+    border: u(5) solid var(--astro-estrela);
+    background: var(--astro-vazio);
+  }
+
+  // O disco de luz, deitado, passa por trás (a metade de cima) e pela frente (a de baixo). É scaleY, e não rotateX: com
+  // clip-path dentro de algo que parte da escala 0, o Chrome não desenhava o disco em 3D.
+  &__disco {
+    @include no-centro(u(124));
+    border: u(18) solid var(--astro-estrela);
+    clip-path: inset(50% 0 0 0);
+    transform: scaleY(0.34);
+  }
+
+  &__disco--atras {
+    clip-path: inset(0 0 50% 0);
+    transform: scaleY(0.57);
+  }
+
+  &__cometa {
+    @include no-centro(u(10));
+    margin: u(-45) 0 0 u(-45);
+    background: var(--astro-luz);
+    opacity: 0;
+    animation: cc-forma-universo-cometa $ciclo infinite;
+  }
+}
+
+@keyframes cc-forma-universo-orbita {
+  0% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: rotate(var(--volta)) scale(1);
+  }
+  50%,
+  90% {
+    transform: rotate(var(--volta)) scale(0);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes cc-forma-universo-estrela {
+  0%,
+  20%,
+  40% {
+    transform: none;
+  }
+  10%,
+  30% {
+    transform: translateY(20%);
+  }
+  50%,
+  90% {
+    transform: scale(0);
+  }
+}
+
+@keyframes cc-forma-universo-sombra {
+  10%,
+  30% {
+    opacity: 0.4;
+  }
+  20%,
+  40% {
+    opacity: 0.1;
+  }
+  50%,
+  90% {
+    opacity: 0;
+  }
+}
+
+@keyframes cc-forma-universo-buraco {
+  0%,
+  40%,
+  100% {
+    transform: scale(0);
+  }
+  50%,
+  90% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cc-forma-universo-cometa {
+  0%,
+  50% {
+    transform: none;
+    opacity: 0;
+  }
+  58% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate(1000%, 400%);
+    opacity: 1;
+  }
+  90% {
+    transform: translate(-100%, 700%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-100%, 700%);
+    opacity: 0;
+  }
+}

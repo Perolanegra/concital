@@ -1,0 +1,92 @@
+@use './forma' as *;
+
+// Bloco cc-forma-solzinho (BEM). Tudo anda aos saltos (steps), como num jogo antigo. Triste, ele não pula.
+:host {
+  @include forma;
+}
+
+.cc-forma-solzinho {
+  &__corpo {
+    position: absolute;
+    inset: 6%;
+    overflow: visible;
+    animation: cc-forma-solzinho-pulo 1s steps(1) infinite;
+  }
+
+  &__sombra {
+    @include no-centro(46cqw, 7cqw);
+    top: 91%;
+    background: var(--astro-vazio);
+    opacity: 0.5;
+    animation: cc-forma-solzinho-sombra 1s steps(1) infinite;
+  }
+
+  &__luz {
+    fill: var(--dende-fill);
+  }
+
+  &__lado {
+    fill: var(--bola-halo);
+  }
+
+  &__raio {
+    fill: var(--bola-aro);
+    animation: cc-forma-solzinho-raio 1s steps(1) infinite;
+  }
+
+  &__raio--diagonal {
+    animation-delay: -500ms;
+  }
+
+  &__olho {
+    fill: var(--astro-luz);
+  }
+
+  &__pupila,
+  &__traco {
+    fill: var(--ink);
+  }
+
+  // Olha para um lado e para o outro, procurando.
+  &__pupila {
+    animation: cc-forma-solzinho-olhar 3s steps(1) infinite;
+  }
+
+  &__pergunta {
+    fill: var(--astro-luz);
+    animation: cc-forma-solzinho-raio 2s steps(1) infinite;
+  }
+}
+
+:host(.cc-forma-solzinho--sad) .cc-forma-solzinho__corpo,
+:host(.cc-forma-solzinho--sad) .cc-forma-solzinho__sombra {
+  animation: none;
+}
+
+@keyframes cc-forma-solzinho-pulo {
+  50% {
+    transform: translateY(-4%);
+  }
+}
+
+@keyframes cc-forma-solzinho-sombra {
+  50% {
+    transform: scale(0.84);
+    opacity: 0.35;
+  }
+}
+
+@keyframes cc-forma-solzinho-raio {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes cc-forma-solzinho-olhar {
+  40% {
+    transform: translateX(1px);
+  }
+  80% {
+    transform: none;
+  }
+}

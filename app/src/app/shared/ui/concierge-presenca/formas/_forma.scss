@@ -1,0 +1,19 @@
+// O que toda forma do concierge tem em comum: ocupa a bola inteira e mede tudo pela largura dela (cqw).
+@mixin forma {
+  position: absolute;
+  inset: 0;
+  display: block;
+  container-type: size;
+  pointer-events: none;
+}
+
+// Centraliza no meio da bola sem usar transform, que fica livre para a animação.
+@mixin no-centro($largura, $altura: $largura) {
+  position: absolute;
+  top: calc(50% - #{$altura} / 2);
+  left: calc(50% - #{$largura} / 2);
+  box-sizing: border-box;
+  width: $largura;
+  height: $altura;
+  border-radius: 50%;
+}
