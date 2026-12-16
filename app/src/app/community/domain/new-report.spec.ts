@@ -10,11 +10,12 @@ const valid: NewReportProps = {
 };
 
 describe('NewReport', () => {
-  it('guarda o preço em centavos e o bairro só de lugar novo', () => {
+  it('guarda o preço em centavos e o bairro, em lugar novo ou conhecido', () => {
     const report = NewReport.create(valid);
     expect(report.priceCents).toBe(5990);
     expect(report.neighborhood).toBe('Ribeira');
-    expect(NewReport.create({ ...valid, place: { kind: 'known', id: 'piaui' } }).neighborhood).toBeNull();
+    expect(NewReport.create({ ...valid, place: { kind: 'known', id: 'piaui' } }).neighborhood).toBe('Ribeira');
+    expect(NewReport.create({ ...valid, neighborhood: ' ' }).neighborhood).toBeNull();
   });
 
   it('sem prato, é um relato do lugar, sem preço', () => {

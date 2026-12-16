@@ -1,6 +1,9 @@
+import { plainText } from '../../shared/plain-text';
 import type { Dish } from './dish';
 import type { DishList } from './dish-list';
+import { neighborhoodsOf } from './neighborhood';
 import type { Place } from './place';
+import type { Report } from './report';
 import { type SearchResult, searchCatalog } from './search';
 
 /** Um prato com o lugar dele: a unidade do Concital. */
@@ -51,6 +54,11 @@ export class Catalog {
     return this.items.flatMap((i) => (i.place.id === placeId ? [i.dish] : []));
   }
 
+  /** Todos os relatos feitos num lugar, com ou sem prato. */
+  reportsAt(place: Place): readonly Report[] {
+    return [...place.reports, ...this.dishesOf(place.id).flatMap((d) => d.reports)];
+  }
+
   findList(listId: string): DishList | null {
     return this.lists.find((l) => l.id === listId) ?? null;
   }
@@ -67,14 +75,18 @@ export class Catalog {
 
   /** O que mais se repete, entre nomes de prato e bairros: um começo para quem ainda não sabe o que procurar. */
   popularTerms(limit: number): readonly string[] {
-    const terms = this.items.flatMap(({ dish, place }) => [dish.name, ...(place.neighborhood ? [place.neighborhood] : [])]);
-    const counts = new Map<string, number>();
-    for (const term of terms) counts.set(term, (counts.get(term) ?? 0) + 1);
-    return [...counts]
-      .filter(([, count]) => count > 1)
-      .sort(([, a], [, b]) => b - a)
+    const terms = this.items.flatMap(({ dish, place }) => [dish.name, ...neighborhoodsOf(place, dish.reports)]);
+    const counts = new Map<string, { term: string; count: number }>();
+    for (const term of terms) {
+      const key = plainText(term);
+      const seen = counts.get(key);
+      counts.set(key, { term: seen?.term ?? term, count: (seen?.count ?? 0) + 1 });
+    }
+    return [...counts.values()]
+      .filter(({ count }) => count > 1)
+      .sort((a, b) => b.count - a.count)
       .slice(0, limit)
-      .map(([term]) => term);
+      .map(({ term }) => term);
   }
 
   /** Um prato com o lugar dele, pelo id do prato. */
