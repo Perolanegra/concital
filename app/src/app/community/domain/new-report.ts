@@ -22,7 +22,7 @@ export interface NewReportProps {
 }
 
 /** As perguntas do relato, na ordem em que são feitas. */
-export const REPORT_STEPS = ['place', 'experience', 'story', 'rating'] as const;
+export const REPORT_STEPS = ['place', 'neighborhood', 'experience', 'story', 'rating'] as const;
 export type ReportStep = (typeof REPORT_STEPS)[number];
 
 /** O que falta responder numa pergunta, dito para a pessoa; null quando está tudo certo. */
@@ -30,6 +30,8 @@ export function problemIn(step: ReportStep, props: NewReportProps): string | nul
   switch (step) {
     case 'place':
       return props.place ? null : 'Diga em que lugar foi.';
+    case 'neighborhood':
+      return null;
     case 'experience':
       if (!props.experience) return 'Escolha o tipo da experiência.';
       if (props.experience !== 'food') return null;
