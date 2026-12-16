@@ -1,0 +1,103 @@
+// Bloco lab-concierge (BEM): o concierge em cima, o que ele diz, e os botões que o põem em cada estado.
+// De noite, os textos passam para as cores de sobre o escuro; as variáveis trocam num lugar só.
+:host {
+  --text: var(--ink);
+  --text-muted: var(--ink-muted);
+  --option: var(--glass);
+  --ring: var(--focus);
+}
+
+:host(.lab-concierge--night) {
+  --text: var(--on-ink);
+  --text-muted: var(--on-ink-muted);
+  --option: color-mix(in srgb, var(--on-ink) 14%, transparent);
+  --ring: var(--on-ink);
+}
+
+.lab-concierge {
+  &__body {
+    align-items: center;
+  }
+
+  // O brilho e as estrelas passam da bola.
+  &__presence {
+    --bola: clamp(180px, 28svh, var(--size-bola-hero));
+    margin-block: var(--space-8) var(--space-6);
+  }
+
+  &__speech,
+  &__group {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__speech {
+    text-align: center;
+  }
+
+  &__group {
+    align-self: stretch;
+  }
+
+  &__state,
+  &__line,
+  &__label,
+  &__hint {
+    margin: 0;
+  }
+
+  &__state {
+    color: var(--text);
+    font: var(--text-title);
+  }
+
+  &__line {
+    color: var(--text-muted);
+    font: var(--text-body);
+  }
+
+  &__label {
+    color: var(--text-muted);
+    font: var(--text-section);
+  }
+
+  &__hint {
+    color: var(--text-muted);
+    font: var(--text-hint);
+  }
+
+  // Uma fileira que rola de lado, até a beira da tela: o concierge continua à vista ao trocar de estado.
+  &__options {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline: calc(var(--space-6) * -1);
+    padding: var(--space-1) var(--space-6);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  &__option {
+    flex: none;
+    min-height: var(--size-toque);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--option);
+    color: var(--text);
+    font: 600 13px/18px var(--font-sans);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  &__option[aria-pressed='true'] {
+    background: var(--dende-fill);
+    color: var(--ink);
+  }
+
+  &__option:focus-visible {
+    outline-color: var(--ring);
+  }
+}

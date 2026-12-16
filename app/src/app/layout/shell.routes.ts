@@ -28,6 +28,12 @@ export const SHELL_ROUTES: Routes = [
         loadComponent: () => import('../features/relato/novo-relato-page').then((m) => m.NovoRelatoPage),
       },
       { path: 'entrar', data: { nav: false }, loadComponent: () => import('../features/entrar/entrar-page').then((m) => m.EntrarPage) },
+      // Tela de testes dos estados do concierge: só pelo endereço, sem link no app.
+      {
+        path: 'lab/concierge',
+        data: { nav: false },
+        loadComponent: () => import('../features/lab-concierge/lab-concierge-page').then((m) => m.LabConciergePage),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'concierge' },
     ],
   },
