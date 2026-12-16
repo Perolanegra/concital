@@ -4,6 +4,10 @@ O padrão das operações do app (contar como foi e as próximas): o concierge c
 
 **A bola** fica no alto, centralizada, com 236 px (encolhe até 180 px em telas baixas), e a pergunta dentro dela é o título da tela, em `title` e `on-bola`. Só a pergunta: texto pequeno não vai na bola.
 
+**O corpo acompanha o estado** ([ConciergePresenca](../ConciergePresenca/README.md)). A fala só aparece em duas formas: no
+sol, em `on-bola`; no anel de fogo, em `ink` sobre o miolo claro, e o anel cresce 28% para ela caber. Nas outras, ela fica só
+para o leitor de tela, e o conteúdo embaixo diz o que está acontecendo.
+
 **A ordem de chegada** (classes `cc-motion` do app, 80 ms entre um elemento e outro):
 
 1. a bola desce e cresce até o lugar (`--ball`);
