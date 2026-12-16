@@ -9,6 +9,18 @@ export const QUESTIONS: Readonly<Record<ReportStep, string>> = {
   rating: 'Agora é hora de avaliar',
 };
 
+/** Como ele abre a conversa, com o nome de quem já entrou. */
+export const OPENING = { named: 'Oi, {name}.\nQual é o relato de hoje?', plain: 'Oi.\nQual é o relato de hoje?' } as const;
+
+/** O que ele diz ao receber cada resposta, antes da próxima pergunta. Serve para experiência boa e ruim. */
+export const REACTIONS: Readonly<Record<ReportStep, string>> = {
+  place: 'Legal. Quero saber.',
+  neighborhood: 'Certo.',
+  experience: 'Anotei.',
+  story: 'Obrigado por contar.',
+  rating: '',
+};
+
 export interface ExperienceOption {
   readonly kind: ExperienceKind;
   readonly label: string;

@@ -2,6 +2,42 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 // Bloco novo-relato-page (BEM): o que é só desta tela; os campos vêm de form.scss.
 .novo-relato-page {
+  // Na abertura, o Conci desce para o meio da tela e cresce; o botão desce junto. Ao começar, tudo sobe para o lugar.
+  &__ball,
+  &__answer {
+    transition: transform 560ms $ease;
+  }
+
+  // A fala espera o corpo dele aparecer.
+  &__stage--opening {
+    --speech-delay: 560ms;
+  }
+
+  &__stage--opening &__ball {
+    transform: translateY(14svh) scale(1.25);
+  }
+
+  &__stage--opening &__answer {
+    transform: translateY(calc(14svh + var(--stage-ball) * 0.25 + var(--space-4)));
+  }
+
+  // Ao reagir, ele chega mais perto.
+  &__stage--reacting &__ball {
+    transform: translateY(5svh) scale(1.18);
+  }
+
+  // Fora do fluxo, para o primeiro campo não empurrá-lo enquanto ele some.
+  &__start {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+  }
+
+  // O campo flutua sobre a tela.
+  &__step {
+    filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--ink) 12%, transparent));
+  }
+
   &__notice {
     margin: 0;
     padding: var(--space-3) var(--space-4);
@@ -67,6 +103,12 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     overflow: hidden;
     border-radius: var(--radius-pill);
     background: var(--soft);
+    opacity: 0;
+    transition: opacity 320ms $ease;
+  }
+
+  &__progress--on {
+    opacity: 1;
   }
 
   &__progress-bar {

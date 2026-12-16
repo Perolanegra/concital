@@ -82,6 +82,8 @@ import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
       outline: none; // recebe o foco só para ser anunciado
       font: var(--text-title);
       text-wrap: balance;
+      white-space: pre-line;
+      animation-delay: var(--speech-delay, 0ms);
     }
   `,
 })

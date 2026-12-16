@@ -26,7 +26,7 @@ const catalog = toCatalog({
   lists: [],
 });
 
-function setup(query: Record<string, string>, results: (PublishResult | Observable<PublishResult>)[] = [], canGoBack = true) {
+function setup(query: Record<string, string>, results: (PublishResult | Observable<PublishResult>)[] = [], canGoBack = true, started = true) {
   const sent: { report: NewReport; confirmed: boolean }[] = [];
   const pop = vi.fn().mockResolvedValue(canGoBack);
   const navigateBack = vi.fn().mockResolvedValue(true);
@@ -38,7 +38,7 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
       { provide: REDUCED_MOTION, useValue: false },
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
       { provide: NavController, useValue: { pop, navigateBack } },
-      { provide: IdentityFacade, useValue: { available: true } },
+      { provide: IdentityFacade, useValue: { available: true, user: signal({ id: 'u1', name: 'Igor Souza' }) } },
       {
         provide: CatalogFacade,
         useValue: { places: signal(catalog.places), find: (id: string) => catalog.find(id), findPlace: (id: string) => catalog.findPlace(id), dishesOf: (id: string) => catalog.dishesOf(id) },
@@ -72,6 +72,9 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
     if (!button) throw new Error(`sem o botão ${text}`);
     button.click();
     fixture.detectChanges();
+    // A reação dele, antes da próxima pergunta.
+    vi.advanceTimersByTime(1200);
+    fixture.detectChanges();
   };
   const rate = (n: number): void => {
     el.querySelectorAll('.cc-nota__input')[n - 1]?.dispatchEvent(new Event('change'));
@@ -93,6 +96,7 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
     el.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     fixture.detectChanges();
   };
+  if (started) click('Começar');
   const title = (): string => el.querySelector('h1')?.textContent ?? '';
   return { fixture, el, sent, pop, navigateBack, type, click, rate, choose, title, back, enter, hasButton, conci: TestBed.inject(ConciergeFacade).state };
 }
@@ -108,9 +112,7 @@ describe('NovoRelatoPage', () => {
     type('relato-lugar', 'boteco franca');
     click('Boteco do França');
     click('Avançar');
-    expect(title()).toBe('Em que bairro?');
-    type('relato-bairro', 'Ribeira');
-    click('Avançar');
+    expect(title()).toBe('Que tipo de experiência foi?'); // o bairro, o catálogo já sabe
     expect(el.querySelector('#relato-prato')).toBeNull();
     choose('food');
     type('relato-prato', 'arroz');
@@ -124,7 +126,7 @@ describe('NovoRelatoPage', () => {
     click('Finalizar relato');
     expect(sent[0]?.report).toMatchObject({
       place: { kind: 'known', id: 'franca' },
-      neighborhood: 'Ribeira',
+      neighborhood: null,
       experience: 'food',
       dish: { kind: 'known', id: 'arroz' },
       priceCents: 5990,
@@ -138,6 +140,27 @@ describe('NovoRelatoPage', () => {
     expect(navigateBack).not.toHaveBeenCalled();
   });
 
+  it('abre com o Conci cumprimentando, e o campo só vem depois de começar', () => {
+    const { el, title, click } = setup({}, [], true, false);
+    expect(title()).toBe('Oi, Igor.\nQual é o relato de hoje?');
+    expect(el.querySelector('input')).toBeNull();
+    click('Começar');
+    expect(title()).toBe('Me conta: onde foi?');
+    expect(el.querySelector('#relato-lugar')).not.toBeNull();
+  });
+
+  it('reage à resposta antes da próxima pergunta, sem campo na tela', () => {
+    const { el, fixture, type, enter, title, conci } = setup({});
+    type('relato-lugar', 'Mar de Dentro');
+    enter();
+    expect(title()).toBe('Legal. Quero saber.');
+    expect(conci()).toBe('answering');
+    expect(el.querySelector('input')).toBeNull();
+    vi.advanceTimersByTime(1200);
+    fixture.detectChanges();
+    expect(title()).toBe('Em que bairro?');
+  });
+
   it('não avança sem a resposta, diz o que falta, e voltar guarda o que foi escrito', () => {
     const { el, type, click, choose, title, back, enter, hasButton } = setup({});
     const error = (): string | undefined => el.querySelector('[role=alert]')?.textContent ?? undefined;
@@ -147,6 +170,7 @@ describe('NovoRelatoPage', () => {
     type('relato-lugar', 'Mar de Dentro');
     expect(error()).toBeUndefined();
     click('Avançar');
+    expect(title()).toBe('Em que bairro?');
     click('Pular');
     choose('food');
     expect(hasButton('Avançar')).toBe(false);
@@ -195,7 +219,6 @@ describe('NovoRelatoPage', () => {
     const { el, click } = setup({ prato: 'arroz', texto: 'Muito bom' });
     expect(el.querySelector('.cc-sugestao__chosen')?.textContent).toContain('Boteco do França');
     click('Avançar');
-    click('Pular');
     expect(el.querySelector('select')?.value).toBe('food');
     expect(el.querySelector('.cc-sugestao__chosen')?.textContent).toContain('Arroz de polvo');
     click('Avançar');

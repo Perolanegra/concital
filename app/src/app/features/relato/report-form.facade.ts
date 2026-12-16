@@ -2,19 +2,19 @@ import { Injectable, computed, inject, linkedSignal, signal } from '@angular/cor
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
-import { type Observable, Subject, catchError, concatMap, exhaustMap, map, of, startWith, tap, timer } from 'rxjs';
+import { type Observable, Subject, catchError, concatMap, exhaustMap, map, of, startWith, switchMap, tap, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import type { Dish } from '../../catalog/domain/dish';
 import type { Place } from '../../catalog/domain/place';
 import { CommunityFacade } from '../../community/application/community.facade';
 import type { Match, PublishResult } from '../../community/domain/community.repository';
-import { type ExperienceKind, NewReport, type NewReportProps, REPORT_STEPS, type Subject as ReportSubject, problemIn } from '../../community/domain/new-report';
+import { type ExperienceKind, NewReport, type NewReportProps, REPORT_STEPS, type ReportStep, type Subject as ReportSubject, problemIn } from '../../community/domain/new-report';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
 import type { Suggestion } from '../../shared/ui/campo-sugestao/campo-sugestao';
-import { EXPERIENCES, PUBLISH_FAILED, QUESTIONS, SIMILAR } from './report-form.seed';
+import { EXPERIENCES, OPENING, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
 
 type Outcome =
   | { readonly status: 'idle' | 'sending' | 'published' }
@@ -24,6 +24,8 @@ type Outcome =
 const IDLE: Outcome = { status: 'idle' };
 /** Quanto a confirmação fica na tela antes de a pessoa voltar. */
 const PUBLISHED_MS = 1800;
+/** Quanto ele reage a uma resposta antes da próxima pergunta: o tempo de ler. */
+const REACTION_MS = 1200;
 
 /** O que o Conci faz em cada ponto da publicação; null é com a pessoa: ele ouve, se ela escreve, ou descansa. */
 const CONCI_DOES: Readonly<Record<Outcome['status'], ConciergeState | null>> = {
@@ -59,14 +61,14 @@ export class ReportFormFacade {
   private readonly conci = inject(ConciergeFacade);
   private readonly nav = inject(NavController);
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly identity = inject(IdentityFacade);
   /** Sem a API no ar, a tela é só uma prévia. */
-  readonly available = inject(IdentityFacade).available;
+  readonly available = this.identity.available;
 
   readonly experiences = Object.values(EXPERIENCES);
-  readonly total = REPORT_STEPS.length;
+  /** A pessoa tocou em "Começar": até lá, o Conci só cumprimenta. */
+  readonly started = signal(false);
   readonly index = signal(0);
-  readonly step = computed(() => REPORT_STEPS[this.index()] ?? 'rating');
-  readonly question = computed(() => QUESTIONS[this.step()]);
 
   /** O prato de onde a pessoa veio, quando o catálogo chegar. */
   private readonly origin = computed(() => this.catalog.find(this.query.get('prato') ?? ''));
@@ -80,6 +82,33 @@ export class ReportFormFacade {
     const origin = this.origin();
     return origin && origin.place.id === this.place()?.id ? fromDish(origin.dish) : null;
   });
+
+  /** O bairro que o catálogo já sabe do lugar não é perguntado: o relato o usa. */
+  private readonly steps = computed(() => REPORT_STEPS.filter((step) => step !== 'neighborhood' || !this.place()?.detail));
+  readonly total = computed(() => this.steps().length);
+  readonly step = computed((): ReportStep => this.steps()[this.index()] ?? 'rating');
+
+  private readonly answersGiven = new Subject<ReportStep>();
+  /** O que ele diz ao receber uma resposta; null quando já é hora da pergunta. */
+  private readonly reaction = toSignal(
+    this.answersGiven.pipe(
+      switchMap((step) =>
+        timer(REACTION_MS).pipe(
+          map(() => null),
+          startWith(REACTIONS[step]),
+        ),
+      ),
+    ),
+    { initialValue: null },
+  );
+  readonly reacting = computed(() => this.reaction() !== null);
+
+  private readonly greeting = computed(() => {
+    const name = this.identity.user()?.name.split(' ')[0];
+    return name ? OPENING.named.replace('{name}', () => name) : OPENING.plain;
+  });
+  readonly speech = computed(() => (this.started() ? (this.reaction() ?? QUESTIONS[this.step()]) : this.greeting()));
+
   readonly experience = linkedSignal<ExperienceKind | null>(() => (this.origin() ? 'food' : null));
   readonly placeText = signal('');
   readonly dishText = signal('');
@@ -100,11 +129,6 @@ export class ReportFormFacade {
       .dishesOf(place.id)
       .filter((d) => matchesWords(d.name, this.dishText()))
       .map(fromDish);
-  });
-
-  readonly neighborhoodHint = computed(() => {
-    const known = this.place()?.detail;
-    return known ? `Deixe vazio se foi em ${known}` : 'Quem procurar pelo bairro acha seu relato';
   });
 
   private readonly requests = new Subject<boolean>();
@@ -151,8 +175,9 @@ export class ReportFormFacade {
   readonly previewOnly = computed(() => !this.available && (this.index() === 0 || this.last()));
 
   readonly conciState = this.conci.state;
-  private readonly steps = toObservable(
+  private readonly conciSteps = toObservable(
     computed((): ConciergeState => {
+      if (this.reacting()) return 'answering';
       const { status } = this.outcome();
       const doing = status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
       return doing ?? (this.writing() ? 'listening' : 'resting');
@@ -161,24 +186,29 @@ export class ReportFormFacade {
 
   /** A tela está na frente: o Conci passa a acompanhar o relato. */
   enter(): void {
-    this.conci.follow(this.steps);
+    this.conci.follow(this.conciSteps);
   }
 
-  go(by: 1 | -1): void {
+  start(): void {
+    this.started.set(true);
+  }
+
+  goBack(): void {
+    this.go(-1);
+  }
+
+  private go(by: 1 | -1): void {
     this.tried.set(false);
     this.index.update((i) => i + by);
   }
 
-  /** Confere a pergunta e passa para a próxima; na última, publica. Diz se mudou de pergunta. */
-  advance(): boolean {
+  /** Confere a pergunta e passa para a próxima; na última, publica. */
+  advance(): void {
     this.tried.set(true);
-    if (problemIn(this.step(), this.answers())) return false;
-    if (this.last()) {
-      this.send(false);
-      return false;
-    }
+    if (problemIn(this.step(), this.answers())) return;
+    if (this.last()) return this.send(false);
+    this.answersGiven.next(this.step());
     this.go(1);
-    return true;
   }
 
   choose(kind: string): void {

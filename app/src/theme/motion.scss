@@ -2,6 +2,8 @@
 //   cc-motion--ball    a bola do concierge chega;
 //   cc-motion--speech  a fala troca dentro dela;
 //   cc-motion--rise    o que a fala apresenta sobe para o lugar;
+//   cc-motion--emerge  o campo sai do meio da bola do concierge e pousa embaixo dela (dentro de um cc-stage);
+//   cc-motion--absorb  o campo volta para dentro da bola: use em animate.leave;
 //   cc-motion--reveal  uma ação surge quando passa a fazer sentido, com um reflexo que a cruza uma vez;
 //   cc-motion--vanish  a ação some: use em animate.leave.
 // --motion-order põe os elementos em fila, 80 ms um do outro. Só transform e opacity; "reduzir movimento" desliga tudo.
@@ -23,6 +25,16 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   &--rise {
     animation-name: cc-motion-rise;
+  }
+
+  &--emerge {
+    animation-name: cc-motion-emerge;
+    animation-duration: 560ms;
+  }
+
+  &--absorb {
+    animation: cc-motion-emerge 240ms cubic-bezier(0.6, 0, 0.8, 0.3) reverse forwards;
+    pointer-events: none;
   }
 
   &--reveal {
@@ -102,6 +114,16 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   from {
     transform: translateY(28px);
     opacity: 0;
+  }
+}
+
+@keyframes cc-motion-emerge {
+  from {
+    transform: translateY(calc(var(--stage-ball) * -0.5 - var(--space-6) - 50%)) scale(0.12);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
   }
 }
 
