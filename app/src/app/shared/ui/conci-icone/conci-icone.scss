@@ -1,0 +1,89 @@
+// Bloco cc-conci-icone (BEM). Ocupa o botão em que está. São duas animações, uma em cada elemento: a respiração nunca para,
+// e a dança entra por cima dela, para nada dar um salto quando o ponteiro chega.
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+:host {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  color: var(--destaque);
+  pointer-events: none;
+}
+
+.cc-conci-icone {
+  // O sol por trás das linhas, com o brilho dele.
+  &__sol {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(circle at 50% 35%, var(--surface-raised), var(--dende-fill));
+    box-shadow: 0 0 18px 4px color-mix(in srgb, var(--bola-halo) 70%, transparent);
+    transform: scale(0.6);
+    opacity: 0;
+    transition:
+      transform 320ms $ease,
+      opacity 320ms $ease;
+  }
+
+  &__linhas {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+  }
+
+  &__danca {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  &__linha {
+    width: 3px;
+    border-radius: var(--radius-pill);
+    background: currentColor;
+    animation: cc-conci-icone-respira 2.8s ease-in-out calc(var(--i) * -280ms) infinite;
+  }
+}
+
+@mixin aceso {
+  .cc-conci-icone__sol {
+    transform: none;
+    opacity: 1;
+  }
+
+  .cc-conci-icone__danca {
+    animation: cc-conci-icone-danca 720ms ease-in-out calc(var(--i) * 90ms) infinite;
+  }
+}
+
+// O toque e o teclado valem em qualquer aparelho; o ponteiro em cima, só onde ele existe (no celular, o hover gruda).
+:host-context(button:active),
+:host-context(button:focus-visible) {
+  @include aceso;
+}
+
+@media (hover: hover) {
+  :host-context(button:hover) {
+    @include aceso;
+  }
+}
+
+@keyframes cc-conci-icone-respira {
+  50% {
+    transform: scaleY(0.55);
+  }
+}
+
+@keyframes cc-conci-icone-danca {
+  30% {
+    transform: translateY(-2px) scaleY(1.35);
+  }
+  65% {
+    transform: translateY(1px) scaleY(0.6);
+  }
+}

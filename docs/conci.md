@@ -14,7 +14,9 @@ produto, de tela ou de dados parte daqui.
 
 - **Em todas as telas.** Onde ele conduz, aparece inteiro: a bola, ou a forma do que está fazendo
   ([ConciergePresenca](design-system/components/ConciergePresenca/README.md)).
-- **Nas telas de visualização,** em que o conteúdo é o centro, um ícone o representa. O desenho do ícone está em aberto.
+- **Nas telas de visualização,** em que o conteúdo é o centro, um ícone o representa: as linhas de voz
+  ([ConciIcone](design-system/components/ConciIcone/README.md)), sempre no mesmo canto. Ao tocar, ele aparece, já sabendo o
+  que a pessoa está vendo, e oferece os caminhos dali.
 
 ## Os limites
 
@@ -29,11 +31,12 @@ Saber tudo do app não é saber tudo, nem poder tudo:
 2. No que ele ajuda a pessoa ali?
 3. O que ele precisa saber dessa tela, e de onde vem esse dado?
 
-Uma funcionalidade só está completa quando o Conci sabe que ela existe.
+Uma funcionalidade só está completa quando o Conci sabe que ela existe. **No app, isso é conferido:** toda rota diz em
+`data.conci` como ele está nela (`screen(...)` em `layout/shell.routes.ts`), e um teste falha se faltar. O que ele diz em
+cada tela mora em `features/conci/conci-guide.ts`.
 
 ## Em aberto
 
-- O ícone das telas de visualização, e o que acontece ao tocar nele.
 - O raciocínio: como entende o pedido, quando pergunta de volta e quando discorda.
 - O que ele pode fazer pela pessoa (salvar, abrir uma tela) e o que só sugere.
 - O que ele lembra de cada pessoa.

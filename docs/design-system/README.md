@@ -88,6 +88,7 @@ Peças do Ionic que já entregam o comportamento: o modal em formato *sheet* (co
 - **RelatoDestaque** — o relato com mais estrelas no detalhe: abre o painel.
 - **ConciergeFala** — a bola que pergunta e conduz uma operação, como contar como foi.
 - **ConciergePresenca** — o corpo do concierge, que muda com o estado dele: ouvindo, entendendo, procurando, decidindo, respondendo, em dúvida, discordando ou sem nada para indicar.
+- **ConciIcone** — o Conci em miniatura, como linhas de voz, nas telas em que ele não conduz.
 - **Chip** — pílulas de informação e de bom saber, todas da mesma altura.
 - **Relato** — cada post do painel, como card solto, com estrela, responder e citação.
 - **CampoResposta** — o campo com os ícones de limpar e enviar dentro dele.

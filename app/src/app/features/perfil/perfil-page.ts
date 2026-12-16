@@ -13,7 +13,7 @@ import { Botao } from '../../shared/ui/botao/botao';
     <ion-content>
       <div class="page">
         <h1 class="page__title">{{ identity.user()?.name ?? 'Perfil' }}</h1>
-        <p class="page__empty">Seu orçamento, seus bairros e o que você não come, para o concierge acertar mais</p>
+        <p class="page__empty">Seu orçamento, seus bairros e o que você não come, para o Conci acertar mais</p>
         @if (identity.user()) {
           <button app-botao type="button" (click)="leave()">Sair</button>
         } @else if (identity.available) {
