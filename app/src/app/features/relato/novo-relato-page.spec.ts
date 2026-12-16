@@ -154,7 +154,7 @@ describe('NovoRelatoPage', () => {
     const { fixture, el, title, click, type, pop, navigateBack } = setup({});
     type('relato-lugar', 'Mar de Dentro');
     click('Avançar');
-    for (const way of ['.novo-relato-page__dismiss', '.novo-relato-page__veil']) {
+    for (const way of ['.novo-relato-page__back', '.novo-relato-page__veil']) {
       el.querySelector<HTMLElement>(way)?.click();
       fixture.detectChanges();
       expect(el.querySelector('form')).toBeNull();
@@ -165,6 +165,11 @@ describe('NovoRelatoPage', () => {
     click('Anterior');
     expect(el.querySelector<HTMLInputElement>('#relato-lugar')?.value).toBe('Mar de Dentro');
     expect([pop, navigateBack].some((leave) => leave.mock.calls.length > 0)).toBe(false);
+    const arrow = (): void => el.querySelector<HTMLElement>('.novo-relato-page__back')?.click();
+    arrow();
+    expect(pop).not.toHaveBeenCalled();
+    arrow(); // sem pergunta aberta, sai
+    expect(pop).toHaveBeenCalledOnce();
   });
 
   it('reage à resposta antes da próxima pergunta, sem campo na tela', () => {

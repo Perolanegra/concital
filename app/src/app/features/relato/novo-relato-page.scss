@@ -110,14 +110,17 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     cursor: pointer;
   }
 
-  // Com a pergunta aberta, a seta fica acima do véu, dá um passo para a esquerda e volta: é por ela que se fecha.
-  &__dismiss {
+  &__back {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 0 0 4px; // a seta cai no mesmo ponto da do ion-back-button
+    padding: 0;
     pointer-events: auto;
     cursor: pointer;
+  }
+
+  // Com a pergunta aberta, a seta fica acima do véu, dá um passo para a esquerda e volta: é por ela que se fecha.
+  &__back--dismiss {
     animation: novo-relato-nudge 640ms $ease 480ms;
   }
 

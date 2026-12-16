@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject } from '@angular/core';
-import { IonBackButton } from '@ionic/angular/ion-back-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { Botao } from '../../shared/ui/botao/botao';
 import { CampoSugestao } from '../../shared/ui/campo-sugestao/campo-sugestao';
@@ -23,7 +22,7 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
  */
 @Component({
   selector: 'app-novo-relato-page',
-  imports: [IonContent, IonBackButton, Botao, CampoSugestao, ConciergeFala, Convite, Nota, TextoDigitado],
+  imports: [IonContent, Botao, CampoSugestao, ConciergeFala, Convite, Nota, TextoDigitado],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ReportFormFacade],
   host: { class: 'novo-relato-page', 'data-screen': 'detail', '(keydown.escape)': 'form.dismiss()' },
@@ -38,13 +37,9 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
       } @else {
         <div class="page">
           <div class="detail__bar novo-relato-page__bar">
-            @if (!form.started()) {
-              <ion-back-button class="detail__back" defaultHref="/concierge" text="" aria-label="Voltar" />
-            } @else {
-              <button type="button" class="detail__back novo-relato-page__dismiss" aria-label="Fechar a pergunta" (click)="form.dismiss()">
-                <svg class="novo-relato-page__arrow" width="28" height="28" [attr.viewBox]="seta.viewBox" aria-hidden="true"><path [attr.d]="seta.path" /></svg>
-              </button>
-            }
+            <button type="button" class="detail__back novo-relato-page__back" [class.novo-relato-page__back--dismiss]="form.started()" [attr.aria-label]="form.started() ? 'Fechar a pergunta' : 'Voltar'" (click)="form.goOut()">
+              <svg class="novo-relato-page__arrow" width="28" height="28" [attr.viewBox]="seta.viewBox" aria-hidden="true"><path [attr.d]="seta.path" /></svg>
+            </button>
             @if (form.started()) {
               <span class="novo-relato-page__count">{{ form.index() + 1 }} de {{ form.total() }}</span>
             }

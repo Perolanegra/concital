@@ -199,6 +199,12 @@ export class ReportFormFacade {
     this.started.set(true);
   }
 
+  /** A seta do topo: com uma pergunta aberta, só a fecha; na abertura, sai da tela. */
+  goOut(): void {
+    if (this.started()) this.dismiss();
+    else void this.leave();
+  }
+
   /** Fecha a pergunta sem sair da tela: o Conci volta a puxar conversa, e o que foi respondido espera por ela. */
   dismiss(): void {
     if (!this.started() || this.sending()) return;
