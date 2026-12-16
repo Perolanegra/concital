@@ -34,7 +34,7 @@ const WRITING_MS = 1280;
       min-height: 52px;
       padding: var(--space-3) var(--space-8);
       border: 0;
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-4xl);
       background: none;
       color: var(--destaque);
       font: 700 16px/22px var(--font-sans);
