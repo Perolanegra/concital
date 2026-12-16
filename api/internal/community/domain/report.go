@@ -39,13 +39,24 @@ func newRef(id, name, field string) (Ref, error) {
 	return Ref{Name: name}, nil
 }
 
+// Kind é o tipo da experiência contada.
+type Kind string
+
+// Os tipos de experiência. Só a gastronômica tem prato, e sempre tem.
+const (
+	KindFood    Kind = "food"
+	KindService Kind = "service"
+	KindCustom  Kind = "custom"
+)
+
 // DraftProps é o que a pessoa preencheu.
 type DraftProps struct {
 	PlaceID   string
 	PlaceName string
 	// Neighborhood: onde foi a experiência; vazio se a pessoa não disse.
 	Neighborhood string
-	// DishID e DishName vazios: o relato é só do lugar.
+	Kind         Kind
+	// DishID ou DishName: só na experiência gastronômica.
 	DishID     string
 	DishName   string
 	Text       string
@@ -57,6 +68,7 @@ type DraftProps struct {
 type Draft struct {
 	place        Ref
 	neighborhood *string
+	kind         Kind
 	dish         *Ref
 	text         string
 	rating       int
@@ -69,7 +81,7 @@ func NewDraft(p DraftProps) (Draft, error) {
 	if err != nil {
 		return Draft{}, err
 	}
-	d := Draft{place: place, rating: p.Rating, priceCents: p.PriceCents, text: strings.TrimSpace(p.Text)}
+	d := Draft{place: place, kind: p.Kind, rating: p.Rating, priceCents: p.PriceCents, text: strings.TrimSpace(p.Text)}
 	if n := strings.TrimSpace(p.Neighborhood); n != "" {
 		if utf8.RuneCountInString(n) > maxName {
 			return Draft{}, invalid("o bairro deve ter até %d letras", maxName)
@@ -84,6 +96,10 @@ func NewDraft(p DraftProps) (Draft, error) {
 		d.dish = &dish
 	}
 	switch {
+	case d.kind != KindFood && d.kind != KindService && d.kind != KindCustom:
+		return Draft{}, invalid("escolha o tipo da experiência")
+	case (d.kind == KindFood) != (d.dish != nil):
+		return Draft{}, invalid("a experiência gastronômica, e só ela, é de um prato")
 	case d.text == "" || utf8.RuneCountInString(d.text) > maxText:
 		return Draft{}, invalid("o relato deve ter de 1 a %d letras", maxText)
 	case d.rating < 1 || d.rating > 5:
@@ -98,6 +114,7 @@ func NewDraft(p DraftProps) (Draft, error) {
 
 func (d Draft) Place() Ref            { return d.place }
 func (d Draft) Neighborhood() *string { return d.neighborhood }
+func (d Draft) Kind() Kind            { return d.kind }
 func (d Draft) Dish() *Ref            { return d.dish }
 func (d Draft) Text() string          { return d.text }
 func (d Draft) Rating() int           { return d.rating }

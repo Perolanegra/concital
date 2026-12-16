@@ -98,7 +98,10 @@ só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `
   pessoas); o painel mostra a média e quantas pessoas deram nota. A *estrela* é o apoio dos outros a um relato, uma por
   pessoa. Relato da semente não tem nota e não entra na média.
 - **Preço:** vale o do relato original. Os seguintes guardam o que a pessoa pagou, mas não mudam o preço do prato.
-- **Prato é opcional:** o relato é sempre de um lugar, e pode não ter prato. Os só do lugar aparecem em `/lugar/:id`.
+- **Uma pergunta por vez,** na mesma rota: onde foi (e o bairro), o tipo da experiência, como foi e a nota. Ao
+  finalizar, a bola confirma e a pessoa volta para a tela de onde veio.
+- **Tipo da experiência:** gastronômica, serviço ou personalizada (`reports.kind`, migração `0006`). A gastronômica pede
+  o prato e, se a pessoa quiser, o valor. As outras são relatos do lugar, sem prato, e aparecem em `/lugar/:id`.
 - **Ordem das fases:** a comunidade subiu para antes do concierge; a semente de 18 pratos continua como ponto de partida.
 
 **Como funciona**
@@ -116,7 +119,8 @@ só a semente, então mostram a tela com o botão desligado (`apiUrl: null` em `
   em `concital.sacpp.site`, até o Concital ter servidor e domínio próprios.
 - **Atualização de preço:** um pedido no relato original; se for aprovado, muda o preço e a pessoa ganha uma moeda. Falta
   definir quem aprova e para que serve a moeda.
-- **Categorias** para relatos que não são de um prato (o ambiente, a música, a vista).
+- **Experiência personalizada:** definir o que ela pergunta além do texto. O tipo fica gravado, mas ainda não aparece
+  nos relatos nem na busca.
 - **Responder a um relato:** hoje é um aviso no painel.
 - **Juntar cadastros duplicados** sem perder os relatos, e uma tela de moderação no lugar do SQL.
 - **Conta:** confirmar o e-mail e recuperar a senha.
