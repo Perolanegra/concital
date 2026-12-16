@@ -51,6 +51,7 @@ O app abre no concierge e mostra resultados como cards de prato + lugar, com o m
 | Quiz de entrada | 4 ou 5 perguntas: orçamento, bairros, ocasião, o que não come | Montar o perfil inicial |
 | Concierge (início) | Campo de conversa e atalhos, como "sexta com a galera, até R$ 60" | Pedir sugestões |
 | Resultado | 3 a 5 cards de prato + lugar, cada um com o motivo da escolha | Abrir um card ou pedir outras opções |
+| Busca | Um campo que procura em pratos, lugares, listas e relatos enquanto a pessoa digita | Abrir um resultado |
 | Explorar | Pratos por bairro, por lista e por tipo | Navegar sem o concierge |
 | Detalhe do prato | Relatos, preço, porção, lugar e outras listas em que aparece | Salvar, marcar "fui" |
 | Detalhe do lugar | Carro-chefe em destaque, outros pratos e bom saber (ex.: só Pix e dinheiro) | Ver os pratos |
