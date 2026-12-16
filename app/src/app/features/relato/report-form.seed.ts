@@ -26,7 +26,7 @@ export const MUSINGS: readonly string[] = [
 
 /** O que ele diz ao receber cada resposta, antes da próxima pergunta. Serve para experiência boa e ruim. */
 export const REACTIONS: Readonly<Record<ReportStep, string>> = {
-  place: 'Legal. Quero saber.',
+  place: 'Legal.\nQuero saber.',
   neighborhood: 'Certo.',
   experience: 'Anotei.',
   dish: 'Guardei aqui.',

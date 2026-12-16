@@ -97,8 +97,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
     .cc-fala__text {
       margin: 0;
       outline: none; // recebe o foco só para ser anunciado
-      font: var(--text-conci);
-      font-weight: 600; // sobre o sol, como bola-abre
+      font: var(--text-bola-fala);
       text-wrap: balance;
       white-space: pre-line;
     }
@@ -124,12 +123,12 @@ const QUIET: Conversa = { settled: false, phrase: null };
       font: var(--text-bola-abre);
       white-space: pre;
       transform-origin: top left;
-      transform: translate(calc(50cqw - 70%), calc(50cqh - 70%)) scale(1.4);
+      transform: translate(calc(50cqw - 75%), calc(50cqh - 75%)) scale(1.5);
       transition: transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     .cc-fala__greeting--settled {
-      transform: scale(0.84);
+      transform: scale(0.87);
     }
 
     .cc-fala__phrase {

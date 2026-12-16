@@ -176,7 +176,7 @@ describe('NovoRelatoPage', () => {
     const { el, fixture, type, enter, title, conci } = setup({});
     type('relato-lugar', 'Mar de Dentro');
     enter();
-    expect(title()).toBe('Legal. Quero saber.');
+    expect(title()).toBe('Legal.\nQuero saber.');
     expect(conci()).toBe('answering');
     expect(el.querySelector('input')).toBeNull();
     vi.advanceTimersByTime(REACTION_MS);

@@ -31,7 +31,7 @@ precisar), OOP com factories, tipagem forte, CSS em BEM, e API em Go no modelo d
   - **CSS em BEM** (`cc-prato-card__dish`, `cc-menu__item[aria-current]`, `concierge-page__mic`).
   - **Design system v3 aplicado** (Milho com dendê; referência em `docs/design-system/telas/tela-inicial.html`):
     - **títulos na Google Sans 700** (`--font-display`): título da tela e nome do prato. Quicksand 500 e 600
-      (`--font-conci`) em tudo o que o Conci diz. Montserrat no
+      (`--font-conci`) no que o Conci diz fora da bola e Fira Code (`--font-bola`) dentro dela. Montserrat no
       texto, Plus Jakarta Sans no acento. Só o peso 700 da Google Sans é carregado: não use a família dos títulos em outro
       peso;
     - fundo em degradê parado no shell (`--screen-background`, em `src/theme/screen.scss`);

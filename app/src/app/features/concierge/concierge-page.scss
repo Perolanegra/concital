@@ -44,12 +44,12 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &__ball {
-    margin-top: clamp(var(--space-4), 6.5svh - 27px, 28px);
+    margin-top: clamp(34px, 12svh - 46px, 60px); // o brilho dele não encosta no texto
   }
 
   // Só aparece se o catálogo demorar: numa conexão boa, nem dá tempo de ver.
   &__ball--waiting {
-    --bola: clamp(calc(var(--size-bola-hero) * 0.72), 25svh, calc(var(--size-bola-hero) * 0.9));
+    --bola: clamp(220px, 30svh, 260px);
     margin-top: calc(var(--bola) * 0.14 + var(--space-3)); // a noite em volta dela não encosta no texto
     animation-delay: 400ms;
   }
@@ -135,6 +135,16 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     margin-right: 2px;
     vertical-align: -1px;
     fill: var(--dende);
+  }
+
+  // Em tela baixa (o iPhone no Safari), o Conci ocupa o lugar dos dados: do lado de fora fica só o nome do lugar, e o
+  // resto aparece dentro dele. Com "reduzir movimento" nada entra nele, então tudo continua do lado de fora.
+  @media (max-height: 800px) and (prefers-reduced-motion: no-preference) {
+    &__badge,
+    &__notice,
+    &__report {
+      display: none;
+    }
   }
 
   // Linha curva de fundo: o alto de um círculo maior que a tela, no meio do elemento por onde passa. Só o arco

@@ -20,7 +20,7 @@ ion-content {
   // Voltar: só a seta, sem fundo nem contorno (design system).
   &__back {
     --color: var(--ink);
-    --icon-font-size: 28px;
+    --icon-font-size: 22px;
     --padding-start: 0;
     --padding-end: 0;
     --background-hover: transparent;
@@ -28,7 +28,7 @@ ion-content {
     width: 44px;
     height: 44px;
     min-height: 0; // o do Ionic, maior, mudaria a altura da barra
-    margin-left: -14px; // o traço da seta começa na margem da tela; a área de toque passa dela
+    margin-left: -15px; // o traço da seta começa na margem da tela; a área de toque passa dela
     border: 0;
     background: none;
     color: var(--ink);

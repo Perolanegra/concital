@@ -9,7 +9,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 .novo-relato-page {
   // O Conci fica no mesmo lugar e do mesmo tamanho do começo ao fim; o resto flutua em volta dele.
   &__stage {
-    --bola-fala: clamp(264px, 36svh, 300px);
+    --bola-fala: clamp(264px, 36svh, var(--size-bola-hero));
     --ball-center: calc(12svh + var(--bola-fala) / 2);
     --fire-scale: 1.1;
     position: relative;
@@ -129,11 +129,10 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     animation: novo-relato-nudge 640ms $ease 480ms;
   }
 
-  // O chevron-back dos Ionicons, o mesmo do ion-back-button das outras telas.
   &__arrow {
     fill: none;
     stroke: currentColor;
-    stroke-width: 48;
+    stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
   }

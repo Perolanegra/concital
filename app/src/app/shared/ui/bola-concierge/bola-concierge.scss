@@ -2,14 +2,14 @@
 $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 // As medidas são as do design system, em 390 × 844. Em telas mais baixas (o iPhone no Safari, por exemplo) a bola e
-// o que está escrito nela encolhem juntos, até 83%, para o microfone continuar à vista.
+// o que está escrito nela encolhem juntos, até 264 px. É o mesmo tamanho do Conci no novo relato.
 @function u($px) {
   @return calc($px * var(--bola-u));
 }
 
 :host {
-  --bola: clamp(calc(var(--size-bola-hero) * 0.83), 28svh, var(--size-bola-hero));
-  --bola-u: calc(var(--bola) / 236); // 1 px do desenho
+  --bola: clamp(264px, 36svh, var(--size-bola-hero));
+  --bola-u: calc(var(--bola) / 300); // 1 px do desenho
 
   position: relative;
   isolation: isolate;
@@ -19,6 +19,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   aspect-ratio: 1;
   border-radius: var(--radius-pill);
   color: var(--on-bola);
+  font-family: var(--font-bola);
   text-align: center;
   cursor: pointer;
   transform-origin: 50% 0;
@@ -26,9 +27,9 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   -webkit-tap-highlight-color: transparent;
 }
 
-// Com os dados do prato dentro, cresce 18% para baixo.
+// Com os dados do prato dentro, respira fundo: só para baixo, longe do título.
 :host(.cc-bola--grown) {
-  transform: scale(1.18);
+  transform: scale(1.04);
 }
 
 .cc-bola {
@@ -45,13 +46,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     text-wrap: balance;
   }
 
-  // A família do Conci (Quicksand 600) vale para a fala e para o nome do prato; o resto dos dados fica na do texto.
-  &__fala,
-  &__nome {
-    font-family: var(--font-conci);
-    font-weight: 600;
-  }
-
   // A fala. Os tamanhos são os de bola-abre, bola-prato e bola-lugar.
   &__fala--entering {
     animation: cc-bola-fala-in 540ms $ease both;
@@ -62,31 +56,34 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &__abre {
-    font-size: u(18);
-    line-height: u(22);
+    font-size: u(17);
+    line-height: u(24);
+    font-weight: 500;
   }
 
   &__prato {
-    font-size: u(40);
+    font-size: u(38);
     line-height: u(44);
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
 
   // Nome comprido: o tamanho de display.
   &__prato--long {
-    font-size: u(31);
-    line-height: u(36);
+    font-size: u(26);
+    line-height: u(32);
   }
 
   &__lugar {
-    font-size: u(21);
-    line-height: u(26);
+    font-size: u(18);
+    line-height: u(24);
+    font-weight: 500;
   }
 
   // Com nome comprido, o lugar desce para onde a bola já é estreita.
   &__lugar--compact {
-    font-size: u(18);
-    line-height: u(22);
+    font-size: u(15);
+    line-height: u(21);
   }
 
   // Os dados do prato, um depois do outro.
@@ -101,8 +98,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__selo,
   &__aviso {
     border-radius: var(--radius-pill);
-    font-size: u(10);
-    line-height: u(14);
+    font-size: u(11);
+    line-height: u(16);
     text-shadow: none;
   }
 
@@ -111,23 +108,22 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     padding: 2px 8px;
     background: var(--dende-fill);
     color: var(--ink);
-    font-family: var(--font-accent);
     font-weight: 700;
-    letter-spacing: 0.02em;
   }
 
   &__nome {
     --i: 1;
     margin-top: u(5);
-    font-size: u(23);
+    font-size: u(21);
     line-height: u(26);
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
 
   &__onde {
     --i: 2;
-    font-size: u(12);
-    line-height: u(16);
+    font-size: u(13);
+    line-height: u(18);
     font-weight: 600;
   }
 
@@ -135,10 +131,10 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --i: 3;
     display: flex;
     gap: u(5);
-    max-width: u(168);
+    max-width: u(220);
     margin-top: u(7);
-    font-size: u(11);
-    line-height: u(15);
+    font-size: u(12);
+    line-height: u(17);
     font-weight: 600;
     text-align: left;
     text-wrap: wrap;
@@ -172,8 +168,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__ver {
     --i: 5;
     margin-top: u(8);
-    font-size: u(11);
-    line-height: u(14);
+    font-size: u(13);
+    line-height: u(17);
     font-weight: 700;
 
     &::after {

@@ -25,7 +25,7 @@ Ele se chama **Conci**, e está em todas as telas. Quem ele é e as regras dele 
 - **Toda interação com o concierge mostra a bola de algum jeito.** O tamanho muda com o peso do momento. O que não muda: é redonda, sem contorno, tem um brilho laranja em volta e está sempre se mexendo.
 - **A bola é um sol.** A superfície gira devagar, a coroa em volta pulsa e pequenas estrelas piscam ao redor. Mora na imagem `assets/bola-sol.jpg`, nos tokens `bola-*` e no componente `BolaFundo` do app. Adaptado de "Major Sun", de reyrojo2 (uiverse.io, licença MIT).
 - **O corpo muda com o que ele faz.** O sol é a base: ao ouvir, raciocinar, duvidar ou discordar, ele se recolhe numa faísca e vira outra forma, e no fim volta. Enquanto raciocina, a tela anoitece; com a resposta, amanhece. Veja o componente ConciergePresenca.
-- **Tamanhos:** `size-bola-hero` (236 px) na tela inicial; `size-bola-busca` (300 px) na de busca; `size-bola-media` (120 px) e `size-bola-pequena` (44 px) são propostas para as próximas telas.
+- **Tamanhos:** `size-bola-hero` (300 px, e até 264 em telas baixas) na tela inicial e no novo relato; `size-bola-busca` (300 px) na de busca; `size-bola-media` (120 px) e `size-bola-pequena` (44 px) são propostas para as próximas telas.
 
 ## Fundamentos visuais
 
@@ -35,9 +35,9 @@ Ele se chama **Conci**, e está em todas as telas. Quem ele é e as regras dele 
 - **Onde cada cor de texto pode ficar.** `ink` e `ink-muted` valem em qualquer ponto do degradê. `destaque` e `dende` como texto só sobre `surface` e `surface-raised`: sobre `surface-sun` ficam abaixo de 4,5:1.
 - **Pertencer à tela, não colar nela.** Nada de relevo, luz interna ou contorno grosso. O que flutua se separa pela sombra, que tem a cor do próprio elemento: o brilho (`bola-halo`) na bola, `shadow-acao` no microfone, `shadow-brilho` no losango. Cards e a barra do menu usam sombra em café (`shadow-card`, `shadow-float`).
 - **Sem botões dentro dos cards.** O card inteiro é o toque; a bola inteira também. Botões cheios em `destaque` são só o microfone, o losango e as ações de uma conversa com o Conci (`app-botao solid`).
-- **Tipografia.** Quatro famílias, cada uma com um papel. A **Google Sans** (700) é a dos títulos: o título da tela (`display`), e o nome do prato (`title`). A **Quicksand** (pontas redondas) é a voz do Conci, sempre leve, porque em 700 ela se confunde com as outras: em 600, a fala da bola (`bola-abre`, `bola-prato`, `bola-lugar`); em 500, o que ele diz e pergunta numa conversa (`conci`) e a frase que explica a escolha (`why`, "**Porque** …"). A **Montserrat** é a do texto: lugar, relatos, metadados e rótulos. A **Plus Jakarta Sans** é o acento: o subtítulo da tela inicial (`subtitle`), o selo de carro-chefe (`label`) e a segunda linha do balão de dica. Bairro, data e metadados em `caption` com `ink-muted`. Título nunca vai em Montserrat; texto corrido nunca vai em Google Sans.
+- **Tipografia.** Cinco famílias, cada uma com um papel. A **Google Sans** (700) é a dos títulos: o título da tela (`display`), e o nome do prato (`title`). A **Quicksand** (pontas redondas) é a voz do Conci fora da bola, sempre leve, porque em 700 ela se confunde com as outras: em 500, o que ele pergunta numa conversa (`conci`) e a frase que explica a escolha (`why`, "**Porque** …"). A **Fira Code** (em teste) é a de tudo o que está escrito dentro da bola (`bola-abre`, `bola-fala`, `bola-prato`, `bola-lugar`), como se ele digitasse ali. A **Montserrat** é a do texto: lugar, relatos, metadados e rótulos. A **Plus Jakarta Sans** é o acento: o subtítulo da tela inicial (`subtitle`), o selo de carro-chefe (`label`) e a segunda linha do balão de dica. Bairro, data e metadados em `caption` com `ink-muted`. Título nunca vai em Montserrat; texto corrido nunca vai em Google Sans.
 - **Espaço.** `space-6` (24 px) de margem lateral em todas as telas, inclusive na barra do menu e no painel de relatos; `space-6` também entre blocos.
-- **Tamanho de tela.** Tudo é desenhado em 390 × 844 (um iPhone comum). O que não cabe rola por dentro da tela, com o fundo parado. Na tela inicial, as folgas e a bola encolhem antes disso (a bola até 83%), para o microfone continuar à vista no Safari do iPhone, que deixa 664 px de altura.
+- **Tamanho de tela.** Tudo é desenhado em 390 × 844 (um iPhone comum). O que não cabe rola por dentro da tela, com o fundo parado. Na tela inicial, as folgas e a bola encolhem antes disso (a bola até 264 px), para o microfone continuar à vista no Safari do iPhone, que deixa 664 px de altura. Até 800 px, só o nome do lugar fica embaixo da bola: o resto já entra nela.
 - **Forma.** O que é do concierge é redondo: a bola, o microfone e as ondas (`radius-pill`). O menu é o único losango (`radius-2xl`), e a barra dele acompanha (`radius-3xl`). O que organiza conteúdo é mais reto: `radius-md` em cards e fotos, `radius-sm` em campos, `radius-xl` nos cards de relato.
 - **Seções do detalhe.** Endereço, Fotos da galera e Combina com ficam separados por uma linha `divider` com 20 px de respiro.
 - **Chips.** Todos com a mesma altura (30 px), em pílula, preenchidos e sem contorno: `glass` para informação, `tint-destaque` para o bom saber.
@@ -53,7 +53,7 @@ Ainda não são tokens (o sistema não tem família de movimento), então valem 
 - **Curva:** `cubic-bezier(0.2, 0.8, 0.2, 1)`, que entra rápido e assenta devagar.
 - **A bola está sempre viva:** a superfície do sol dá a volta em 22,5 s, a coroa pulsa a cada 5 s e as estrelas piscam entre 1,5 e 4 s.
 - **O concierge troca de forma** em menos de 1 s: a atual se recolhe (400 ms), a faísca do sol pisca e a próxima nasce dela (560 ms). A noite cai e amanhece em 720 ms.
-- **Na tela inicial, a bola troca sozinha** num ciclo de 9 s: a frase, depois os dados do prato voando para dentro dela enquanto ela cresce 18%, depois tudo de volta. Não há hover no celular, então nada depende dele.
+- **Na tela inicial, a bola troca sozinha** num ciclo de 9 s: a frase, depois os dados do prato voando para dentro dela enquanto ela respira (4%), depois tudo de volta. Não há hover no celular, então nada depende dele.
 - **O microfone pulsa:** duas ondas em `pulse-destaque` saem dele e somem (2,8 s), por trás do texto.
 - **O menu gira:** no toque, o losango dá duas voltas no anti-horário, o ícone pula e vira "mais", a barra abre e o "Novo relato" fica em foco por uns 3 s, com véu, halo e balão. Ao fechar, a barra recolhe e o losango volta no sentido horário.
 - **Painéis sobem de baixo** (sheet), com alça e paradas de altura.
@@ -95,7 +95,7 @@ Peças do Ionic que já entregam o comportamento: o modal em formato *sheet* (co
 
 ## Iconografia e marca
 
-Ainda não há logo: o nome "Concital" aparece em Google Sans 700, cor `ink`. Ícones de contorno com traço de 1,75 px, na cor do texto ao lado; até haver um conjunto próprio, use os Ionicons no estilo *outline*. Voltar é sempre o `chevron-back-outline`, em `ink`, sem fundo nem contorno.
+Ainda não há logo: o nome "Concital" aparece em Google Sans 700, cor `ink`. Ícones de contorno com traço de 1,75 px, na cor do texto ao lado; até haver um conjunto próprio, use os Ionicons no estilo *outline*. Voltar é sempre a seta com haste (`shared/ui/seta-voltar.ts`), em `ink`, sem fundo nem contorno.
 
 O primeiro ícone próprio é o do menu: um garfo de três dentes e uma faca de lâmina curva, cruzados em X, que viram um "mais" quando o menu abre. É comida, não briga: nada de espadas. Os próximos ícones próprios seguem o mesmo traço, redondo e branco sobre `destaque`.
 
