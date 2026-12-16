@@ -17,7 +17,8 @@ transparente: nada se move, e o leitor de tela o lê de uma vez. Com "reduzir mo
 1. ele digita a saudação, grande, no meio: "E aí, qual o relato de hoje?";
 2. ela encolhe para o canto de cima, à esquerda, dentro do sol;
 3. embaixo dela, frases leves sobre contar a experiência se revezam: digitada, 2,6 s para ler, some. Até umas 90 letras;
-4. o botão "Deixa eu contar" surge embaixo dele.
+4. embaixo dele nasce o convite (`Convite`), "Deixa eu contar": pequeno, com três pontos de quem está escrevendo; cresce até
+   o tamanho dele em 420 ms, o texto é digitado, o reflexo o cruza uma vez, e ele fica respirando, com uma onda suave.
 
 **As perguntas** são cards que flutuam por cima, como um modal:
 
@@ -27,10 +28,14 @@ transparente: nada se move, e o leitor de tela o lê de uma vez. Com "reduzir mo
 3. ao responder, o card volta para dentro dele (`--absorb`), o véu se apaga e ele reage por 1,6 s;
 4. vem a próxima. O que o catálogo já sabe (o bairro do lugar) não é perguntado, nem o que não cabe na experiência (prato e
    valor, só na gastronômica);
-5. quando as respostas são poucas, ele as oferece em pílulas de 48 px, e tocar já responde. Ao voltar, a escolhida vem em
+5. quando as respostas são poucas, ele as oferece em botões de 48 px, e tocar já responde. Ao voltar, a escolhida vem em
    `destaque`.
 
-**O botão** é a pílula cheia em `ink`, da largura do texto (`app-botao solid`). Só existe quando há resposta: surge
+**Fechar:** tocar fora do card, na seta do topo ou em Esc só fecha a pergunta, sem sair da tela. O Conci volta à abertura, e
+o convite reabre na mesma pergunta, com tudo o que foi respondido. Com o card aberto, a seta fica acima do véu e dá um passo
+para a esquerda, uma vez, para ser vista. Para corrigir uma resposta, "Anterior", dentro do card.
+
+**O botão** é cheio em `destaque`, com cantos `radius-lg`, da largura do texto (`app-botao solid`). Só existe quando há resposta: surge
 crescendo, com um reflexo que o cruza uma vez (`--reveal`). Se a pessoa apaga a resposta, ele some (`--vanish`).
 
 **No fim,** ele confirma com um "feito" acima da fala, e a pessoa volta para onde estava.

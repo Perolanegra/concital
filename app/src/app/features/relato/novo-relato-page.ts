@@ -4,6 +4,7 @@ import { IonContent } from '@ionic/angular/ion-content';
 import { Botao } from '../../shared/ui/botao/botao';
 import { CampoSugestao } from '../../shared/ui/campo-sugestao/campo-sugestao';
 import { ConciergeFala } from '../../shared/ui/concierge-fala/concierge-fala';
+import { Convite } from '../../shared/ui/convite/convite';
 import { Nota } from '../../shared/ui/nota/nota';
 import { TextoDigitado } from '../../shared/ui/texto-digitado/texto-digitado';
 import type { ReportStep } from '../../community/domain/new-report';
@@ -16,15 +17,15 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
  * Novo relato, aberto pelo "mais" do menu: uma conversa com o Conci, tudo na mesma rota. Ele chega, puxa
  * conversa e espera a pessoa começar. Fica sempre no mesmo lugar: cada pergunta sai de dentro dele num card, com um véu
  * que o deixa aparecer atrás, e ele reage a cada resposta antes da próxima pergunta (onde, em que
- * bairro, que experiência, o prato e o valor se foi de comer, como foi e a nota). O botão de seguir só aparece quando há
- * resposta. O primeiro relato cria o lugar e o prato; antes de criar, a API pergunta se não é um dos parecidos. No fim, a bola do concierge confirma e a pessoa volta para onde estava. Abre preenchida com ?prato=, ?lugar= e ?texto=.
+ * bairro, que experiência, o prato e o valor se foi de comer, como foi e a nota). Tocar fora do card, ou na seta, só o fecha.
+ * O botão de seguir só aparece quando há resposta. O primeiro relato cria o lugar e o prato; antes de criar, a API pergunta se não é um dos parecidos. No fim, a bola do concierge confirma e a pessoa volta para onde estava. Abre preenchida com ?prato=, ?lugar= e ?texto=.
  */
 @Component({
   selector: 'app-novo-relato-page',
-  imports: [IonContent, IonBackButton, Botao, CampoSugestao, ConciergeFala, Nota, TextoDigitado],
+  imports: [IonContent, IonBackButton, Botao, CampoSugestao, ConciergeFala, Convite, Nota, TextoDigitado],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ReportFormFacade],
-  host: { class: 'novo-relato-page', 'data-screen': 'detail' },
+  host: { class: 'novo-relato-page', 'data-screen': 'detail', '(keydown.escape)': 'form.dismiss()' },
   template: `
     <ion-content>
       @if (form.published()) {
@@ -36,11 +37,11 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
       } @else {
         <div class="page">
           <div class="detail__bar novo-relato-page__bar">
-            @if (form.index() === 0) {
+            @if (!form.started()) {
               <ion-back-button class="detail__back" defaultHref="/concierge" text="" aria-label="Voltar" />
             } @else {
-              <button type="button" class="detail__back novo-relato-page__previous" aria-label="Voltar à pergunta anterior" (click)="form.goBack()">
-                <svg class="novo-relato-page__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+              <button type="button" class="detail__back novo-relato-page__dismiss" aria-label="Fechar a pergunta" (click)="form.dismiss()">
+                <svg class="novo-relato-page__arrow" width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><path d="M328 112 184 256l144 144" /></svg>
               </button>
             }
             @if (form.started()) {
@@ -54,10 +55,12 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
           <div class="novo-relato-page__stage" [class.novo-relato-page__stage--reacting]="form.started() && !form.asking()">
             <app-concierge-fala class="novo-relato-page__ball" [fala]="form.speech()" [frases]="form.musings()" [state]="form.conciState()" />
             @if (!form.started()) {
-              <button app-botao solid type="button" class="novo-relato-page__start cc-motion cc-motion--reveal" style="--motion-order: 20" animate.leave="cc-motion--vanish" (click)="form.start()">Deixa eu contar</button>
+              <div class="novo-relato-page__start" animate.leave="cc-motion--vanish">
+                <button app-convite type="button" texto="Deixa eu contar" [espera]="form.resumed() ? 400 : 1600" (click)="form.start()"></button>
+              </div>
             }
             @if (form.asking()) {
-              <div class="novo-relato-page__veil" animate.leave="cc-motion--fade"></div>
+              <div class="novo-relato-page__veil" animate.leave="cc-motion--fade" (click)="form.dismiss()"></div>
             }
             @for (step of asked(); track step) {
               <form
@@ -126,14 +129,18 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
                   @if (form.error(); as message) {
                     <p class="form__error" role="alert">{{ message }}</p>
                   }
-                  @if (form.answered()) {
-                    <button app-botao solid class="cc-motion cc-motion--reveal" style="--motion-order: 1" animate.leave="cc-motion--vanish" type="submit" [disabled]="form.blocked()">
-                      {{ form.action() }}
-                    </button>
+                  @if (form.index() > 0 || form.answered()) {
+                    <div class="novo-relato-page__actions">
+                      @if (form.index() > 0) {
+                        <button type="button" class="novo-relato-page__previous" (click)="form.goBack()">Anterior</button>
+                      }
+                      @if (form.answered()) {
+                        <button app-botao solid class="cc-motion cc-motion--reveal" style="--motion-order: 1" animate.leave="cc-motion--vanish" type="submit" [disabled]="form.blocked()">
+                          {{ form.action() }}
+                        </button>
+                      }
+                    </div>
                   }
-                }
-                @if (form.previewOnly()) {
-                  <p class="novo-relato-page__notice">Esta versão é só uma prévia da tela: publicar depende do servidor, que ainda não está no ar.</p>
                 }
               </form>
             }

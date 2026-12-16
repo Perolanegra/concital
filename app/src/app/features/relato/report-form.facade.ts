@@ -62,12 +62,14 @@ export class ReportFormFacade {
   private readonly nav = inject(NavController);
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   private readonly identity = inject(IdentityFacade);
-  /** Sem a API no ar, a tela é só uma prévia. */
+  /** Sem a API no ar, não dá para publicar. */
   readonly available = this.identity.available;
 
   readonly experiences = Object.values(EXPERIENCES);
   /** A pessoa tocou em "Deixa eu contar": até lá, o Conci só puxa conversa. */
   readonly started = signal(false);
+  /** Ela já começou uma vez e fechou a pergunta. */
+  readonly resumed = signal(false);
   readonly index = signal(0);
 
   /** O prato de onde a pessoa veio, quando o catálogo chegar. */
@@ -177,8 +179,6 @@ export class ReportFormFacade {
     const optional: Partial<Record<ReportStep, string>> = { neighborhood: this.neighborhood(), price: this.price() };
     return optional[this.step()]?.trim() === '' ? 'Pular' : 'Avançar';
   });
-  /** O aviso de que é só uma prévia, no começo e no fim. */
-  readonly previewOnly = computed(() => !this.available && (this.index() === 0 || this.last()));
 
   readonly conciState = this.conci.state;
   private readonly conciSteps = toObservable(
@@ -197,6 +197,15 @@ export class ReportFormFacade {
 
   start(): void {
     this.started.set(true);
+  }
+
+  /** Fecha a pergunta sem sair da tela: o Conci volta a puxar conversa, e o que foi respondido espera por ela. */
+  dismiss(): void {
+    if (!this.started() || this.sending()) return;
+    this.tried.set(false);
+    this.writing.set(false);
+    this.resumed.set(true);
+    this.started.set(false);
   }
 
   goBack(): void {

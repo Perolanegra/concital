@@ -150,6 +150,23 @@ describe('NovoRelatoPage', () => {
     expect(el.querySelector('#relato-lugar')).not.toBeNull();
   });
 
+  it('fechar a pergunta, pela seta ou tocando fora, não sai da tela nem perde as respostas', () => {
+    const { fixture, el, title, click, type, pop, navigateBack } = setup({});
+    type('relato-lugar', 'Mar de Dentro');
+    click('Avançar');
+    for (const way of ['.novo-relato-page__dismiss', '.novo-relato-page__veil']) {
+      el.querySelector<HTMLElement>(way)?.click();
+      fixture.detectChanges();
+      expect(el.querySelector('form')).toBeNull();
+      expect(title()).toBe('E aí, qual\no relato de hoje?');
+      click('Deixa eu contar');
+      expect(title()).toBe('Em que bairro?');
+    }
+    click('Anterior');
+    expect(el.querySelector<HTMLInputElement>('#relato-lugar')?.value).toBe('Mar de Dentro');
+    expect([pop, navigateBack].some((leave) => leave.mock.calls.length > 0)).toBe(false);
+  });
+
   it('reage à resposta antes da próxima pergunta, sem campo na tela', () => {
     const { el, fixture, type, enter, title, conci } = setup({});
     type('relato-lugar', 'Mar de Dentro');

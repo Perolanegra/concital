@@ -27,9 +27,9 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__start {
     position: absolute;
     top: calc(var(--ball-center) + var(--bola-fala) / 2 + var(--space-8));
-    left: 50%;
-    translate: -50%;
-    white-space: nowrap;
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
   }
 
   // Deixa o Conci aparecer atrás. A barra do topo fica acima dele.
@@ -82,7 +82,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     min-height: 48px;
     padding: var(--space-2) var(--space-6);
     border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     color: var(--ink);
     font: 600 16px/22px var(--font-sans);
@@ -100,12 +100,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     color: var(--destaque);
   }
 
-  &__notice {
-    margin: 0;
-    font: var(--text-caption);
-    color: var(--ink-muted);
-  }
-
   &__other {
     min-height: 44px;
     border: 0;
@@ -116,13 +110,35 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     cursor: pointer;
   }
 
-  // Do mesmo tamanho do ion-back-button da primeira pergunta.
-  &__previous {
-    box-sizing: content-box;
+  // Com a pergunta aberta, a seta fica acima do véu, dá um passo para a esquerda e volta: é por ela que se fecha.
+  &__dismiss {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    animation: novo-relato-nudge 640ms $ease 480ms;
+  }
+
+  &__arrow {
+    stroke-width: 48;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+
+  &__previous {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 0;
+    background: none;
+    color: var(--ink-muted);
+    font: 600 15px/22px var(--font-sans);
     cursor: pointer;
   }
 
@@ -130,14 +146,15 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__check {
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
+  // Acima do véu, mas só a seta recebe o toque: o resto da barra também fecha a pergunta.
   &__bar {
     position: relative;
     z-index: 2;
+    pointer-events: none;
   }
 
   &__count {
@@ -148,6 +165,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__progress {
     position: relative;
     z-index: 2; // acima do véu
+    pointer-events: none;
     height: 4px;
     overflow: hidden;
     border-radius: var(--radius-pill);
@@ -196,5 +214,11 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 @keyframes novo-relato-veil {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes novo-relato-nudge {
+  40% {
+    transform: translateX(-6px);
   }
 }

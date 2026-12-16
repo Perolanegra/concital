@@ -1,3 +1,4 @@
+import { chevronBackOutline } from 'ionicons/icons';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/provide';
@@ -10,6 +11,6 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     // "Reduzir movimento" ligado: o Ionic anima por JavaScript, então a regra de CSS não o alcança.
-    provideIonicAngular({ animated: !prefersReducedMotion() }),
+    provideIonicAngular({ animated: !prefersReducedMotion(), backButtonIcon: chevronBackOutline }),
   ],
 };

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 
 /**
- * Botão de texto do design system: pílula translúcida de destaque, da largura do bloco. Cheios em destaque são só o
- * microfone e o losango. Com `solid`, é a ação das conversas com o Conci: cheio em café, da largura do texto.
+ * Botão de texto do design system: pílula translúcida de destaque, da largura do bloco. Com `solid`, é a ação das
+ * conversas com o Conci: cheio em destaque, da largura do texto.
  */
 @Component({
   selector: 'button[app-botao], a[app-botao]',
@@ -32,14 +32,15 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
     }
 
     :host(.cc-botao--solid) {
-      --glint: color-mix(in srgb, var(--on-ink) 45%, transparent);
+      --glint: color-mix(in srgb, var(--on-destaque) 45%, transparent);
       align-self: center;
       width: auto;
-      min-width: 148px;
+      min-width: 132px;
       padding-inline: var(--space-8);
-      background: var(--ink);
-      box-shadow: var(--shadow-float);
-      color: var(--on-ink);
+      border-radius: var(--radius-lg);
+      background: var(--destaque);
+      box-shadow: var(--shadow-acao);
+      color: var(--on-destaque);
     }
 
     :host(:active) {
