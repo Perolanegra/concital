@@ -13,10 +13,12 @@ export const SHELL_ROUTES: Routes = [
     providers: [provideIdentity(), provideCatalog(), provideCommunity()],
     children: [
       { path: 'concierge', loadComponent: () => import('../features/concierge/concierge-page').then((m) => m.ConciergePage) },
-      { path: 'explorar', loadComponent: () => import('../features/explorar/explorar-page').then((m) => m.ExplorarPage) },
+      { path: 'buscar', loadComponent: () => import('../features/busca/busca-page').then((m) => m.BuscaPage) },
       { path: 'salvos', loadComponent: () => import('../features/salvos/salvos-page').then((m) => m.SalvosPage) },
       { path: 'perfil', loadComponent: () => import('../features/perfil/perfil-page').then((m) => m.PerfilPage) },
       // Telas inteiras, sem o menu.
+      { path: 'explorar', data: { nav: false }, loadComponent: () => import('../features/explorar/explorar-page').then((m) => m.ExplorarPage) },
+      { path: 'lista/:id', data: { nav: false }, loadComponent: () => import('../features/lista/lista-page').then((m) => m.ListaPage) },
       { path: 'prato/:id', data: { nav: false }, loadComponent: () => import('../features/prato/prato-page').then((m) => m.PratoPage) },
       { path: 'lugar/:id', data: { nav: false }, loadComponent: () => import('../features/lugar/lugar-page').then((m) => m.LugarPage) },
       {

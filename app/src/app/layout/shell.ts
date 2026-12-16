@@ -6,10 +6,11 @@ import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { Platform } from '@ionic/angular/platform';
 import { filter, map } from 'rxjs';
 import { MenuLosango } from '../shared/ui/menu-losango/menu-losango';
+import { FullScreen } from './full-screen';
 import { ScreenTransition } from './screen-transition';
 
 /**
- * As quatro áreas do app (Concierge, Explorar, Salvos, Perfil) com o menu em losango por cima. O fundo em
+ * As quatro áreas do app (Concierge, Busca, Salvos, Perfil) com o menu em losango por cima. O fundo em
  * degradê fica aqui, parado; as telas rolam por dentro dele. Uma rota com `data: { nav: false }` (o detalhe do
  * prato) esconde o menu. No iOS, o gesto de voltar (arrastar da borda) só vale ali: as áreas do menu são irmãs.
  */
@@ -20,7 +21,7 @@ import { ScreenTransition } from './screen-transition';
   host: { class: 'shell' },
   template: `
     <ion-router-outlet [animation]="transition" [swipeGesture]="isIos && !showNav()" />
-    @if (showNav()) {
+    @if (showNav() && !fullScreen.on()) {
       <app-menu-losango animate.enter="shell__nav--entering" animate.leave="shell__nav--leaving" (newReport)="openReport()" />
     }
   `,
@@ -54,6 +55,7 @@ import { ScreenTransition } from './screen-transition';
 export class Shell {
   private readonly router = inject(Router);
   private readonly nav = inject(NavController);
+  protected readonly fullScreen = inject(FullScreen);
   protected readonly transition = inject(ScreenTransition).builder;
   protected readonly isIos = inject(Platform).is('ios');
 

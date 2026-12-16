@@ -59,6 +59,7 @@
   --radius-3xl: 18px; /* A barra do menu, que abre para os lados a partir do losango. */
   --radius-pill: 999px; /* Bola do concierge, microfone, itens do menu, chips e botões de ícone redondos. */
   --size-bola-hero: 236px; /* A bola na tela inicial. Cresce 18% quando os dados do prato entram nela. */
+  --size-bola-busca: 300px; /* A bola na tela de busca, acima do campo. Some quando a pessoa toca nele. */
   --size-bola-media: 120px; /* A bola quando o concierge ouve ou responde em outras telas. Proposta: ainda não há tela com ela. */
   --size-bola-pequena: 44px; /* A bola ao lado de uma fala do concierge ou enquanto ele pensa. Proposta: ainda não há tela com ela. */
   --size-acao: 80px; /* O microfone. */

@@ -22,7 +22,7 @@ import { StarAction } from '../star-action';
     <ion-content>
       <div class="page">
         <div class="detail__bar">
-          <ion-back-button class="detail__back" defaultHref="/explorar" text="" aria-label="Voltar" />
+          <ion-back-button class="detail__back" defaultHref="/buscar" text="" aria-label="Voltar" />
         </div>
         @if (place(); as place) {
           <header class="lugar-page__identity">

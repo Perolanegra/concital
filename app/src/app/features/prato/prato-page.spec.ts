@@ -57,7 +57,7 @@ function render(id: string, state?: CatalogState): HTMLElement {
       provideIonicAngular(),
       { provide: CatalogFacade, useValue: facade },
       // Como no outlet do Ionic: o paramMap só emite depois; a tela tem de nascer pelo snapshot.
-      { provide: ActivatedRoute, useValue: { paramMap: new Subject<ParamMap>(), snapshot: { paramMap: convertToParamMap({ id }) } } },
+      { provide: ActivatedRoute, useValue: { paramMap: new Subject<ParamMap>(), snapshot: { paramMap: convertToParamMap({ id }), queryParamMap: convertToParamMap({}) } } },
     ],
   });
   TestBed.overrideComponent(PratoPage, { set: { providers: [{ provide: StarAction, useValue: { toggle: () => true } }] } });

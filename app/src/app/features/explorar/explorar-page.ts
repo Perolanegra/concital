@@ -1,18 +1,23 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { IonBackButton } from '@ionic/angular/ion-back-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { NavController } from '@ionic/angular/nav-controller';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { PratoCard } from '../../shared/ui/prato-card/prato-card';
 
-/** Explorar sem o concierge: todos os pratos do catálogo e, no fim, os lugares. Filtros por bairro, lista e tipo vêm na Fase 3. */
+/** Tudo o que há no catálogo, aberto pela busca: os pratos e, no fim, os lugares. Filtros por bairro, lista e tipo vêm na Fase 3. */
 @Component({
   selector: 'app-explorar-page',
-  imports: [RouterLink, IonContent, PratoCard],
+  imports: [RouterLink, IonContent, IonBackButton, PratoCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'explorar-page', 'data-screen': 'detail' },
   template: `
     <ion-content>
       <div class="page">
+        <div class="detail__bar">
+          <ion-back-button class="detail__back" defaultHref="/buscar" text="" aria-label="Voltar" />
+        </div>
         <h1 class="page__title">Explorar</h1>
         @for (item of catalog.items(); track item.dish.id) {
           <app-prato-card [dish]="item.dish" [place]="item.place" (open)="openDish(item.dish.id)" />
@@ -35,7 +40,7 @@ import { PratoCard } from '../../shared/ui/prato-card/prato-card';
       </div>
     </ion-content>
   `,
-  styleUrl: '../page.scss',
+  styleUrls: ['../page.scss', '../detail.scss'],
   styles: `
     // Bloco explorar-page (BEM).
     .explorar-page {
