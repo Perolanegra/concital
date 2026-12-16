@@ -28,10 +28,10 @@ func Import(ctx context.Context, q db.Querier, c domain.Catalog) error {
 			return err
 		}
 		for _, r := range d.Reports() {
-			if _, err := q.Exec(ctx, `INSERT INTO reports (id, dish_id, place_id, author_name, body, stars, rating)
-				VALUES ($1, $2, $3, $4, $5, $6, $7)
-				ON CONFLICT (id) DO UPDATE SET dish_id = $2, place_id = $3, author_name = $4, body = $5, rating = $7`,
-				r.ID(), d.ID(), d.PlaceID(), r.Author(), r.Text(), r.Stars(), r.Rating()); err != nil {
+			if _, err := q.Exec(ctx, `INSERT INTO reports (id, dish_id, place_id, author_name, body, stars, rating, neighborhood)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+				ON CONFLICT (id) DO UPDATE SET dish_id = $2, place_id = $3, author_name = $4, body = $5, rating = $7, neighborhood = $8`,
+				r.ID(), d.ID(), d.PlaceID(), r.Author(), r.Text(), r.Stars(), r.Rating(), r.Neighborhood()); err != nil {
 				return err
 			}
 		}

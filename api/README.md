@@ -34,7 +34,7 @@ Os dados ficam em `.devdb/` (fora do git); apague a pasta para recomeçar.
 | `GET /api/v1/catalog` | o catálogo, no mesmo formato do JSON semente do app |
 | `POST /api/v1/auth/register`, `/login` | cria a conta ou entra: access token (15 min), refresh token (60 dias) e o nome |
 | `POST /api/v1/auth/refresh`, `/logout` | troca o refresh token por uma sessão nova (ele vale uma vez só), ou a encerra |
-| `POST /api/v1/reports` (login) | publica um relato; cria o lugar e o prato se forem novos. Com nomes parecidos, 409 `similar` e a lista; `confirmed: true` cria assim mesmo |
+| `POST /api/v1/reports` (login) | publica um relato, com o bairro se a pessoa disser; cria o lugar e o prato se forem novos. Com nomes parecidos, 409 `similar` e a lista; `confirmed: true` cria assim mesmo |
 | `PUT` e `DELETE /api/v1/reports/{id}/star` (login) | dá ou tira a estrela |
 | `GET /healthz` | `{"status":"ok"}` se o banco responde |
 

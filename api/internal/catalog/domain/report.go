@@ -15,6 +15,8 @@ type ReportProps struct {
 	Rating *int
 	// PriceCents: quanto a pessoa pagou no prato.
 	PriceCents *int
+	// Neighborhood: onde foi a experiência; nil se quem escreveu não disse.
+	Neighborhood *string
 	// CreatedAt: nil nos relatos da semente, que não têm data.
 	CreatedAt *time.Time
 }
@@ -42,6 +44,7 @@ func NewReport(p ReportProps) (Report, error) {
 	if p.Rating != nil && (*p.Rating < 1 || *p.Rating > 5) {
 		return Report{}, invalid("nota fora de 1 a 5 no relato %s", p.ID)
 	}
+	p.Neighborhood = optionalText(p.Neighborhood)
 	return Report{props: p}, nil
 }
 
@@ -52,4 +55,5 @@ func (r Report) Stars() int            { return r.props.Stars }
 func (r Report) Starred() bool         { return r.props.Starred }
 func (r Report) Rating() *int          { return r.props.Rating }
 func (r Report) PriceCents() *int      { return r.props.PriceCents }
+func (r Report) Neighborhood() *string { return r.props.Neighborhood }
 func (r Report) CreatedAt() *time.Time { return r.props.CreatedAt }

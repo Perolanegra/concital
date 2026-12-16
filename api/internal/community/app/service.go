@@ -71,6 +71,7 @@ func (s *Service) place(ctx context.Context, userID string, draft domain.Draft, 
 		}
 	}
 	id := domain.NewID(ref.Name)
+	// O lugar novo nasce com o bairro do primeiro relato.
 	return id, s.reports.CreatePlace(ctx, userID, id, ref.Name, draft.Neighborhood())
 }
 

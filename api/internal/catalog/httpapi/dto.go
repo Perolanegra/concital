@@ -15,9 +15,11 @@ type ReportDTO struct {
 	Author string `json:"author"`
 	Stars  int    `json:"stars"`
 	// Starred: quem pediu já deu estrela neste relato.
-	Starred   bool       `json:"starred"`
-	Rating    *int       `json:"rating"`
-	CreatedAt *time.Time `json:"createdAt"`
+	Starred bool `json:"starred"`
+	Rating  *int `json:"rating"`
+	// Neighborhood: onde foi a experiência.
+	Neighborhood *string    `json:"neighborhood"`
+	CreatedAt    *time.Time `json:"createdAt"`
 }
 
 // PlaceDTO é um lugar.
@@ -94,7 +96,7 @@ func FromDTO(dto CatalogDTO) (domain.Catalog, error) {
 	for _, d := range dto.Dishes {
 		reports := make([]domain.Report, 0, len(d.Reports))
 		for _, r := range d.Reports {
-			report, err := domain.NewReport(domain.ReportProps{ID: r.ID, Text: r.Text, Author: r.Author, Stars: r.Stars, Rating: r.Rating})
+			report, err := domain.NewReport(domain.ReportProps{ID: r.ID, Text: r.Text, Author: r.Author, Stars: r.Stars, Rating: r.Rating, Neighborhood: r.Neighborhood})
 			if err != nil {
 				return domain.Catalog{}, err
 			}
@@ -122,7 +124,7 @@ func reportsToDTO(reports []domain.Report) []ReportDTO {
 	out := make([]ReportDTO, 0, len(reports))
 	for _, r := range reports {
 		out = append(out, ReportDTO{ID: r.ID(), Text: r.Text(), Author: r.Author(), Stars: r.Stars(), Starred: r.Starred(),
-			Rating: r.Rating(), CreatedAt: r.CreatedAt()})
+			Rating: r.Rating(), Neighborhood: r.Neighborhood(), CreatedAt: r.CreatedAt()})
 	}
 	return out
 }
