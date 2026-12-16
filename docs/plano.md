@@ -35,7 +35,7 @@ O prato é uma entidade própria, ligada a um lugar, e os relatos ficam pendurad
 | --- | --- | --- |
 | Lugar | nome, apelidos (ex.: Bar do Ney), bairro, endereço, formas de pagamento, bom saber | tem vários Pratos |
 | Prato | nome, carro-chefe (sim/não), preço aproximado, porção (ex.: serve dois), tags | pertence a um Lugar; tem vários Relatos |
-| Relato | texto, bairro, ocasião, companhia, preço pago, nota de 1 a 5, data | de um Usuário sobre um Lugar e, quando houver, um Prato dele |
+| Relato | tipo da experiência, texto, bairro, ocasião, companhia, preço pago, nota de 1 a 5, data | de um Usuário sobre um Lugar e, quando houver, um Prato dele |
 | Lista | nome, descrição (ex.: Subestimados, Lambretas de Salvador) | reúne vários Pratos |
 | Usuário | respostas do quiz: orçamento, bairros, ocasiões, o que não come | tem Interações e Relatos |
 | Interação | tipo: salvou, foi, gostou, não gostou; data | de um Usuário com um Prato |
