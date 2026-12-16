@@ -84,6 +84,8 @@ src/app/
   (`features`) leem facades e não conhecem infraestrutura.
 - **Lógica fora dos componentes:** o componente liga signals ao template e repassa intenções. Regra, decisão e derivação
   moram na camada de aplicação (facade) ou no domínio. Fica nele só o que é da view: foco, medida, painel aberto.
+  Quando a lógica é de uma tela só, ela vai numa facade da própria tela (`features/busca/search.facade.ts`), registrada em
+  `providers` do componente: nasce e morre com ele.
 - **Dados no lugar de condicionais:** o que varia por chave (tela, estado, tipo) é um objeto literal tipado com
   `Record<Chave, …>`, para uma chave nova não compilar sem a sua linha, e não um `switch`. Textos e constantes que
   alimentam o app ficam em `*.seed.ts`, e uma factory os transforma em objetos. Ex.: `concierge/domain/guide.seed.ts`.
