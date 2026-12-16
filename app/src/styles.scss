@@ -8,6 +8,7 @@
 
 @use './theme/ionic';
 @use './theme/screen';
+@use './theme/motion';
 
 body {
   font-family: var(--font-sans);

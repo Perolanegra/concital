@@ -1,0 +1,120 @@
+// Os movimentos do app (design system, "Movimento e toque"). Bloco cc-motion (BEM), global para qualquer tela usar:
+//   cc-motion--ball    a bola do concierge chega;
+//   cc-motion--speech  a fala troca dentro dela;
+//   cc-motion--rise    o que a fala apresenta sobe para o lugar;
+//   cc-motion--reveal  uma ação surge quando passa a fazer sentido, com um reflexo que a cruza uma vez;
+//   cc-motion--vanish  a ação some: use em animate.leave.
+// --motion-order põe os elementos em fila, 80 ms um do outro. Só transform e opacity; "reduzir movimento" desliga tudo.
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+.cc-motion {
+  animation-delay: calc(var(--motion-order, 0) * 80ms);
+  animation-duration: 320ms;
+  animation-timing-function: $ease;
+  animation-fill-mode: backwards;
+
+  &--ball {
+    animation-name: cc-motion-ball;
+  }
+
+  &--speech {
+    animation-name: cc-motion-speech;
+  }
+
+  &--rise {
+    animation-name: cc-motion-rise;
+  }
+
+  &--reveal {
+    position: relative;
+    overflow: hidden;
+    animation-name: cc-motion-reveal;
+  }
+
+  &--reveal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, var(--surface-raised) 50%, transparent 70%);
+    transform: translateX(-100%);
+    pointer-events: none;
+    animation: cc-motion-glint 640ms $ease calc(var(--motion-order, 0) * 80ms + 160ms);
+  }
+
+  &--vanish {
+    animation: cc-motion-vanish 160ms $ease forwards;
+    pointer-events: none;
+  }
+}
+
+// O palco de uma operação: a bola (ConciergeFala) em cima e o conteúdo embaixo. No celular, ao digitar, a bola encolhe
+// e o conteúdo sobe, para o campo e o botão ficarem acima do teclado. Quem usa segura o foco ao tocar num botão
+// (mousedown com preventDefault): senão tudo volta ao lugar antes de o toque chegar nele.
+.cc-stage {
+  --stage-ball: clamp(180px, 27svh, var(--size-bola-hero));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+
+  &__ball {
+    transform-origin: top;
+  }
+
+  &__ball,
+  &__content {
+    transition: transform 320ms $ease;
+  }
+}
+
+@media (pointer: coarse) {
+  .cc-stage:has(:is(input:not([type='radio']), textarea):focus) {
+    .cc-stage__ball {
+      transform: scale(0.56);
+    }
+
+    .cc-stage__content {
+      transform: translateY(calc(var(--stage-ball) * -0.44));
+    }
+  }
+}
+
+@keyframes cc-motion-ball {
+  from {
+    transform: translateY(-40px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes cc-motion-speech {
+  from {
+    transform: scale(0.88);
+    opacity: 0;
+  }
+}
+
+@keyframes cc-motion-rise {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+
+@keyframes cc-motion-reveal {
+  from {
+    transform: translateY(14px) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes cc-motion-glint {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes cc-motion-vanish {
+  to {
+    transform: translateY(8px) scale(0.96);
+    opacity: 0;
+  }
+}

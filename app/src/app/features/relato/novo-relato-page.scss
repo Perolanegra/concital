@@ -79,16 +79,11 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    animation: novo-relato-forward 280ms $ease both;
-  }
-
-  // O título recebe o foco só para ser anunciado.
-  &__step h1 {
-    outline: none;
   }
 
   &__lead {
-    margin: calc(var(--space-4) * -1) 0 0;
+    margin: 0;
+    text-align: center;
     font: var(--text-body);
     color: var(--ink-muted);
   }
@@ -101,61 +96,13 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     min-height: 100%;
   }
 
-  &__ball {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    width: var(--size-bola-hero);
-    height: var(--size-bola-hero);
-    border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-bola);
-    color: var(--on-bola);
-    text-shadow: var(--shadow-bola-texto);
-    animation: novo-relato-ball 320ms $ease both;
-  }
-
   &__check {
+    flex: none;
     stroke-width: 2.25;
-    animation: novo-relato-check 280ms $ease 200ms both;
   }
 
-  &__thanks {
-    font: var(--text-title);
-  }
-}
-
-:host(.novo-relato-page--back) .novo-relato-page__step {
-  animation-name: novo-relato-back;
-}
-
-@keyframes novo-relato-forward {
-  from {
-    transform: translateX(32px);
-    opacity: 0;
-  }
-}
-
-@keyframes novo-relato-back {
-  from {
-    transform: translateX(-32px);
-    opacity: 0;
-  }
-}
-
-@keyframes novo-relato-ball {
-  from {
-    transform: scale(0.6);
-    opacity: 0;
-  }
-}
-
-@keyframes novo-relato-check {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
+  &__rating {
+    align-self: center;
+    margin-left: 0;
   }
 }
