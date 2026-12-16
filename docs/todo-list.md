@@ -6,18 +6,27 @@ foi feito e a ordem geral do projeto ficam em `proximos-passos.md`.
 ## 1. A lupa do menu abre a busca, não o Explorar
 
 - [ ] **A lupa deixa de levar ao Explorar.** Ela passa a abrir uma tela de busca.
-- [ ] **A tela tem a bola do concierge** e, logo abaixo, o campo de busca.
-  - Fala junto da bola: "Pesquise sobre experiências" (texto a fechar).
-  - Placeholder do campo: "Pesquise para encontrar no app" (texto a fechar).
+- [ ] **Ao abrir, a bola do concierge ocupa a parte de cima da tela e fala.** Ela é grande (300 px no protótipo, maior
+  que a da tela inicial) e o texto fica dentro dela:
+  - título: "Pesquise sobre experiências";
+  - segunda linha: "Pratos, lugares, listas e relatos de quem foi".
+- [ ] **O campo de busca fica abaixo da bola,** com o placeholder "Pesquise para encontrar no app".
+- [ ] **Ao tocar no campo, a tela se transforma com uma transição animada:** a bola some por completo (sem ícone dela
+  ao lado do campo), o campo sobe para o topo e a busca toma a tela inteira. Sair do campo vazio desfaz a transição.
 - [ ] **A busca procura no app inteiro,** por trecho do texto (uma consulta `LIKE`): dá para pesquisar qualquer coisa.
 - [ ] **Os resultados aparecem num dropdown de autocompletar,** abaixo do campo, enquanto a pessoa digita.
+- [ ] **Cada resultado mostra três informações:**
+  1. o nome, com o trecho pesquisado em destaque;
+  2. o tipo e onde fica (ex.: "Prato · Piauí, Pituba", "Lugar", "Lista", "Relato · Lambreta, Dom Lambão");
+  3. um metadado a mais sobre aquele resultado (ex.: "Carro-chefe" e o relato com mais estrelas, para um prato;
+     "4 pratos · carro-chefe: Lambreta", para um lugar; quantos pratos, para uma lista; o autor, para um relato).
 - [ ] **Cada resultado leva à tela dele.** Tipos diferentes de resultado abrem telas diferentes.
 - [ ] **Começar pelo que já existe.** Como a busca cobre tudo, alguns destinos ainda não têm tela; dá para entregar
   bastante coisa com as telas de hoje.
 
-**Protótipo:** os quadros "Busca: ao abrir pela lupa" e "Busca: digitando", no canvas "Concital – Tela do concierge".
-Nele a bola fica média (120 px) ao abrir e pequena (44 px) ao lado do campo quando a pessoa digita, para a lista caber
-acima do teclado. Os chips "Para começar, tente" são proposta do protótipo, não pedido.
+**Protótipo:** os quadros "Busca: ao abrir pela lupa" (toque no campo para ver a transição) e "Busca: digitando", no
+canvas "Concital – Tela do concierge". Proposta do protótipo, não pedido: os chips "Para começar, tente", e cinco
+resultados visíveis acima do teclado, com o resto rolando dentro da lista.
 
 **Destinos que existem hoje**
 
@@ -36,3 +45,5 @@ acima do teclado. Os chips "Para começar, tente" são proposta do protótipo, n
   sem maiúscula do cadastro de lugares (`unaccent`, `pg_trgm`) serve aqui.
 - **O teclado abre sozinho** ao chegar na tela?
 - **Sem resultado:** o que a tela mostra.
+- **Texto dentro da bola:** em branco sobre o degradê atual, o texto pequeno não chega a 4,5:1 (pendência conhecida
+  da bola). A segunda linha da fala entra nessa conta.
