@@ -20,7 +20,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   border-radius: var(--radius-pill);
   color: var(--on-bola);
   font-family: var(--font-bola);
-  font-weight: 400; // o único peso que ela tem
+  font-weight: 400; // o único peso que ela tem; quem engrossa é o contorno
+  -webkit-text-stroke: var(--traco-bola) currentColor;
   text-align: center;
   cursor: pointer;
   transform-origin: 50% 0;
@@ -64,6 +65,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   &__prato {
     font-size: u(38);
     line-height: u(44);
+    -webkit-text-stroke-width: var(--traco-bola-prato);
   }
 
   // Nome comprido: o tamanho de display.
@@ -112,6 +114,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     margin-top: u(5);
     font-size: u(21);
     line-height: u(26);
+    -webkit-text-stroke-width: 1px;
   }
 
   &__onde {

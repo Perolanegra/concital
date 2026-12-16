@@ -17,21 +17,24 @@ ion-content {
     margin-bottom: calc(var(--space-2) * -1);
   }
 
-  // Voltar: só a seta, sem fundo nem contorno (design system).
+  // Voltar: botão de ícone quadrado, com o fio "line" (design system).
   &__back {
-    --color: var(--ink);
+    --color: var(--destaque);
     --icon-font-size: 22px;
     --padding-start: 0;
     --padding-end: 0;
-    --background-hover: transparent;
+    --border-radius: var(--radius-sm);
+    --background-hover: var(--soft);
     display: block;
     width: 44px;
     height: 44px;
-    min-height: 0; // o do Ionic, maior, mudaria a altura da barra
-    margin-left: -15px; // o traço da seta começa na margem da tela; a área de toque passa dela
-    border: 0;
-    background: none;
-    color: var(--ink);
+    box-sizing: border-box;
+    min-width: 0; // os mínimos do Ionic, maiores, deixariam o botão fora do quadrado
+    min-height: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--destaque);
     pointer-events: auto;
   }
 

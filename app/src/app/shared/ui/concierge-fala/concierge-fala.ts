@@ -54,6 +54,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
       width: var(--bola);
       height: var(--bola);
       padding-inline: calc(var(--bola) * 0.16);
+      -webkit-text-stroke: var(--traco-bola) currentColor; // a fonte da bola só tem um peso
       border-radius: var(--radius-pill);
     }
 
