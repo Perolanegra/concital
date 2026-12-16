@@ -1,7 +1,6 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { IonModal } from '@ionic/angular/ion-modal';
 import { provideIonicAngular } from '@ionic/angular/provide';
 import { CatalogFacade, type CatalogState } from '../../catalog/application/catalog.facade';
 import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
@@ -30,8 +29,8 @@ function call(id: string) {
       { provide: CatalogFacade, useValue: { state, find: (dish: string) => catalog.find(dish) } },
     ],
   });
-  // No jsdom, o painel aberto de verdade disputa o foco sem parar.
-  TestBed.overrideComponent(Conci, { remove: { imports: [IonModal] }, add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] } });
+  // Só o botão: no jsdom, o painel do Ionic aberto disputa o foco sem parar.
+  TestBed.overrideComponent(Conci, { set: { imports: [], template: '<button class="conci__button" (click)="call()"></button>' } });
   const fixture = TestBed.createComponent(Conci);
   fixture.componentRef.setInput('screen', 'dish');
   fixture.componentRef.setInput('id', id);
