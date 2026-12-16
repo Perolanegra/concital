@@ -25,24 +25,21 @@ export interface NewReportProps {
 export const REPORT_STEPS = ['place', 'neighborhood', 'experience', 'story', 'rating'] as const;
 export type ReportStep = (typeof REPORT_STEPS)[number];
 
+const PROBLEMS: Readonly<Record<ReportStep, (props: NewReportProps) => string | null>> = {
+  place: ({ place }) => (place ? null : 'Diga em que lugar foi.'),
+  neighborhood: () => null,
+  experience: ({ experience, dish, price }) => {
+    if (!experience) return 'Escolha o tipo da experiência.';
+    if (experience !== 'food') return null;
+    if (!dish) return 'Diga qual foi o prato.';
+    return parsePrice(price) === 'invalid' ? 'Confira o valor. Ex.: 59,90' : null;
+  },
+  story: ({ text }) => (text.trim() ? null : 'Conte como foi, nem que seja numa frase.'),
+  rating: ({ rating }) => (rating === null ? 'Dê uma nota de 1 a 5.' : null),
+};
+
 /** O que falta responder numa pergunta, dito para a pessoa; null quando está tudo certo. */
-export function problemIn(step: ReportStep, props: NewReportProps): string | null {
-  switch (step) {
-    case 'place':
-      return props.place ? null : 'Diga em que lugar foi.';
-    case 'neighborhood':
-      return null;
-    case 'experience':
-      if (!props.experience) return 'Escolha o tipo da experiência.';
-      if (props.experience !== 'food') return null;
-      if (!props.dish) return 'Diga qual foi o prato.';
-      return parsePrice(props.price) === 'invalid' ? 'Confira o valor. Ex.: 59,90' : null;
-    case 'story':
-      return props.text.trim() ? null : 'Conte como foi, nem que seja numa frase.';
-    case 'rating':
-      return props.rating === null ? 'Dê uma nota de 1 a 5.' : null;
-  }
-}
+export const problemIn = (step: ReportStep, props: NewReportProps): string | null => PROBLEMS[step](props);
 
 /** Um relato pronto para publicar. As mensagens de erro são para a pessoa. */
 export class NewReport {

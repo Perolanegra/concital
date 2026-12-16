@@ -1,0 +1,225 @@
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { NavController } from '@ionic/angular/nav-controller';
+import { type Observable, Subject, catchError, concatMap, exhaustMap, map, of, startWith, tap, timer } from 'rxjs';
+import { CatalogFacade } from '../../catalog/application/catalog.facade';
+import type { Dish } from '../../catalog/domain/dish';
+import type { Place } from '../../catalog/domain/place';
+import { CommunityFacade } from '../../community/application/community.facade';
+import type { Match, PublishResult } from '../../community/domain/community.repository';
+import { type ExperienceKind, NewReport, type NewReportProps, REPORT_STEPS, type Subject as ReportSubject, problemIn } from '../../community/domain/new-report';
+import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import type { ConciergeState } from '../../concierge/domain/concierge-state';
+import { IdentityFacade } from '../../identity/application/identity.facade';
+import { matchesWords } from '../../shared/plain-text';
+import type { Suggestion } from '../../shared/ui/campo-sugestao/campo-sugestao';
+import { EXPERIENCES, PUBLISH_FAILED, QUESTIONS, SIMILAR } from './report-form.seed';
+
+type Outcome =
+  | { readonly status: 'idle' | 'sending' | 'published' }
+  | { readonly status: 'failed'; readonly message: string }
+  | { readonly status: 'similar'; readonly what: keyof typeof SIMILAR; readonly matches: readonly Match[] };
+
+const IDLE: Outcome = { status: 'idle' };
+/** Quanto a confirmação fica na tela antes de a pessoa voltar. */
+const PUBLISHED_MS = 1800;
+
+/** O que o Conci faz em cada ponto da publicação; null é com a pessoa: ele ouve, se ela escreve, ou descansa. */
+const CONCI_DOES: Readonly<Record<Outcome['status'], ConciergeState | null>> = {
+  idle: null,
+  failed: null,
+  sending: 'searching',
+  similar: 'doubting',
+  published: 'answering',
+};
+
+const fromPlace = (p: Place): Suggestion => ({ id: p.id, name: p.name, detail: p.neighborhood });
+const fromDish = (d: Dish): Suggestion => ({ id: d.id, name: d.name, detail: null });
+
+/** Escolheu um que existe, digitou um novo, ou deixou vazio. */
+function subjectOf(chosen: Suggestion | null, text: string): ReportSubject | null {
+  if (chosen) return { kind: 'known', id: chosen.id };
+  return text.trim() ? { kind: 'new', name: text } : null;
+}
+
+function outcomeOf(result: PublishResult): Outcome {
+  if (result.kind === 'published') return { status: 'published' };
+  return result.places.length ? { status: 'similar', what: 'place', matches: result.places } : { status: 'similar', what: 'dish', matches: result.dishes };
+}
+
+/**
+ * O novo relato enquanto a pessoa o escreve: as respostas, em que pergunta ela está, o que falta, a publicação e o que o
+ * Conci faz em cada momento. Abre preenchido com ?prato=, ?lugar= e ?texto=. Registrada pela tela: um relato por vez.
+ */
+@Injectable()
+export class ReportFormFacade {
+  private readonly catalog = inject(CatalogFacade);
+  private readonly community = inject(CommunityFacade);
+  private readonly conci = inject(ConciergeFacade);
+  private readonly nav = inject(NavController);
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  /** Sem a API no ar, a tela é só uma prévia. */
+  readonly available = inject(IdentityFacade).available;
+
+  readonly experiences = Object.values(EXPERIENCES);
+  readonly total = REPORT_STEPS.length;
+  readonly index = signal(0);
+  readonly step = computed(() => REPORT_STEPS[this.index()] ?? 'rating');
+  readonly question = computed(() => QUESTIONS[this.step()]);
+
+  /** O prato de onde a pessoa veio, quando o catálogo chegar. */
+  private readonly origin = computed(() => this.catalog.find(this.query.get('prato') ?? ''));
+
+  readonly place = linkedSignal<Suggestion | null>(() => {
+    const place = this.origin()?.place ?? this.catalog.findPlace(this.query.get('lugar') ?? '');
+    return place && fromPlace(place);
+  });
+  /** O prato é de um lugar: trocar o lugar desfaz a escolha. */
+  readonly dish = linkedSignal<Suggestion | null>(() => {
+    const origin = this.origin();
+    return origin && origin.place.id === this.place()?.id ? fromDish(origin.dish) : null;
+  });
+  readonly experience = linkedSignal<ExperienceKind | null>(() => (this.origin() ? 'food' : null));
+  readonly placeText = signal('');
+  readonly dishText = signal('');
+  readonly neighborhood = signal('');
+  readonly price = signal('');
+  readonly rating = signal<number | null>(null);
+  readonly text = signal(this.query.get('texto') ?? '');
+  /** A pessoa está com um campo aberto. */
+  readonly writing = signal(false);
+
+  readonly placeOptions = computed(() => this.catalog.places().filter((p) => p.matches(this.placeText())).map(fromPlace));
+
+  /** Os pratos do lugar escolhido. Sem lugar, não sugere: o prato é sempre de um lugar. */
+  readonly dishOptions = computed(() => {
+    const place = this.place();
+    if (!place) return [];
+    return this.catalog
+      .dishesOf(place.id)
+      .filter((d) => matchesWords(d.name, this.dishText()))
+      .map(fromDish);
+  });
+
+  readonly neighborhoodHint = computed(() => {
+    const known = this.place()?.detail;
+    return known ? `Deixe vazio se foi em ${known}` : 'Quem procurar pelo bairro acha seu relato';
+  });
+
+  private readonly requests = new Subject<boolean>();
+  private readonly outcome = toSignal(this.requests.pipe(exhaustMap((confirmed) => this.publish(confirmed))), { initialValue: IDLE });
+  readonly published = computed(() => this.outcome().status === 'published');
+  private readonly sending = computed(() => this.outcome().status === 'sending');
+  private readonly last = computed(() => this.step() === 'rating');
+
+  /** Só na última pergunta: quem volta para corrigir o nome envia de novo no fim. */
+  readonly similar = computed(() => {
+    const outcome = this.outcome();
+    return outcome.status === 'similar' && this.last() ? { ...SIMILAR[outcome.what], what: outcome.what, matches: outcome.matches } : null;
+  });
+
+  private readonly answers = computed(
+    (): NewReportProps => ({
+      place: subjectOf(this.place(), this.placeText()),
+      neighborhood: this.neighborhood(),
+      experience: this.experience(),
+      dish: subjectOf(this.dish(), this.dishText()),
+      price: this.price(),
+      text: this.text(),
+      rating: this.rating(),
+    }),
+  );
+
+  /** A pessoa tentou avançar: a partir daí, a tela diz o que falta, até ela completar ou mudar de pergunta. */
+  private readonly tried = signal(false);
+  readonly error = computed(() => {
+    const problem = this.tried() ? problemIn(this.step(), this.answers()) : null;
+    const outcome = this.outcome();
+    return problem ?? (outcome.status === 'failed' && this.last() ? outcome.message : null);
+  });
+
+  /** Há resposta: o botão aparece. Um valor mal escrito não o esconde: ao tocar, a tela diz o que corrigir. */
+  readonly answered = computed(() => problemIn(this.step(), { ...this.answers(), price: '' }) === null);
+  readonly blocked = computed(() => this.last() && (!this.available || this.sending()));
+  readonly action = computed(() => {
+    if (this.sending()) return 'Publicando';
+    if (this.last()) return 'Finalizar relato';
+    return this.step() === 'neighborhood' && !this.neighborhood().trim() ? 'Pular' : 'Avançar';
+  });
+  /** O aviso de que é só uma prévia, no começo e no fim. */
+  readonly previewOnly = computed(() => !this.available && (this.index() === 0 || this.last()));
+
+  readonly conciState = this.conci.state;
+  private readonly steps = toObservable(
+    computed((): ConciergeState => {
+      const { status } = this.outcome();
+      const doing = status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
+      return doing ?? (this.writing() ? 'listening' : 'resting');
+    }),
+  );
+
+  /** A tela está na frente: o Conci passa a acompanhar o relato. */
+  enter(): void {
+    this.conci.follow(this.steps);
+  }
+
+  go(by: 1 | -1): void {
+    this.tried.set(false);
+    this.index.update((i) => i + by);
+  }
+
+  /** Confere a pergunta e passa para a próxima; na última, publica. Diz se mudou de pergunta. */
+  advance(): boolean {
+    this.tried.set(true);
+    if (problemIn(this.step(), this.answers())) return false;
+    if (this.last()) {
+      this.send(false);
+      return false;
+    }
+    this.go(1);
+    return true;
+  }
+
+  choose(kind: string): void {
+    this.experience.set(this.experiences.find((e) => e.kind === kind)?.kind ?? null);
+  }
+
+  send(confirmed: boolean): void {
+    this.requests.next(confirmed);
+  }
+
+  /** Era um dos parecidos: usa o cadastro que existe e publica. */
+  pick(what: keyof typeof SIMILAR, { id, name, neighborhood }: Match): void {
+    (what === 'place' ? this.place : this.dish).set({ id, name, detail: neighborhood });
+    this.send(false);
+  }
+
+  private publish(confirmed: boolean): Observable<Outcome> {
+    return this.community.publish(NewReport.create(this.answers()), confirmed).pipe(
+      map(outcomeOf),
+      concatMap((outcome) => (outcome.status === 'published' ? this.leaveAfter(outcome) : of(outcome))),
+      catchError((e: unknown) => {
+        console.error('novo relato', e);
+        return of<Outcome>({ status: 'failed', message: PUBLISH_FAILED });
+      }),
+      startWith<Outcome>({ status: 'sending' }),
+    );
+  }
+
+  /** Mostra a confirmação e, em seguida, volta para a tela de onde a pessoa veio. */
+  private leaveAfter(outcome: Outcome): Observable<Outcome> {
+    return timer(PUBLISHED_MS).pipe(
+      tap(() => void this.leave()),
+      map(() => outcome),
+      startWith(outcome),
+    );
+  }
+
+  /** Quem passou pelo login não tem mais para onde voltar: cai no prato, no lugar ou no Concierge. */
+  private async leave(): Promise<void> {
+    if (await this.nav.pop()) return;
+    const [dish, place] = [this.query.get('prato'), this.query.get('lugar')];
+    await this.nav.navigateBack(dish ? ['/prato', dish] : place ? ['/lugar', place] : ['/concierge']);
+  }
+}
