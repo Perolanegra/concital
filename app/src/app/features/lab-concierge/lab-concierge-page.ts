@@ -3,6 +3,7 @@ import { IonContent } from '@ionic/angular/ion-content';
 import { type Observable, concat, concatMap, from, ignoreElements, of, timer } from 'rxjs';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import { CONCIERGE_STATES, type ConciergeState } from '../../concierge/domain/concierge-state';
+import { MOTIONS } from '../../shared/ui/concierge-movimento/motions/motions';
 import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
 import { Noite } from '../../shared/ui/concierge-presenca/noite';
 import { STATES, isNight } from '../../shared/ui/concierge-presenca/state-look';
@@ -58,10 +59,11 @@ const reasoning = (story: Story): Observable<string> => from(story.steps).pipe(c
     <ion-content fixedSlotPlacement="before">
       <app-noite slot="fixed" [state]="conci.state()" />
       <div class="page lab-concierge__body">
-        <app-concierge-presenca class="lab-concierge__presence" [state]="conci.state()" />
+        <app-concierge-presenca class="lab-concierge__presence" [reach]="0.6" [state]="conci.state()" />
         <div class="lab-concierge__speech" role="status">
           <h1 class="lab-concierge__state">{{ states[conci.state()].label }}</h1>
           <p class="lab-concierge__line">{{ lines[conci.state()] }}</p>
+          <p class="lab-concierge__hint">Movimento: {{ motion() }}</p>
         </div>
         <section class="lab-concierge__group" aria-labelledby="lab-stories">
           <h2 class="lab-concierge__label" id="lab-stories">Conversas</h2>
@@ -78,7 +80,7 @@ const reasoning = (story: Story): Observable<string> => from(story.steps).pipe(c
               <button type="button" class="lab-concierge__option" [attr.aria-pressed]="conci.state() === state" (click)="show(state)">{{ states[state].label }}</button>
             }
           </div>
-          <p class="lab-concierge__hint">Toque de novo no mesmo estado para ver outra forma dele, quando houver.</p>
+          <p class="lab-concierge__hint">Toque de novo no mesmo estado para ver outra forma ou outro movimento dele, quando houver. Aqui ele se move mais do que nas telas, para dar para ver.</p>
         </section>
       </div>
     </ion-content>
@@ -94,6 +96,8 @@ export class LabConciergePage {
   protected readonly playing = signal<Story | null>(null);
   protected readonly night = computed(() => isNight(this.conci.state()));
   private readonly presence = viewChild.required(ConciergePresenca);
+
+  protected readonly motion = computed(() => MOTIONS[this.presence().motion() ?? 'drift'].label);
 
   protected play(story: Story): void {
     this.playing.set(story);

@@ -19,10 +19,10 @@
     align-items: center;
   }
 
-  // O brilho e as estrelas passam da bola.
+  // Menor que nas telas, com lugar em volta para ele se mover.
   &__presence {
-    --bola: clamp(180px, 28svh, var(--size-bola-hero));
-    margin-block: var(--space-8) var(--space-6);
+    --bola: var(--size-bola-media);
+    margin-block: calc(var(--bola) * 0.7);
   }
 
   &__speech,

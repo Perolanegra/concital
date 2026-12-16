@@ -60,6 +60,9 @@ contrato com a API, que vai mandar uma a cada passo do raciocínio:
 Uma tela diz o estado dela com `next(estado)` ou `follow(fluxo)`, ao entrar. Vale quem falou por último, e uma chave que o
 app não conhece não muda nada.
 
+**O que cada estado faz com o corpo dele** está numa tabela só, `STATES`: a forma (sol, fogo, universo...) e o movimento
+(deriva, cometa, salto...). Veja em [ConciergePresenca](design-system/components/ConciergePresenca/README.md).
+
 ## Em aberto
 
 - O raciocínio: como entende o pedido, quando pergunta de volta e quando discorda.
