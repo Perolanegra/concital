@@ -131,13 +131,13 @@ O concierge é uma entidade: o corpo muda com o que ele está fazendo (`shared/u
 `docs/design-system/components/ConciergePresenca/`). **Para ver todos:** `/lab/concierge`, uma tela de testes sem link no
 app, com cada estado e quatro conversas inteiras.
 
-- **Ainda não está em nenhuma tela do app:** o estado vem do raciocínio, que só existe na Fase 4. A tela inicial segue com a
-  bola de sempre.
-- **Na Fase 4,** a API avisa em que passo está (entendeu o pedido, buscou no banco, escolheu, discordou, não achou) e a tela
-  passa esse passo para a `ConciergePresenca`. Nada de estado por relógio.
+- **Já vive nas telas:** na espera do catálogo, na busca, no novo relato e no painel do ícone, com um estado só para o app
+  inteiro (`ConciergeFacade`; as chaves estão em `conci.md`). Com sugestão na tela, a inicial segue com a bola de sempre.
+- **Na Fase 4,** a API avisa em que passo está (entendeu o pedido, buscou no banco, escolheu, discordou, não achou), e esse
+  fluxo entra por `ConciergeFacade.follow`. Nada de estado por relógio.
 - **O ícone do Conci** (linhas de voz) está nas telas de visualização: prato, lugar, lista, Explorar, Salvos, Perfil e
   Entrar. Ao tocar, ele diz o que sabe da tela e leva aos caminhos dali (`features/conci/`). Conversar fica para a Fase 4.
-- **Estado novo:** uma linha em `concierge-state.ts`. **Forma nova:** um componente em `formas/` e um caso no template.
+- **Estado novo:** uma chave em `concierge/domain/concierge-state.ts` e a aparência em `state-look.ts`. **Forma nova:** um componente em `formas/` e um caso no template.
 
 ## Busca (feita em 2026-12-15, a partir de `docs/todo-list.md`)
 

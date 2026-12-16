@@ -32,12 +32,39 @@ Saber tudo do app não é saber tudo, nem poder tudo:
 3. O que ele precisa saber dessa tela, e de onde vem esse dado?
 
 Uma funcionalidade só está completa quando o Conci sabe que ela existe. **No app, isso é conferido:** toda rota diz em
-`data.conci` como ele está nela (`screen(...)` em `layout/shell.routes.ts`), e um teste falha se faltar. O que ele diz em
-cada tela mora em `features/conci/conci-guide.ts`.
+`data.conci` como ele está nela (`screen(...)` em `layout/shell.routes.ts`), e um teste falha se faltar.
+
+O que ele diz em cada tela, em `app/src/app/concierge/`:
+
+- **as frases e os caminhos** são dados, em `domain/guide.seed.ts`: para mudar um texto, é só ali;
+- **o assunto de cada tela** (qual guia, com que fatos) é uma linha em `application/guide-topics.ts`;
+- **`Guide.create`** junta os dois. A frase ou o caminho sem o seu fato não aparece: ele só diz o que sabe.
+
+## O estado dele
+
+Um só para o app inteiro, na `ConciergeFacade`. Quem muda é o que está acontecendo, nunca um relógio. As chaves são o
+contrato com a API, que vai mandar uma a cada passo do raciocínio:
+
+| Chave | Ele está | Hoje, no app |
+|---|---|---|
+| `resting` | em repouso | nada acontecendo |
+| `listening` | ouvindo | a pessoa escreve na busca ou no relato |
+| `understanding` | entendendo o pedido | espera o raciocínio |
+| `searching` | procurando | o catálogo está vindo, ou o relato está sendo publicado |
+| `deciding` | escolhendo | espera o raciocínio |
+| `answering` | respondendo | o painel do ícone, e o relato publicado |
+| `doubting` | em dúvida, perguntando | o relato parece com um lugar ou prato que já existe |
+| `disagreeing` | discordando | espera o raciocínio |
+| `empty` | sem achar nada | a busca sem resultado, ou o catálogo que não veio |
+
+Uma tela diz o estado dela com `next(estado)` ou `follow(fluxo)`, ao entrar. Vale quem falou por último, e uma chave que o
+app não conhece não muda nada.
 
 ## Em aberto
 
 - O raciocínio: como entende o pedido, quando pergunta de volta e quando discorda.
+- **Como a API manda os passos** (um fluxo aberto, como SSE, ou outra forma) e o que vem junto do estado.
+- **Como o pedido entra:** texto primeiro ou voz, e onde a fala vira texto.
 - O que ele pode fazer pela pessoa (salvar, abrir uma tela) e o que só sugere.
 - O que ele lembra de cada pessoa.
 
