@@ -82,6 +82,12 @@ src/app/
   Antes de escrever algo à mão, ver se o Angular, o CDK, o Ionic ou o RxJS já resolvem.
 - **Componentes:** os do design system (`shared/ui`) só recebem dados e emitem eventos. As telas
   (`features`) leem facades e não conhecem infraestrutura.
+- **Lógica fora dos componentes:** o componente liga signals ao template e repassa intenções. Regra, decisão e derivação
+  moram na camada de aplicação (facade) ou no domínio. Fica nele só o que é da view: foco, medida, painel aberto.
+- **Dados no lugar de condicionais:** o que varia por chave (tela, estado, tipo) é um objeto literal tipado com
+  `Record<Chave, …>`, para uma chave nova não compilar sem a sua linha, e não um `switch`. Textos e constantes que
+  alimentam o app ficam em `*.seed.ts`, e uma factory os transforma em objetos. Ex.: `concierge/domain/guide.seed.ts`.
+  Máquina de estados, só quando há transições a controlar.
 - **Providers por contexto:** cada contexto expõe um `provide<Contexto>()` (ex.: `provideCatalog()`),
   registrado na rota que o usa, carregada sob demanda, e não no `app.config.ts`. O bundle inicial fica
   enxuto (orçamento do Angular: aviso em 520 KB; subiu de 500 KB com o design system v2, cujo `tokens.css`

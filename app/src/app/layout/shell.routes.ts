@@ -2,7 +2,7 @@ import type { Routes } from '@angular/router';
 import { provideCatalog } from '../catalog/catalog.providers';
 import { provideCommunity } from '../community/community.providers';
 import { provideConcierge } from '../concierge/concierge.providers';
-import type { ConciScreen } from '../features/conci/conci-guide';
+import type { ConciScreen } from '../concierge/domain/conci-screen';
 import { requireLogin } from '../features/entrar/require-login';
 import { provideIdentity } from '../identity/identity.providers';
 import { Shell } from './shell';
