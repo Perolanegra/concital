@@ -14,7 +14,7 @@ import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
 import type { Suggestion } from '../../shared/ui/campo-sugestao/campo-sugestao';
-import { EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
+import { CROSSES, EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
 
 type Outcome =
   | { readonly status: 'idle' | 'sending' | 'published' }
@@ -26,6 +26,27 @@ const IDLE: Outcome = { status: 'idle' };
 const PUBLISHED_MS = 1800;
 /** Quanto ele reage a uma resposta antes da próxima pergunta: o tempo de digitar e de ler. */
 export const REACTION_MS = 1600;
+/** Quanto ele leva para desenhar o infinito, voltar ao meio e girar ali (`Crossing`), até a hora de crescer. */
+export const CROSSING_MS = 1750;
+
+/** Entre a resposta e a próxima pergunta, ele cruza a tela ou fala. */
+interface Interlude {
+  readonly step: ReportStep;
+  readonly doing: 'crossing' | 'speaking';
+}
+
+const interlude = (step: ReportStep): Observable<Interlude | null> => {
+  const speaking = timer(REACTION_MS).pipe(
+    map(() => null),
+    startWith<Interlude | null>({ step, doing: 'speaking' }),
+  );
+  return CROSSES[step]
+    ? timer(CROSSING_MS).pipe(
+        switchMap(() => speaking),
+        startWith<Interlude | null>({ step, doing: 'crossing' }),
+      )
+    : speaking;
+};
 
 /** O que o Conci faz em cada ponto da publicação; null é com a pessoa: ele ouve, se ela escreve, ou descansa. */
 const CONCI_DOES: Readonly<Record<Outcome['status'], ConciergeState | null>> = {
@@ -95,26 +116,20 @@ export class ReportFormFacade {
   readonly step = computed((): ReportStep => this.steps()[this.index()] ?? 'rating');
 
   private readonly answersGiven = new Subject<ReportStep>();
-  /** O que ele diz ao receber uma resposta; null quando já é hora da pergunta. */
-  private readonly reaction = toSignal(
-    this.answersGiven.pipe(
-      switchMap((step) =>
-        timer(REACTION_MS).pipe(
-          map(() => null),
-          startWith(REACTIONS[step]),
-        ),
-      ),
-    ),
-    { initialValue: null },
-  );
-  private readonly reacting = computed(() => this.reaction() !== null);
+  /** O que ele faz ao receber uma resposta; null quando já é hora da pergunta. */
+  private readonly interlude = toSignal(this.answersGiven.pipe(switchMap(interlude)), { initialValue: null });
+  readonly crossing = computed(() => this.started() && this.interlude()?.doing === 'crossing');
+  private readonly reaction = computed(() => {
+    const now = this.interlude();
+    return now?.doing === 'speaking' ? REACTIONS[now.step] : '';
+  });
 
   /** O que ele diz: a saudação e as reações. Com uma pergunta aberta, quem fala é o card dela. */
-  readonly speech = computed(() => (this.started() ? (this.reaction() ?? '') : GREETING));
+  readonly speech = computed(() => (this.started() ? this.reaction() : GREETING));
   readonly musings = computed(() => (this.started() ? [] : MUSINGS));
   readonly questions = QUESTIONS;
   /** A pergunta aberta; nenhuma na abertura e enquanto ele reage. */
-  readonly asking = computed(() => (this.started() && !this.reacting() ? this.step() : null));
+  readonly asking = computed(() => (this.started() && !this.interlude() ? this.step() : null));
 
   readonly experience = linkedSignal<ExperienceKind | null>(() => (this.origin() ? 'food' : null));
   readonly placeText = signal('');
@@ -183,10 +198,13 @@ export class ReportFormFacade {
   readonly conciState = this.conci.state;
   private readonly conciSteps = toObservable(
     computed((): ConciergeState => {
-      if (this.reacting()) return 'answering';
       const { status } = this.outcome();
       const doing = status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
-      return doing ?? (this.writing() ? 'listening' : 'resting');
+      if (doing) return doing;
+      const now = this.interlude();
+      if (now) return CROSSES[now.step] ? 'resting' : 'answering';
+      // Antes de cruzar a tela ele já é o sol: trocar de forma na hora apagaria a estrela.
+      return this.writing() && !CROSSES[this.step()] ? 'listening' : 'resting';
     }),
   );
 
@@ -220,6 +238,7 @@ export class ReportFormFacade {
 
   private go(by: 1 | -1): void {
     this.tried.set(false);
+    this.writing.set(false); // o campo some com o card, e nem todo navegador avisa
     this.index.update((i) => i + by);
   }
 

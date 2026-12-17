@@ -15,8 +15,8 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
 
 /**
  * Novo relato, aberto pelo "mais" do menu: uma conversa com o Conci, tudo na mesma rota. Ele chega, puxa
- * conversa e espera a pessoa começar. Fica sempre no mesmo lugar: cada pergunta sai de dentro dele num card, com um véu
- * que o deixa aparecer atrás, e ele reage a cada resposta antes da próxima pergunta (onde, em que
+ * conversa e espera a pessoa começar. Nas perguntas, fica parado no meio: cada uma sai de dentro dele num card, com um véu
+ * que o deixa aparecer atrás, e ele reage a cada resposta antes da próxima. Depois da primeira, encolhe e cruza a tela antes de falar (onde, em que
  * bairro, que experiência, o prato e o valor se foi de comer, como foi e a nota). Tocar fora do card, ou na seta, só o fecha.
  * O botão de seguir só aparece quando há resposta. O primeiro relato cria o lugar e o prato; antes de criar, a API pergunta se não é um dos parecidos. No fim, a bola do concierge confirma e a pessoa volta para onde estava. Abre preenchida com ?prato=, ?lugar= e ?texto=.
  */
@@ -48,8 +48,8 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
             <div class="novo-relato-page__progress-bar" [style.transform]="'scaleX(' + (form.index() + 1) / form.total() + ')'"></div>
           </div>
 
-          <div class="novo-relato-page__stage" [class.novo-relato-page__stage--reacting]="form.started() && !form.asking()">
-            <app-concierge-fala class="novo-relato-page__ball" [fala]="form.speech()" [frases]="form.musings()" [state]="form.conciState()" />
+          <div class="novo-relato-page__stage" [class.novo-relato-page__stage--reacting]="form.started() && !form.asking() && !form.crossing()">
+            <app-concierge-fala class="novo-relato-page__ball" [fala]="form.speech()" [frases]="form.musings()" [state]="form.conciState()" [movimento]="form.crossing() ? 'crossing' : null" />
             @if (!form.started()) {
               <div class="novo-relato-page__start" animate.leave="cc-motion--vanish">
                 <button app-convite type="button" texto="Deixa eu contar" [espera]="form.resumed() ? 400 : 1600" (click)="form.start()"></button>

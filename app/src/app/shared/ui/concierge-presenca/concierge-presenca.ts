@@ -12,7 +12,7 @@ import { FormaNeutrons } from './formas/forma-neutrons';
 import { FormaSolzinho } from './formas/forma-solzinho';
 import { FormaUniverso } from './formas/forma-universo';
 import { Picker } from './picker';
-import { type ConciergeForm, STATES, holdsWords, needsNight } from './state-look';
+import { type ConciergeForm, STATES, needsNight } from './state-look';
 
 interface Look {
   readonly form: ConciergeForm;
@@ -75,8 +75,8 @@ export class ConciergePresenca {
   /** A tela não anoitece: a forma que precisa do escuro traz um pedaço de noite com ela. */
   readonly ownNight = input(false, { transform: booleanAttribute });
 
-  /** A tela escreve em cima dele: nas formas que levam palavras, ele não se mexe. */
-  readonly withWords = input(false, { transform: booleanAttribute });
+  /** O movimento, se é a tela quem decide: um deles, ou `null` para ficar parado. Sem isto, é o do estado. */
+  readonly moves = input<ConciergeMotion | null>();
   /** Até onde ele se move, de 0 a 1. O normal cabe na folga que já existe em volta da bola. */
   readonly reach = input(0.09);
 
@@ -101,7 +101,10 @@ export class ConciergePresenca {
   );
   readonly form = computed(() => this.look().form);
   /** `null` quando ele fica parado. */
-  readonly motion = computed(() => (this.withWords() && holdsWords(this.form()) ? null : this.look().motion));
+  readonly motion = computed((): ConciergeMotion | null => {
+    const asked = this.moves();
+    return asked === undefined ? this.look().motion : asked;
+  });
 
   protected readonly hasSky = computed(() => this.ownNight() && needsNight(this.form()));
 

@@ -1,4 +1,5 @@
 import { Comet } from './comet';
+import { Crossing } from './crossing';
 import { Drift } from './drift';
 import { Hop } from './hop';
 import { Leaf } from './leaf';
@@ -11,7 +12,7 @@ import { Spring } from './spring';
 import { Teleport } from './teleport';
 
 /** Como o Conci se move. Quem diz qual movimento é de qual estado é a tabela `STATES`. */
-export type ConciergeMotion = 'roll' | 'drift' | 'spring' | 'comet' | 'spiral' | 'hop' | 'leaf' | 'leap' | 'teleport' | 'shooting-star';
+export type ConciergeMotion = 'roll' | 'drift' | 'spring' | 'comet' | 'spiral' | 'hop' | 'leaf' | 'leap' | 'teleport' | 'shooting-star' | 'crossing';
 
 interface MotionKind {
   readonly label: string;
@@ -30,4 +31,5 @@ export const MOTIONS: Readonly<Record<ConciergeMotion, MotionKind>> = {
   leap: { label: 'Salto', create: (random) => new Leap(random) },
   teleport: { label: 'Teleporte', create: (random) => new Teleport(random) },
   'shooting-star': { label: 'Estrela cadente', create: (random) => new ShootingStar(random) },
+  crossing: { label: 'Travessia', create: (random) => new Crossing(random) },
 };

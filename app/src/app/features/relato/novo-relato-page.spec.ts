@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
 import { provideIonicAngular } from '@ionic/angular/provide';
@@ -13,8 +14,9 @@ import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import { provideConcierge } from '../../concierge/concierge.providers';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
+import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
 import { NovoRelatoPage } from './novo-relato-page';
-import { REACTION_MS } from './report-form.facade';
+import { CROSSING_MS, REACTION_MS } from './report-form.facade';
 import { MUSINGS } from './report-form.seed';
 
 const place = { aliases: [], address: null, payment: null, goodToKnow: null };
@@ -72,10 +74,11 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
   const click = (text: string): void => {
     const button = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes(text));
     if (!button) throw new Error(`sem o botão ${text}`);
+    const first = el.querySelector('h1')?.textContent === 'Me conta: onde foi?';
     button.click();
     fixture.detectChanges();
-    // A reação dele, antes da próxima pergunta.
-    vi.advanceTimersByTime(REACTION_MS);
+    // A reação dele, antes da próxima pergunta. Depois da primeira, ele ainda cruza a tela.
+    vi.advanceTimersByTime(REACTION_MS + (first ? CROSSING_MS : 0));
     fixture.detectChanges();
   };
   const rate = (n: number): void => {
@@ -172,16 +175,34 @@ describe('NovoRelatoPage', () => {
     expect(pop).toHaveBeenCalledOnce();
   });
 
-  it('reage à resposta antes da próxima pergunta, sem campo na tela', () => {
-    const { el, fixture, type, enter, title, conci } = setup({});
+  it('reage à resposta antes da próxima pergunta, e só depois da primeira cruza a tela', () => {
+    const { fixture, el, type, enter, title, conci } = setup({});
+    const motion = (): string | null => {
+      const body: unknown = fixture.debugElement.query(By.directive(ConciergePresenca)).componentInstance;
+      return body instanceof ConciergePresenca ? body.motion() : null;
+    };
+    const wait = (ms: number): void => {
+      vi.advanceTimersByTime(ms);
+      fixture.detectChanges();
+    };
+    expect(motion()).toBeNull();
     type('relato-lugar', 'Mar de Dentro');
     enter();
-    expect(title()).toBe('Legal.\nQuero saber.');
-    expect(conci()).toBe('answering');
+    expect(motion()).toBe('crossing');
+    expect(title()).toBe(''); // pequeno, ele não fala
     expect(el.querySelector('input')).toBeNull();
-    vi.advanceTimersByTime(REACTION_MS);
-    fixture.detectChanges();
+    wait(CROSSING_MS);
+    expect(motion()).toBeNull();
+    expect(title()).toBe('Legal.\nQuero saber.');
+    expect(conci()).toBe('resting'); // não troca de corpo ao pousar
+    wait(REACTION_MS);
     expect(title()).toBe('Em que bairro?');
+    enter();
+    expect(motion()).toBeNull();
+    expect(title()).toBe('Certo.');
+    expect(conci()).toBe('answering');
+    wait(REACTION_MS);
+    expect(title()).toBe('Que tipo de experiência foi?');
   });
 
   it('não avança sem a resposta, diz o que falta, e voltar guarda o que foi escrito', () => {
@@ -261,11 +282,15 @@ describe('NovoRelatoPage', () => {
     };
     expect(conci()).toBe('resting');
     focus('focusin');
-    expect(conci()).toBe('listening');
+    expect(conci()).toBe('resting'); // na primeira, é o sol: dali ele cruza a tela
     type('relato-lugar', 'Piauhy');
+    click('Avançar');
+    expect(conci()).toBe('resting'); // o campo anterior se foi, mesmo sem avisar que perdeu o foco
+    focus('focusout'); // o título da pergunta nova recebe o foco no primeiro evento
+    focus('focusin');
+    expect(conci()).toBe('listening');
     focus('focusout');
     expect(conci()).toBe('resting');
-    click('Avançar');
     click('Pular');
     click('Serviço');
     type('relato-texto', 'Chegue cedo.');

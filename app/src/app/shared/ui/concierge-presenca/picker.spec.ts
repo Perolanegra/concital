@@ -33,9 +33,9 @@ describe('STATES', () => {
     expect(nights.every((night) => night === 0 || night >= 0.82)).toBe(true);
   });
 
-  it('todo movimento é de um estado, e de um só', () => {
+  it('todo movimento é de um estado, e de um só; a travessia é das telas', () => {
     const used = Object.values(STATES).flatMap((look) => [...look.motions]);
-    expect(used.sort()).toEqual(Object.keys(MOTIONS).sort());
+    expect([...used, 'crossing'].sort()).toEqual(Object.keys(MOTIONS).sort());
   });
 
   it('a intensidade cresce conforme ele raciocina', () => {
