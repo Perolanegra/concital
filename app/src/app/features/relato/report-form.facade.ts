@@ -238,6 +238,7 @@ export class ReportFormFacade {
 
   private go(by: 1 | -1): void {
     this.tried.set(false);
+    this.writing.set(false); // o campo some com o card, e nem todo navegador avisa
     this.index.update((i) => i + by);
   }
 

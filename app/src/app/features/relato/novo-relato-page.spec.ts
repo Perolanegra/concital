@@ -285,7 +285,8 @@ describe('NovoRelatoPage', () => {
     expect(conci()).toBe('resting'); // na primeira, é o sol: dali ele cruza a tela
     type('relato-lugar', 'Piauhy');
     click('Avançar');
-    fixture.detectChanges(); // o foco vai antes para o título da pergunta nova
+    expect(conci()).toBe('resting'); // o campo anterior se foi, mesmo sem avisar que perdeu o foco
+    focus('focusout'); // o título da pergunta nova recebe o foco no primeiro evento
     focus('focusin');
     expect(conci()).toBe('listening');
     focus('focusout');
