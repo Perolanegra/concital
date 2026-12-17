@@ -22,8 +22,8 @@ movimento, quando o mesmo estado passa de 12 s.
 
 **Nunca igual:** com mais de uma forma, ou mais de um movimento, o estado sorteia, sem repetir o último que usou.
 
-**Com palavras em cima, ele fica parado** (`withWords`): no sol e no anel de fogo, que são as formas que levam texto. Nas
-outras, ele se move. A tela pode pedir um movimento só dela (`wander`), quando as palavras não estão em cima dele.
+**A tela pode decidir o movimento** (`moves`): um deles, ou `null` para ele ficar parado, como quando há palavras em cima
+dele. Sem isso, vale o do estado.
 
 **O sol é a passagem:** a forma se recolhe até uma faísca do sol, e a próxima nasce dela. O brilho em volta (`bola-halo`)
 cresce com a intensidade do raciocínio e chega ao máximo em "decidindo".

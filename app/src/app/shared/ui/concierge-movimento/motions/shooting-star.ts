@@ -1,5 +1,6 @@
-import type { Glow, Point } from './glow';
-import { PhasedMotion, degrees, distance } from './motion';
+import type { Point } from './glow';
+import { distance } from './motion';
+import { Star } from './star';
 
 const ENDS: readonly [Point, Point] = [
   { x: 345, y: 195 },
@@ -7,7 +8,7 @@ const ENDS: readonly [Point, Point] = [
 ];
 
 /** Estrela cadente: cruza o céu numa curva, com a cauda acesa, e depois volta. */
-export class ShootingStar extends PhasedMotion {
+export class ShootingStar extends Star {
   protected override x = 20;
   protected override y = 20;
   private going = true;
@@ -36,43 +37,11 @@ export class ShootingStar extends PhasedMotion {
     const m = 1 - s;
     this.x = m * m * this.from.x + 2 * m * s * this.bend.x + s * s * this.to.x;
     this.y = m * m * this.from.y + 2 * m * s * this.bend.y + s * s * this.to.y;
-    const speed = Math.hypot(this.velocity.x, this.velocity.y);
-    this.spin += dt * (60 + speed * 0.9);
-    if (speed > 220) for (let i = 0; i < 3; i++) this.shed(speed);
+    this.burn(dt);
     if (u < 1) return;
     this.going = !this.going;
     this.enter(this.rest);
   };
 
   protected phase = this.rest;
-
-  protected override behind(): readonly Glow[] {
-    const { x, y } = this.velocity;
-    const length = Math.min(320, Math.hypot(x, y) * 0.34);
-    if (length < 10) return [];
-    const angle = degrees(Math.atan2(y, x)) + 180;
-    const opacity = Math.min(1, length / 160);
-    return [
-      { kind: 'tail', at: this.at, width: length, height: 72, angle, opacity },
-      { kind: 'core', at: this.at, width: length * 0.8, height: 24, angle, opacity },
-    ];
-  }
-
-  /** Solta uma faísca da cauda, que cai. */
-  private shed(speed: number): void {
-    const { x, y } = this.velocity;
-    const back = this.between(46, 76);
-    this.sparks.push({
-      at: this.at,
-      x: (-x / speed) * back,
-      y: (-y / speed) * back,
-      vx: -x * 0.08 + this.between(-35, 35),
-      vy: -y * 0.08 + this.between(-35, 35),
-      age: 0,
-      life: this.between(0.6, 1.2),
-      size: this.between(3, 8),
-      drag: 2,
-      gravity: 90,
-    });
-  }
 }

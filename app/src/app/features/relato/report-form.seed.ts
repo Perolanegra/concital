@@ -1,5 +1,4 @@
 import type { ExperienceKind, ReportStep } from '../../community/domain/new-report';
-import type { ConciergeMotion } from '../../shared/ui/concierge-movimento/motions/motions';
 
 /** O que o Conci pergunta em cada passo do relato. */
 export const QUESTIONS: Readonly<Record<ReportStep, string>> = {
@@ -10,15 +9,6 @@ export const QUESTIONS: Readonly<Record<ReportStep, string>> = {
   price: 'Quanto custou?',
   story: 'Conte sua experiência',
   rating: 'Agora é hora de avaliar',
-};
-
-/** Como o Conci passeia atrás de cada pergunta. Nas que não estão aqui, ele fica parado: o passeio é para ser notado. */
-export const STEP_MOTIONS: Readonly<Partial<Record<ReportStep, ConciergeMotion>>> = {
-  place: 'comet', // corre a cidade à procura do lugar
-  experience: 'hop', // pula de uma opção para a outra
-  dish: 'spiral', // ronda o prato
-  story: 'drift', // só flutua: é hora de escutar
-  rating: 'shooting-star', // por causa das estrelas da nota
 };
 
 /** Como ele abre a conversa. A quebra de linha é da fala: ela encolhe inteira, sem mudar as linhas. */

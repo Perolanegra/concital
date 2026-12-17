@@ -13,7 +13,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
 
 /**
  * ConciergeFala: a bola do concierge conduz uma operação. A fala é o título da tela, digitada letra a letra; quando
- * muda, a bola fica e só o texto troca. Vazia, ele só está presente, e pode passear (`movimento`). Com `frases`, ele puxa conversa: a fala encolhe para o
+ * muda, a bola fica e só o texto troca. Vazia, ele só está presente. Ele fica parado, a não ser que a tela dê um `movimento`. Com `frases`, ele puxa conversa: a fala encolhe para o
  * canto de cima, à esquerda, e as frases se revezam embaixo dela. Um ícone pode vir acima da fala, como conteúdo. O corpo acompanha o `state`; só o sol e o anel de fogo têm lugar para o texto. Nas outras formas a
  * fala fica só para o leitor de tela, e quem usa diz na tela o que está acontecendo.
  */
@@ -21,9 +21,9 @@ const QUIET: Conversa = { settled: false, phrase: null };
   selector: 'app-concierge-fala',
   imports: [ConciergePresenca, TextoDigitado],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': "form() === 'fire'", '[class.cc-fala--silent]': 'silent()' },
+  host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': "form() === 'fire'", '[class.cc-fala--silent]': 'silent()', '[class.cc-fala--away]': 'away()' },
   template: `
-    <app-concierge-presenca class="cc-fala__body" ownNight withWords [state]="state()" [wander]="fala() ? null : movimento()" [reach]="alcance()" />
+    <app-concierge-presenca class="cc-fala__body" ownNight [state]="state()" [moves]="movimento()" [reach]="1" />
     @if (frases().length) {
       <div class="cc-fala__opening" animate.leave="cc-motion--fade">
         <h1 class="cc-fala__greeting" [class.cc-fala__greeting--settled]="talk().settled" tabindex="-1">
@@ -97,6 +97,23 @@ const QUIET: Conversa = { settled: false, phrase: null };
       opacity: 0;
     }
 
+    // Em movimento ele fica pequeno, para ter a tela por onde andar, e a fala é lida no fundo da tela.
+    :host(.cc-fala--away) {
+      .cc-fala__body {
+        transform: scale(0.28);
+      }
+
+      .cc-fala__words {
+        color: var(--ink);
+        text-shadow: none;
+        transition: none;
+      }
+
+      .cc-fala__text {
+        opacity: 1;
+      }
+    }
+
     .cc-fala__text {
       margin: 0;
       outline: none; // recebe o foco só para ser anunciado
@@ -146,15 +163,15 @@ export class ConciergeFala {
   readonly state = input<ConciergeState>('resting');
   /** O que ele diz para puxar conversa, enquanto a pessoa não começa. */
   readonly frases = input<readonly string[]>([]);
-  /** Como ele passeia enquanto está calado; com uma fala, volta ao meio. `null`: fica parado. */
+  /** Com um movimento, ele encolhe e sai pela tela; a fala fica no lugar dele. `null`: parado, do tamanho normal. */
   readonly movimento = input<ConciergeMotion | null>(null);
-  /** Até onde ele vai, de 0 a 1. Não mude com ele em movimento: ele saltaria. */
-  readonly alcance = input(0.09);
   private readonly body = viewChild.required(ConciergePresenca);
   protected readonly form = computed(() => this.body().form());
   protected readonly silent = computed(() => !holdsWords(this.form()));
 
   private readonly still = inject(REDUCED_MOTION);
+  /** Com "reduzir movimento", ele não sai do lugar, então também não encolhe. */
+  protected readonly away = computed(() => this.movimento() !== null && !this.still);
   protected readonly arrival = ARRIVAL_MS;
   protected readonly talk = toSignal(
     toObservable(computed(() => ({ fala: this.fala(), frases: this.frases() }))).pipe(

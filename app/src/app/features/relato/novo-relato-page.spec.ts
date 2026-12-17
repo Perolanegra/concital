@@ -179,30 +179,34 @@ describe('NovoRelatoPage', () => {
     type('relato-lugar', 'Mar de Dentro');
     enter();
     expect(title()).toBe('Legal.\nQuero saber.');
-    expect(conci()).toBe('answering');
+    expect(conci()).toBe('resting'); // não troca de corpo no caminho
     expect(el.querySelector('input')).toBeNull();
     vi.advanceTimersByTime(REACTION_MS);
     fixture.detectChanges();
     expect(title()).toBe('Em que bairro?');
   });
 
-  it('passeia atrás de algumas perguntas, e volta ao meio para falar', () => {
-    const { fixture, type, enter, click } = setup({}, [], true, false);
+  it('só se move entre uma pergunta e outra, até a próxima entrar por completo', () => {
+    const { fixture, type, enter, click, title } = setup({}, [], true, false);
     const motion = (): string | null => {
       const body: unknown = fixture.debugElement.query(By.directive(ConciergePresenca)).componentInstance;
       return body instanceof ConciergePresenca ? body.motion() : null;
     };
+    const wait = (ms: number): void => {
+      vi.advanceTimersByTime(ms);
+      fixture.detectChanges();
+    };
     expect(motion()).toBeNull();
     click('Deixa eu contar');
-    expect(motion()).toBe('comet');
+    expect(motion()).toBeNull();
     type('relato-lugar', 'Mar de Dentro');
     enter();
-    expect(motion()).toBeNull(); // reagindo
-    vi.advanceTimersByTime(REACTION_MS);
-    fixture.detectChanges();
-    expect(motion()).toBeNull(); // no bairro, fica parado
-    click('Pular');
-    expect(motion()).toBe('hop');
+    expect(motion()).toBe('crossing');
+    wait(REACTION_MS);
+    expect(title()).toBe('Em que bairro?');
+    expect(motion()).toBe('crossing'); // o card ainda está entrando
+    wait(600);
+    expect(motion()).toBeNull();
   });
 
   it('não avança sem a resposta, diz o que falta, e voltar guarda o que foi escrito', () => {

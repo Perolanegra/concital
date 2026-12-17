@@ -2,7 +2,7 @@ import { Injectable, computed, inject, linkedSignal, signal } from '@angular/cor
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
-import { type Observable, Subject, catchError, concatMap, exhaustMap, map, of, startWith, switchMap, tap, timer } from 'rxjs';
+import { type Observable, Subject, catchError, concatMap, exhaustMap, filter, map, of, startWith, switchMap, tap, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import type { Dish } from '../../catalog/domain/dish';
 import type { Place } from '../../catalog/domain/place';
@@ -13,9 +13,8 @@ import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
-import type { ConciergeMotion } from '../../shared/ui/concierge-movimento/motions/motions';
 import type { Suggestion } from '../../shared/ui/campo-sugestao/campo-sugestao';
-import { EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR, STEP_MOTIONS } from './report-form.seed';
+import { EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
 
 type Outcome =
   | { readonly status: 'idle' | 'sending' | 'published' }
@@ -25,8 +24,10 @@ type Outcome =
 const IDLE: Outcome = { status: 'idle' };
 /** Quanto a confirmação fica na tela antes de a pessoa voltar. */
 const PUBLISHED_MS = 1800;
-/** Quanto ele reage a uma resposta antes da próxima pergunta: o tempo de digitar e de ler. */
-export const REACTION_MS = 1600;
+/** Quanto ele reage a uma resposta antes da próxima pergunta: o tempo de digitar e de ler, e de cruzar a tela. */
+export const REACTION_MS = 1700;
+/** Quanto o card da pergunta leva para entrar por completo (`cc-motion--emerge`). */
+const CARD_MS = 560;
 
 /** O que o Conci faz em cada ponto da publicação; null é com a pessoa: ele ouve, se ela escreve, ou descansa. */
 const CONCI_DOES: Readonly<Record<Outcome['status'], ConciergeState | null>> = {
@@ -109,6 +110,19 @@ export class ReportFormFacade {
     { initialValue: null },
   );
   private readonly reacting = computed(() => this.reaction() !== null);
+  private readonly changing = toSignal(
+    this.answersGiven.pipe(
+      switchMap(() =>
+        timer(REACTION_MS + CARD_MS).pipe(
+          map(() => false),
+          startWith(true),
+        ),
+      ),
+    ),
+    { initialValue: false },
+  );
+  /** Ele cruza a tela desde a resposta até a próxima pergunta ter entrado por completo. */
+  readonly crossing = computed(() => this.started() && this.changing());
 
   /** O que ele diz: a saudação e as reações. Com uma pergunta aberta, quem fala é o card dela. */
   readonly speech = computed(() => (this.started() ? (this.reaction() ?? '') : GREETING));
@@ -182,22 +196,15 @@ export class ReportFormFacade {
   });
 
   readonly conciState = this.conci.state;
-  /** O que a publicação o põe a fazer; null quando a vez é da pessoa. */
-  private readonly doing = computed(() => {
-    const { status } = this.outcome();
-    return status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
-  });
   private readonly conciSteps = toObservable(
-    computed((): ConciergeState => {
-      if (this.reacting()) return 'answering';
-      return this.doing() ?? (this.writing() ? 'listening' : 'resting');
+    computed((): ConciergeState | null => {
+      const { status } = this.outcome();
+      const doing = status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
+      if (doing) return doing;
+      if (this.crossing()) return null;
+      return this.writing() ? 'listening' : 'resting';
     }),
-  );
-  /** Como ele passeia atrás da pergunta aberta. Publicando ou em dúvida, o movimento é o do estado. */
-  readonly conciMotion = computed((): ConciergeMotion | null => {
-    const step = this.asking();
-    return (step && !this.doing() && STEP_MOTIONS[step]) || null;
-  });
+  ).pipe(filter((state) => state !== null)); // cruzando a tela, segue com o corpo que tinha: trocar de forma apagaria a estrela
 
   /** A tela está na frente: o Conci passa a acompanhar o relato. */
   enter(): void {

@@ -75,23 +75,13 @@ describe('ConciergePresenca', () => {
     expect(body()).not.toBe(before);
   });
 
-  it('com palavras em cima, fica parado', () => {
+  it('quando a tela decide o movimento, o do estado não vale', () => {
     const { fixture, show } = render();
-    fixture.componentRef.setInput('withWords', true);
-    show('listening');
-    expect(fixture.componentInstance.motion()).toBeNull();
+    fixture.componentRef.setInput('moves', null);
     show('searching');
-    expect(fixture.componentInstance.motion()).toBe('comet');
-  });
-
-  it('o movimento que a tela pede vale no lugar do que o estado daria', () => {
-    const { fixture, show } = render();
-    fixture.componentRef.setInput('withWords', true);
-    fixture.componentRef.setInput('wander', 'hop');
-    show('listening');
-    expect(fixture.componentInstance.motion()).toBe('hop');
-    fixture.componentRef.setInput('wander', null);
     expect(fixture.componentInstance.motion()).toBeNull();
+    fixture.componentRef.setInput('moves', 'crossing');
+    expect(fixture.componentInstance.motion()).toBe('crossing');
   });
 
   it('com "reduzir movimento", o corpo não sai do lugar', () => {

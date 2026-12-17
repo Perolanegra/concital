@@ -23,7 +23,7 @@ describe('MOTIONS', () => {
   it.each(names)('%s anda pelo palco, sem sair dele', (name) => {
     const frames = play(name, 30);
     expect(spread(frames.map((frame) => frame.at.x))).toBeGreaterThan(40);
-    expect(frames.every(({ at }) => at.x > -60 && at.x < 420 && at.y > -80 && at.y < 280)).toBe(true);
+    expect(frames.every(({ at }) => at.x > -60 && at.x < 420 && (name === 'crossing' || (at.y > -80 && at.y < 280)))).toBe(true);
   });
 
   it.each(names)('%s começa de onde o outro parou e não salta', (name) => {
@@ -41,6 +41,15 @@ describe('MOTIONS', () => {
     expect([...kinds(play('leap', 4))].sort()).toEqual(['ring', 'spark', 'streak']);
     expect([...kinds(play('teleport', 4))].sort()).toEqual(['dot', 'halo', 'ring', 'spark', 'target']);
     expect([...kinds(play('shooting-star', 3))].sort()).toEqual(['core', 'spark', 'tail']);
+  });
+
+  it('na travessia, desce em diagonal para a esquerda, sobe, desce para a direita, e repete', () => {
+    const side = ({ at }: Frame): string => (at.x < 180 ? 'esquerda' : 'direita');
+    const height = ({ at }: Frame): string => (at.y < 100 ? 'alto' : 'baixo');
+    // O fim de cada trecho: 0,4 s para subir e 0,75 s para descer.
+    const ends = [0.4, 1.15, 1.55, 2.3, 2.7, 3.45].map((seconds) => play('crossing', seconds).at(-1)).filter((frame) => frame !== undefined);
+    expect(ends.map((frame) => `${height(frame)} ${side(frame)}`)).toEqual(['alto direita', 'baixo esquerda', 'alto esquerda', 'baixo direita', 'alto direita', 'baixo esquerda']);
+    expect([...kinds(play('crossing', 2))].sort()).toEqual(['core', 'spark', 'tail']);
   });
 
   it('no teleporte, muda de lugar só quando não está em nenhum', () => {

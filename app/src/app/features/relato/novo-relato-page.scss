@@ -7,7 +7,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .novo-relato-page {
-  // O Conci fica no mesmo lugar e do mesmo tamanho do começo ao fim; o resto flutua em volta dele.
+  // O lugar do Conci é sempre o mesmo, e o resto flutua em volta. Ele só sai dali entre uma pergunta e outra.
   &__stage {
     --bola-fala: clamp(264px, 36svh, var(--size-bola-hero));
     --ball-center: calc(12svh + var(--bola-fala) / 2);
@@ -17,15 +17,6 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     flex-direction: column;
     gap: var(--space-8);
     padding-top: 12svh;
-  }
-
-  &__ball {
-    transition: transform 560ms $ease;
-  }
-
-  // Ao reagir, só um passo para a frente.
-  &__stage--reacting &__ball {
-    transform: scale(1.05);
   }
 
   // Fora do fluxo, para não empurrar nada enquanto some.
