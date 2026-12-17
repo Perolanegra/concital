@@ -97,21 +97,9 @@ const QUIET: Conversa = { settled: false, phrase: null };
       opacity: 0;
     }
 
-    // Em movimento ele fica pequeno, para ter a tela por onde andar, e a fala é lida no fundo da tela.
-    :host(.cc-fala--away) {
-      .cc-fala__body {
-        transform: scale(0.28);
-      }
-
-      .cc-fala__words {
-        color: var(--ink);
-        text-shadow: none;
-        transition: none;
-      }
-
-      .cc-fala__text {
-        opacity: 1;
-      }
+    // Em movimento ele fica pequeno, para ter a tela por onde andar.
+    :host(.cc-fala--away) .cc-fala__body {
+      transform: scale(0.28);
     }
 
     .cc-fala__text {
@@ -163,7 +151,7 @@ export class ConciergeFala {
   readonly state = input<ConciergeState>('resting');
   /** O que ele diz para puxar conversa, enquanto a pessoa não começa. */
   readonly frases = input<readonly string[]>([]);
-  /** Com um movimento, ele encolhe e sai pela tela; a fala fica no lugar dele. `null`: parado, do tamanho normal. */
+  /** Com um movimento, ele encolhe e sai pela tela: não lhe dê uma fala, que não caberia nele. `null`: parado, do tamanho normal. */
   readonly movimento = input<ConciergeMotion | null>(null);
   private readonly body = viewChild.required(ConciergePresenca);
   protected readonly form = computed(() => this.body().form());

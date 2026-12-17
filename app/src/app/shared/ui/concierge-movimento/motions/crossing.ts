@@ -11,32 +11,34 @@ interface Leg {
   readonly seconds: number;
 }
 
-const FALL_S = 0.75;
-const RISE_S = 0.4;
+const FALL_S = 0.38;
+const RISE_S = 0.2;
 
-/** Desce da direita para a esquerda, sobe, desce da esquerda para a direita, sobe, e de novo. */
-const LEGS = [
+/** Sobe para a direita, desce em diagonal para a esquerda, sobe, desce para a direita e volta ao meio. */
+const LEGS: readonly Leg[] = [
+  { to: { x: CENTER.x + SIDE, y: TOP }, seconds: RISE_S },
   { to: { x: CENTER.x - SIDE, y: BOTTOM }, seconds: FALL_S },
   { to: { x: CENTER.x - SIDE, y: TOP }, seconds: RISE_S },
   { to: { x: CENTER.x + SIDE, y: BOTTOM }, seconds: FALL_S },
-  { to: { x: CENTER.x + SIDE, y: TOP }, seconds: RISE_S },
-] as const satisfies readonly Leg[];
+  { to: CENTER, seconds: RISE_S },
+];
 
-/** Travessia: a estrela cadente cruza a tela em diagonal, de um lado e depois do outro, sem parar. É para uma tela em pé, com ele pequeno. */
+/** Travessia: a estrela cadente cruza a tela em diagonal, de um lado e depois do outro, e volta ao lugar dela. É para uma tela em pé, com ele pequeno. */
 export class Crossing extends Star {
-  private index = LEGS.length - 1; // começa subindo do meio para o alto, à direita
+  private legs = LEGS;
   private from: Point = CENTER;
 
   protected phase = (dt: number): void => {
-    const { to, seconds } = LEGS[this.index] ?? LEGS[0];
-    const u = Math.min(1, this.elapsed / seconds);
+    const [leg, ...next] = this.legs;
+    if (!leg) return;
+    const u = Math.min(1, this.elapsed / leg.seconds);
     const s = ease(u);
-    this.x = this.from.x + (to.x - this.from.x) * s;
-    this.y = this.from.y + (to.y - this.from.y) * s;
+    this.x = this.from.x + (leg.to.x - this.from.x) * s;
+    this.y = this.from.y + (leg.to.y - this.from.y) * s;
     this.burn(dt);
     if (u < 1) return;
-    this.from = to;
-    this.index = (this.index + 1) % LEGS.length;
+    this.from = leg.to;
+    this.legs = next;
     this.enter(this.phase);
   };
 }

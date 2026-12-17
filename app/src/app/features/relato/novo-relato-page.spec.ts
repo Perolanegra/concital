@@ -16,7 +16,7 @@ import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
 import { NovoRelatoPage } from './novo-relato-page';
-import { REACTION_MS } from './report-form.facade';
+import { CROSSING_MS, REACTION_MS } from './report-form.facade';
 import { MUSINGS } from './report-form.seed';
 
 const place = { aliases: [], address: null, payment: null, goodToKnow: null };
@@ -74,10 +74,11 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
   const click = (text: string): void => {
     const button = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes(text));
     if (!button) throw new Error(`sem o botão ${text}`);
+    const first = el.querySelector('h1')?.textContent === 'Me conta: onde foi?';
     button.click();
     fixture.detectChanges();
-    // A reação dele, antes da próxima pergunta.
-    vi.advanceTimersByTime(REACTION_MS);
+    // A reação dele, antes da próxima pergunta. Depois da primeira, ele ainda cruza a tela.
+    vi.advanceTimersByTime(REACTION_MS + (first ? CROSSING_MS : 0));
     fixture.detectChanges();
   };
   const rate = (n: number): void => {
@@ -174,20 +175,8 @@ describe('NovoRelatoPage', () => {
     expect(pop).toHaveBeenCalledOnce();
   });
 
-  it('reage à resposta antes da próxima pergunta, sem campo na tela', () => {
-    const { el, fixture, type, enter, title, conci } = setup({});
-    type('relato-lugar', 'Mar de Dentro');
-    enter();
-    expect(title()).toBe('Legal.\nQuero saber.');
-    expect(conci()).toBe('resting'); // não troca de corpo no caminho
-    expect(el.querySelector('input')).toBeNull();
-    vi.advanceTimersByTime(REACTION_MS);
-    fixture.detectChanges();
-    expect(title()).toBe('Em que bairro?');
-  });
-
-  it('só se move entre uma pergunta e outra, até a próxima entrar por completo', () => {
-    const { fixture, type, enter, click, title } = setup({}, [], true, false);
+  it('reage à resposta antes da próxima pergunta, e só depois da primeira cruza a tela', () => {
+    const { fixture, el, type, enter, title, conci } = setup({});
     const motion = (): string | null => {
       const body: unknown = fixture.debugElement.query(By.directive(ConciergePresenca)).componentInstance;
       return body instanceof ConciergePresenca ? body.motion() : null;
@@ -197,16 +186,23 @@ describe('NovoRelatoPage', () => {
       fixture.detectChanges();
     };
     expect(motion()).toBeNull();
-    click('Deixa eu contar');
-    expect(motion()).toBeNull();
     type('relato-lugar', 'Mar de Dentro');
     enter();
     expect(motion()).toBe('crossing');
+    expect(title()).toBe(''); // pequeno, ele não fala
+    expect(el.querySelector('input')).toBeNull();
+    wait(CROSSING_MS);
+    expect(motion()).toBeNull();
+    expect(title()).toBe('Legal.\nQuero saber.');
+    expect(conci()).toBe('resting'); // não troca de corpo ao pousar
     wait(REACTION_MS);
     expect(title()).toBe('Em que bairro?');
-    expect(motion()).toBe('crossing'); // o card ainda está entrando
-    wait(600);
+    enter();
     expect(motion()).toBeNull();
+    expect(title()).toBe('Certo.');
+    expect(conci()).toBe('answering');
+    wait(REACTION_MS);
+    expect(title()).toBe('Que tipo de experiência foi?');
   });
 
   it('não avança sem a resposta, diz o que falta, e voltar guarda o que foi escrito', () => {
