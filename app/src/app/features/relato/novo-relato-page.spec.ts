@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
 import { provideIonicAngular } from '@ionic/angular/provide';
@@ -13,6 +14,7 @@ import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import { provideConcierge } from '../../concierge/concierge.providers';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
+import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
 import { NovoRelatoPage } from './novo-relato-page';
 import { REACTION_MS } from './report-form.facade';
 import { MUSINGS } from './report-form.seed';
@@ -182,6 +184,25 @@ describe('NovoRelatoPage', () => {
     vi.advanceTimersByTime(REACTION_MS);
     fixture.detectChanges();
     expect(title()).toBe('Em que bairro?');
+  });
+
+  it('passeia atrás de algumas perguntas, e volta ao meio para falar', () => {
+    const { fixture, type, enter, click } = setup({}, [], true, false);
+    const motion = (): string | null => {
+      const body: unknown = fixture.debugElement.query(By.directive(ConciergePresenca)).componentInstance;
+      return body instanceof ConciergePresenca ? body.motion() : null;
+    };
+    expect(motion()).toBeNull();
+    click('Deixa eu contar');
+    expect(motion()).toBe('comet');
+    type('relato-lugar', 'Mar de Dentro');
+    enter();
+    expect(motion()).toBeNull(); // reagindo
+    vi.advanceTimersByTime(REACTION_MS);
+    fixture.detectChanges();
+    expect(motion()).toBeNull(); // no bairro, fica parado
+    click('Pular');
+    expect(motion()).toBe('hop');
   });
 
   it('não avança sem a resposta, diz o que falta, e voltar guarda o que foi escrito', () => {

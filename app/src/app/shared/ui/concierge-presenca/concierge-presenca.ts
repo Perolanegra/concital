@@ -79,6 +79,8 @@ export class ConciergePresenca {
   readonly withWords = input(false, { transform: booleanAttribute });
   /** Até onde ele se move, de 0 a 1. O normal cabe na folga que já existe em volta da bola. */
   readonly reach = input(0.09);
+  /** O movimento que a tela pede para este momento, no lugar do que o estado daria. Quem pede garante que não há palavras em cima dele. */
+  readonly wander = input<ConciergeMotion | null>(null);
 
   private readonly still = inject(REDUCED_MOTION);
   private readonly forms = new Picker<ConciergeForm>();
@@ -101,7 +103,7 @@ export class ConciergePresenca {
   );
   readonly form = computed(() => this.look().form);
   /** `null` quando ele fica parado. */
-  readonly motion = computed(() => (this.withWords() && holdsWords(this.form()) ? null : this.look().motion));
+  readonly motion = computed(() => this.wander() ?? (this.withWords() && holdsWords(this.form()) ? null : this.look().motion));
 
   protected readonly hasSky = computed(() => this.ownNight() && needsNight(this.form()));
 

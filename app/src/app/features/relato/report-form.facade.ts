@@ -13,8 +13,9 @@ import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import type { ConciergeState } from '../../concierge/domain/concierge-state';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
+import type { ConciergeMotion } from '../../shared/ui/concierge-movimento/motions/motions';
 import type { Suggestion } from '../../shared/ui/campo-sugestao/campo-sugestao';
-import { EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
+import { EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR, STEP_MOTIONS } from './report-form.seed';
 
 type Outcome =
   | { readonly status: 'idle' | 'sending' | 'published' }
@@ -181,14 +182,22 @@ export class ReportFormFacade {
   });
 
   readonly conciState = this.conci.state;
+  /** O que a publicação o põe a fazer; null quando a vez é da pessoa. */
+  private readonly doing = computed(() => {
+    const { status } = this.outcome();
+    return status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
+  });
   private readonly conciSteps = toObservable(
     computed((): ConciergeState => {
       if (this.reacting()) return 'answering';
-      const { status } = this.outcome();
-      const doing = status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
-      return doing ?? (this.writing() ? 'listening' : 'resting');
+      return this.doing() ?? (this.writing() ? 'listening' : 'resting');
     }),
   );
+  /** Como ele passeia atrás da pergunta aberta. Publicando ou em dúvida, o movimento é o do estado. */
+  readonly conciMotion = computed((): ConciergeMotion | null => {
+    const step = this.asking();
+    return (step && !this.doing() && STEP_MOTIONS[step]) || null;
+  });
 
   /** A tela está na frente: o Conci passa a acompanhar o relato. */
   enter(): void {

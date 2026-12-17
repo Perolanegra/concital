@@ -2,7 +2,7 @@
 
 O padrão das operações do app (contar como foi e as próximas): o concierge conduz, uma pergunta por vez.
 
-**O Conci não sai do lugar.** Centralizado, com 264 a 300 px conforme a altura da tela, do começo ao fim. O que muda é o
+**O lugar do Conci é o meio.** Centralizado, com 264 a 300 px conforme a altura da tela, do começo ao fim. O que muda é o
 corpo dele, com o estado, e o que flutua em volta. Dentro da bola, a fala vem em
 `bola-abre` ou `bola-fala` (Julius Sans One) e `on-bola`; nos cards, em `conci` (Quicksand), que nessas telas vale para tudo, dos
 botões aos campos.
@@ -10,7 +10,11 @@ botões aos campos.
 **O corpo acompanha o estado** ([ConciergePresenca](../ConciergePresenca/README.md)). A fala só aparece em duas formas: no
 sol, em `on-bola`; no anel de fogo, em `ink` sobre o miolo creme, e o anel cresce para ela caber. Nas outras, ela fica só
 para o leitor de tela, e o card diz o que está acontecendo. Com a fala em cima dele, ele não se mexe; nas outras formas,
-move-se só na folga em volta da bola ([ConciergeMovimento](../ConciergeMovimento/README.md)).
+move-se em volta da bola ([ConciergeMovimento](../ConciergeMovimento/README.md)).
+
+**Atrás de algumas perguntas, ele passeia** (`movimento`, até onde diz `alcance`), e volta ao meio para falar. No novo
+relato: cometa em "onde foi", saltitar no tipo de experiência, espiral no prato, deriva enquanto a pessoa conta e estrela
+cadente na nota. No bairro e no valor, fica parado. A escolha é uma tabela só: `STEP_MOTIONS`, em `report-form.seed.ts`.
 
 **Tudo o que ele diz é digitado** letra a letra, 32 ms cada (`TextoDigitado`). O texto inteiro já ocupa o lugar dele,
 transparente: nada se move, e o leitor de tela o lê de uma vez. Com "reduzir movimento", aparece pronto.

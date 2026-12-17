@@ -13,10 +13,13 @@ import { ReportFormFacade } from './report-form.facade';
 /** Onde o card flutua: o que se digita fica em cima, livre do teclado; o que só se toca, embaixo, perto do polegar. */
 const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true, rating: true };
 
+/** Até onde o Conci passeia atrás das perguntas: perto da borda da tela, sem sumir dela. */
+const REACH = 0.26;
+
 /**
  * Novo relato, aberto pelo "mais" do menu: uma conversa com o Conci, tudo na mesma rota. Ele chega, puxa
- * conversa e espera a pessoa começar. Fica sempre no mesmo lugar: cada pergunta sai de dentro dele num card, com um véu
- * que o deixa aparecer atrás, e ele reage a cada resposta antes da próxima pergunta (onde, em que
+ * conversa e espera a pessoa começar. Cada pergunta sai de dentro dele num card, com um véu
+ * que o deixa aparecer atrás. Em algumas, ele passeia no fundo; para falar, volta ao meio. Ele reage a cada resposta antes da próxima pergunta (onde, em que
  * bairro, que experiência, o prato e o valor se foi de comer, como foi e a nota). Tocar fora do card, ou na seta, só o fecha.
  * O botão de seguir só aparece quando há resposta. O primeiro relato cria o lugar e o prato; antes de criar, a API pergunta se não é um dos parecidos. No fim, a bola do concierge confirma e a pessoa volta para onde estava. Abre preenchida com ?prato=, ?lugar= e ?texto=.
  */
@@ -49,7 +52,7 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
           </div>
 
           <div class="novo-relato-page__stage" [class.novo-relato-page__stage--reacting]="form.started() && !form.asking()">
-            <app-concierge-fala class="novo-relato-page__ball" [fala]="form.speech()" [frases]="form.musings()" [state]="form.conciState()" />
+            <app-concierge-fala class="novo-relato-page__ball" [fala]="form.speech()" [frases]="form.musings()" [state]="form.conciState()" [movimento]="form.conciMotion()" [alcance]="reach" />
             @if (!form.started()) {
               <div class="novo-relato-page__start" animate.leave="cc-motion--vanish">
                 <button app-convite type="button" texto="Deixa eu contar" [espera]="form.resumed() ? 400 : 1600" (click)="form.start()"></button>
@@ -152,6 +155,7 @@ export class NovoRelatoPage {
   /** O card novo nasce a cada pergunta, e o anterior volta para dentro do Conci. */
   protected readonly asked = computed((): readonly ReportStep[] => [this.form.asking()].filter((step) => step !== null));
   protected readonly below = BELOW;
+  protected readonly reach = REACH;
   protected readonly seta = SETA_VOLTAR;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
