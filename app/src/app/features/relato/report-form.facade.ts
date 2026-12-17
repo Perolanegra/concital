@@ -26,8 +26,8 @@ const IDLE: Outcome = { status: 'idle' };
 const PUBLISHED_MS = 1800;
 /** Quanto ele reage a uma resposta antes da próxima pergunta: o tempo de digitar e de ler. */
 export const REACTION_MS = 1600;
-/** Quanto ele leva para cruzar a tela e voltar ao meio (`Crossing`), com uma folga para pousar. */
-export const CROSSING_MS = 1400;
+/** Quanto ele leva para cruzar a tela e voltar ao meio (`Crossing`), com uma folga para pousar e o rastro apagar. */
+export const CROSSING_MS = 1100;
 
 /** Entre a resposta e a próxima pergunta, ele cruza a tela ou fala. */
 interface Interlude {

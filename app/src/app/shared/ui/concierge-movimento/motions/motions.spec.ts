@@ -46,12 +46,14 @@ describe('MOTIONS', () => {
   it('na travessia, desce em diagonal para a esquerda, sobe, desce para a direita e volta ao meio', () => {
     const side = ({ at }: Frame): string => (at.x < 180 ? 'esquerda' : 'direita');
     const height = ({ at }: Frame): string => (at.y < 100 ? 'alto' : 'baixo');
-    // O fim de cada trecho: 0,2 s para subir e 0,38 s para descer.
-    const ends = [0.2, 0.58, 0.78, 1.16].map((seconds) => play('crossing', seconds).at(-1)).filter((frame) => frame !== undefined);
+    // O fim de cada trecho: 0,12 s para subir e 0,24 s para descer.
+    const ends = [0.12, 0.36, 0.48, 0.72].map((seconds) => play('crossing', seconds).at(-1)).filter((frame) => frame !== undefined);
     expect(ends.map((frame) => `${height(frame)} ${side(frame)}`)).toEqual(['alto direita', 'baixo esquerda', 'alto esquerda', 'baixo direita']);
     expect(play('crossing', 1.5).at(-1)?.at.x).toBeCloseTo(180, 0);
     expect(play('crossing', 1.5).at(-1)?.at.y).toBeCloseTo(100, 0);
-    expect([...kinds(play('crossing', 1))].sort()).toEqual(['core', 'spark', 'tail']);
+    const frames = play('crossing', 1.5);
+    expect([...kinds(frames)].sort()).toEqual(['core', 'spark', 'tail', 'trail']);
+    expect(frames.at(-1)?.behind).toEqual([]); // pousou: o rastro apagou
   });
 
   it('no teleporte, muda de lugar só quando não está em nenhum', () => {
