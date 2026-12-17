@@ -43,16 +43,16 @@ describe('MOTIONS', () => {
     expect([...kinds(play('shooting-star', 3))].sort()).toEqual(['core', 'spark', 'tail']);
   });
 
-  it('na travessia, desce em diagonal para a esquerda, sobe, desce para a direita e volta ao meio', () => {
+  it('na travessia, desce para a esquerda, sobe, cruza descendo para a direita, sobe e pousa no meio', () => {
     const side = ({ at }: Frame): string => (at.x < 180 ? 'esquerda' : 'direita');
     const height = ({ at }: Frame): string => (at.y < 100 ? 'alto' : 'baixo');
-    // O fim de cada trecho: 0,12 s para subir e 0,24 s para descer.
-    const ends = [0.12, 0.36, 0.48, 0.72].map((seconds) => play('crossing', seconds).at(-1)).filter((frame) => frame !== undefined);
-    expect(ends.map((frame) => `${height(frame)} ${side(frame)}`)).toEqual(['alto direita', 'baixo esquerda', 'alto esquerda', 'baixo direita']);
-    expect(play('crossing', 1.5).at(-1)?.at.x).toBeCloseTo(180, 0);
-    expect(play('crossing', 1.5).at(-1)?.at.y).toBeCloseTo(100, 0);
+    // Os quatro extremos do oito.
+    const ends = [0.22, 0.4, 0.55, 0.73].map((seconds) => play('crossing', seconds).at(-1)).filter((frame) => frame !== undefined);
+    expect(ends.map((frame) => `${height(frame)} ${side(frame)}`)).toEqual(['baixo esquerda', 'alto esquerda', 'baixo direita', 'alto direita']);
     const frames = play('crossing', 1.5);
-    expect([...kinds(frames)].sort()).toEqual(['core', 'spark', 'tail', 'trail']);
+    expect(frames.at(-1)?.at.x).toBeCloseTo(180, 0);
+    expect(frames.at(-1)?.at.y).toBeCloseTo(100, 0);
+    expect([...kinds(frames)].sort()).toEqual(['spark', 'trail']);
     expect(frames.at(-1)?.behind).toEqual([]); // pousou: o rastro apagou
   });
 

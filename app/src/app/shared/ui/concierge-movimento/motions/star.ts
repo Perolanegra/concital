@@ -3,12 +3,12 @@ import { PhasedMotion, degrees } from './motion';
 
 /** O que toda estrela cadente deixa para trás: a cauda acesa, do tamanho da velocidade, e faíscas que caem dela. */
 export abstract class Star extends PhasedMotion {
-  /** Até onde a cauda chega. */
-  protected readonly longest: number = 320;
+  /** Quantas faíscas ela solta por quadro. */
+  protected readonly shower: number = 3;
 
   protected override behind(): readonly Glow[] {
     const { x, y } = this.velocity;
-    const length = Math.min(this.longest, Math.hypot(x, y) * 0.34);
+    const length = Math.min(320, Math.hypot(x, y) * 0.34);
     if (length < 10) return [];
     const angle = degrees(Math.atan2(y, x)) + 180;
     const opacity = Math.min(1, length / 160);
@@ -22,7 +22,7 @@ export abstract class Star extends PhasedMotion {
   protected burn(dt: number): void {
     const speed = Math.hypot(this.velocity.x, this.velocity.y);
     this.spin += dt * (60 + speed * 0.9);
-    if (speed > 220) for (let i = 0; i < 3; i++) this.shed(speed);
+    if (speed > 220) for (let i = 0; i < this.shower; i++) this.shed(speed);
   }
 
   private shed(speed: number): void {

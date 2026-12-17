@@ -14,7 +14,7 @@ Como o Conci se move. A forma diz o que ele é naquele momento; o movimento, com
 | Estrela cadente (`shooting-star`) | cruza numa curva, com a cauda acesa | Respondendo | chega com a resposta |
 | Rolar (`roll`) | de um lado para o outro, no chão | Em dúvida | não se decide por nenhum lado |
 | Teleporte (`teleport`) | marca outro lugar, se desfaz e se refaz lá | Discordando | aponta outro caminho |
-| Travessia (`crossing`) | a estrela cadente desce da direita para a esquerda, sobe, desce da esquerda para a direita e volta ao meio, em 1,1 s, com o rastro aceso por onde passou | nenhum: é da tela do novo relato, depois da primeira resposta | o relato começou |
+| Travessia (`crossing`) | um oito numa curva só: desce para a esquerda, sobe, cruza descendo para a direita e pousa no meio, com o rastro aceso por onde passou | nenhum: é da tela do novo relato, depois da primeira resposta | o relato começou |
 | Folha (`leaf`) | cai balançando e sobe devagar | Não encontrei nada | desanima, e tenta de novo |
 
 **Quem liga o movimento ao estado** é a tabela `STATES`, ao lado da forma. Todo movimento é de um estado, e um teste confere; a exceção é a
