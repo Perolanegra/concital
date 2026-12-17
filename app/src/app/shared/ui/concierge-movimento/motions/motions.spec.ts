@@ -23,7 +23,7 @@ describe('MOTIONS', () => {
   it.each(names)('%s anda pelo palco, sem sair dele', (name) => {
     const frames = play(name, 30);
     expect(spread(frames.map((frame) => frame.at.x))).toBeGreaterThan(40);
-    expect(frames.every(({ at }) => at.x > -60 && at.x < 420 && (name === 'crossing' || (at.y > -80 && at.y < 280)))).toBe(true);
+    expect(frames.every(({ at }) => at.x > -60 && at.x < 420 && at.y > -80 && at.y < 280)).toBe(true);
   });
 
   it.each(names)('%s começa de onde o outro parou e não salta', (name) => {
@@ -43,17 +43,21 @@ describe('MOTIONS', () => {
     expect([...kinds(play('shooting-star', 3))].sort()).toEqual(['core', 'spark', 'tail']);
   });
 
-  it('na travessia, desce para a esquerda, sobe, cruza descendo para a direita, sobe e pousa no meio', () => {
+  it('na travessia, desenha um infinito deitado, e o traço só apaga com ele completo', () => {
     const side = ({ at }: Frame): string => (at.x < 180 ? 'esquerda' : 'direita');
     const height = ({ at }: Frame): string => (at.y < 100 ? 'alto' : 'baixo');
-    // Os quatro extremos do oito.
+    // Os quatro extremos da curva.
     const ends = [0.22, 0.4, 0.55, 0.73].map((seconds) => play('crossing', seconds).at(-1)).filter((frame) => frame !== undefined);
     expect(ends.map((frame) => `${height(frame)} ${side(frame)}`)).toEqual(['baixo esquerda', 'alto esquerda', 'baixo direita', 'alto direita']);
+
+    const drawn = (play('crossing', 0.95).at(-1)?.behind ?? []).map((glow) => glow.at);
+    expect(spread(drawn.map((at) => at.x))).toBeGreaterThan(1.8 * spread(drawn.map((at) => at.y)));
+
     const frames = play('crossing', 1.5);
     expect(frames.at(-1)?.at.x).toBeCloseTo(180, 0);
     expect(frames.at(-1)?.at.y).toBeCloseTo(100, 0);
     expect([...kinds(frames)].sort()).toEqual(['spark', 'trail']);
-    expect(frames.at(-1)?.behind).toEqual([]); // pousou: o rastro apagou
+    expect(frames.at(-1)?.behind).toEqual([]);
   });
 
   it('no teleporte, muda de lugar só quando não está em nenhum', () => {

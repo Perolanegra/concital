@@ -14,11 +14,11 @@ Como o Conci se move. A forma diz o que ele é naquele momento; o movimento, com
 | Estrela cadente (`shooting-star`) | cruza numa curva, com a cauda acesa | Respondendo | chega com a resposta |
 | Rolar (`roll`) | de um lado para o outro, no chão | Em dúvida | não se decide por nenhum lado |
 | Teleporte (`teleport`) | marca outro lugar, se desfaz e se refaz lá | Discordando | aponta outro caminho |
-| Travessia (`crossing`) | um oito numa curva só: desce para a esquerda, sobe, cruza descendo para a direita e pousa no meio, com o rastro aceso por onde passou | nenhum: é da tela do novo relato, depois da primeira resposta | o relato começou |
+| Travessia (`crossing`) | desenha um infinito com a própria luz, numa curva só, e pousa no meio; o traço apaga quando o símbolo se completa | nenhum: é da tela do novo relato, depois da primeira resposta | o relato começou |
 | Folha (`leaf`) | cai balançando e sobe devagar | Não encontrei nada | desanima, e tenta de novo |
 
 **Quem liga o movimento ao estado** é a tabela `STATES`, ao lado da forma. Todo movimento é de um estado, e um teste confere; a exceção é a
-travessia, que a tela pede. Ela é para uma tela em pé, com ele pequeno: anda umas cinco bolas na altura.
+travessia, que a tela pede. Ela é com ele pequeno: anda 1,6 bola para cada lado.
 
 **Até onde ele vai** (`reach`, de 0 a 1): nas telas é 0,09, que cabe na folga de 14% que já existe em volta da bola. Com 1,
 anda uma bola e meia para cada lado, como no desenho original. O resto (esticar, achatar, as faíscas) não diminui.
