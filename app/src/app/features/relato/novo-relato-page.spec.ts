@@ -285,8 +285,19 @@ describe('NovoRelatoPage', () => {
     expect(conci()).toBe('resting'); // na primeira, é o sol: dali ele cruza a tela
     type('relato-lugar', 'Piauhy');
     click('Avançar');
-    fixture.detectChanges(); // o foco vai antes para o título da pergunta nova
+    const log: unknown[] = [];
+    const snap = (when: string): void => {
+      log.push([when, [...el.querySelectorAll('h1')].map((h) => h.textContent), [...el.querySelectorAll('input, textarea')].map((i) => i.id), document.activeElement?.tagName, conci()].flat().join(' | '));
+    };
+    for (const kind of ['focusin', 'focusout']) el.addEventListener(kind, (e) => log.push(`  ${kind} ${e.target instanceof Element ? e.target.tagName + '#' + e.target.id : ''}`));
+    snap('depois do clique');
+    fixture.detectChanges();
+    snap('depois de mais um CD');
     focus('focusin');
+    snap('depois do focusin');
+    fixture.detectChanges();
+    snap('e mais um CD');
+    expect(log).toEqual([]);
     expect(conci()).toBe('listening');
     focus('focusout');
     expect(conci()).toBe('resting');
