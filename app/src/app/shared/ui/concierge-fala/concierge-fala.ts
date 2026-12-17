@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of, switchMap } from 'rxjs';
 import type { ConciergeState } from '../../../concierge/domain/concierge-state';
@@ -8,6 +8,9 @@ import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
 import { holdsWords } from '../concierge-presenca/state-look';
 import { TextoDigitado } from '../texto-digitado/texto-digitado';
 import { ARRIVAL_MS, type Conversa, conversa } from './conversa';
+
+/** Ao voltar, a fala espera ele estar quase inteiro. */
+const RETURN_MS = 440;
 
 const QUIET: Conversa = { settled: false, phrase: null };
 
@@ -21,7 +24,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
   selector: 'app-concierge-fala',
   imports: [ConciergePresenca, TextoDigitado],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': "form() === 'fire'", '[class.cc-fala--silent]': 'silent()', '[class.cc-fala--away]': 'away()' },
+  host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': "form() === 'fire'", '[class.cc-fala--silent]': 'silent()', '[class.cc-fala--away]': 'away()', '[class.cc-fala--back]': 'back()' },
   template: `
     <app-concierge-presenca class="cc-fala__body" ownNight [state]="state()" [moves]="movimento()" [reach]="1" />
     @if (frases().length) {
@@ -37,7 +40,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
     <div class="cc-fala__words">
       <ng-content />
       @if (!frases().length && fala(); as line) {
-        <h1 class="cc-fala__text" animate.leave="cc-motion--fade" tabindex="-1"><app-texto-digitado [texto]="line" [espera]="200" /></h1>
+        <h1 class="cc-fala__text" animate.leave="cc-motion--fade" tabindex="-1"><app-texto-digitado [texto]="line" [espera]="back() ? returning : 200" /></h1>
       }
     </div>
   `,
@@ -102,6 +105,47 @@ const QUIET: Conversa = { settled: false, phrase: null };
       transform: scale(0.28);
     }
 
+    // Na volta, ele se desfaz em luz e se refaz grande, como num passe de mágica. O clarão abre por trás e some.
+    :host(.cc-fala--back) .cc-fala__body {
+      animation: cc-fala-magica 640ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    :host(.cc-fala--back)::before {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      z-index: -2;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, var(--astro-luz), var(--bola-aro) 35%, var(--bola-halo) 60%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      animation: cc-fala-clarao 720ms ease-out;
+    }
+
+    @keyframes cc-fala-magica {
+      from {
+        transform: scale(0.28);
+      }
+      25% {
+        transform: scale(0.4);
+        opacity: 0.15;
+      }
+    }
+
+    @keyframes cc-fala-clarao {
+      from {
+        transform: scale(0.15);
+        opacity: 0;
+      }
+      25% {
+        opacity: 0.9;
+      }
+      to {
+        transform: scale(1.15);
+        opacity: 0;
+      }
+    }
+
     .cc-fala__text {
       margin: 0;
       outline: none; // recebe o foco só para ser anunciado
@@ -160,6 +204,9 @@ export class ConciergeFala {
   private readonly still = inject(REDUCED_MOTION);
   /** Com "reduzir movimento", ele não sai do lugar, então também não encolhe. */
   protected readonly away = computed(() => this.movimento() !== null && !this.still);
+  /** Acabou de voltar: cresce com a mágica. Na primeira vez que aparece, não. */
+  protected readonly back = linkedSignal<boolean, boolean>({ source: this.away, computation: (away, before) => !away && (before?.source || before?.value || false) });
+  protected readonly returning = RETURN_MS;
   protected readonly arrival = ARRIVAL_MS;
   protected readonly talk = toSignal(
     toObservable(computed(() => ({ fala: this.fala(), frases: this.frases() }))).pipe(

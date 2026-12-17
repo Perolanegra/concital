@@ -12,7 +12,8 @@ sol, em `on-bola`; no anel de fogo, em `ink` sobre o miolo creme, e o anel cresc
 para o leitor de tela, e o card diz o que está acontecendo. Ele fica parado em todas.
 
 **Para se mover, ele encolhe** (`movimento`): vai a 28% do tamanho, para ter a tela por onde andar. Assim nenhuma
-fala cabe nele: ele fala ao voltar. Com `null`, volta ao meio e cresce de novo. Com "reduzir movimento", não sai do lugar nem encolhe.
+fala cabe nele: ele fala ao voltar. Com `null`, cresce de novo como
+num passe de mágica: apaga, um clarão abre por trás, e ele reaparece inteiro em 640 ms. Com "reduzir movimento", não sai do lugar nem encolhe.
 
 **Tudo o que ele diz é digitado** letra a letra, 32 ms cada (`TextoDigitado`). O texto inteiro já ocupa o lugar dele,
 transparente: nada se move, e o leitor de tela o lê de uma vez. Com "reduzir movimento", aparece pronto.
