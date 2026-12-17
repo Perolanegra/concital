@@ -2,7 +2,7 @@ import { Injectable, computed, inject, linkedSignal, signal } from '@angular/cor
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
-import { type Observable, Subject, catchError, concatMap, exhaustMap, filter, map, of, startWith, switchMap, tap, timer } from 'rxjs';
+import { type Observable, Subject, catchError, concatMap, exhaustMap, map, of, startWith, switchMap, tap, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import type { Dish } from '../../catalog/domain/dish';
 import type { Place } from '../../catalog/domain/place';
@@ -197,15 +197,16 @@ export class ReportFormFacade {
 
   readonly conciState = this.conci.state;
   private readonly conciSteps = toObservable(
-    computed((): ConciergeState | null => {
+    computed((): ConciergeState => {
       const { status } = this.outcome();
       const doing = status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
       if (doing) return doing;
       const now = this.interlude();
-      if (now) return CROSSES[now.step] ? null : 'answering';
-      return this.writing() ? 'listening' : 'resting';
+      if (now) return CROSSES[now.step] ? 'resting' : 'answering';
+      // Antes de cruzar a tela ele já é o sol: trocar de forma na hora apagaria a estrela.
+      return this.writing() && !CROSSES[this.step()] ? 'listening' : 'resting';
     }),
-  ).pipe(filter((state) => state !== null)); // se cruza a tela, segue com o corpo que tinha: trocar de forma apagaria a estrela
+  );
 
   /** A tela está na frente: o Conci passa a acompanhar o relato. */
   enter(): void {

@@ -48,7 +48,7 @@ contrato com a API, que vai mandar uma a cada passo do raciocínio:
 | Chave | Ele está | Hoje, no app |
 |---|---|---|
 | `resting` | em repouso | nada acontecendo |
-| `listening` | ouvindo | a pessoa escreve na busca ou no relato |
+| `listening` | ouvindo | a pessoa escreve na busca ou no relato (menos na primeira pergunta, em que ele segue como o sol) |
 | `understanding` | entendendo o pedido | espera o raciocínio |
 | `searching` | procurando | o catálogo está vindo, ou o relato está sendo publicado |
 | `deciding` | escolhendo | espera o raciocínio |

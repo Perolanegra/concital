@@ -24,7 +24,7 @@ export const MUSINGS: readonly string[] = [
   'Aquele lugar que você só fala para os íntimos: já somos íntimos?',
 ];
 
-/** Depois destas respostas, ele cruza a tela antes de falar. É só na primeira, para não cansar. */
+/** Depois destas respostas, ele cruza a tela antes de falar, e é o sol do começo ao fim. É só na primeira, para não cansar. */
 export const CROSSES: Readonly<Partial<Record<ReportStep, boolean>>> = { place: true };
 
 /** O que ele diz ao receber cada resposta, antes da próxima pergunta. Serve para experiência boa e ruim. */

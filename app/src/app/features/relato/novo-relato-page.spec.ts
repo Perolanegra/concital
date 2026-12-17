@@ -282,11 +282,13 @@ describe('NovoRelatoPage', () => {
     };
     expect(conci()).toBe('resting');
     focus('focusin');
-    expect(conci()).toBe('listening');
+    expect(conci()).toBe('resting'); // na primeira, é o sol: dali ele cruza a tela
     type('relato-lugar', 'Piauhy');
+    click('Avançar');
+    focus('focusin');
+    expect(conci()).toBe('listening');
     focus('focusout');
     expect(conci()).toBe('resting');
-    click('Avançar');
     click('Pular');
     click('Serviço');
     type('relato-texto', 'Chegue cedo.');
