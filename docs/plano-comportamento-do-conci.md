@@ -157,6 +157,15 @@ lugar, ela deveria virar compartilhável. Isso é notado de três formas:
 
 O mesmo script gera o índice de uso da seção 8. Os candidatos aparecem no lab.
 
+**Como ficou no PR 4:**
+- O script é `npm run behaviors` (`app/scripts/behavior-usage.mjs`). Ele grava
+  `features/lab-concierge/behavior-usage.generated.ts`, com nomes tipados, e um teste de `npm run test:scripts` falha se
+  o arquivo gravado não bate com o código: quem cria ou usa um comportamento roda o script no mesmo PR.
+- O script lê só as criações com nomes literais. O que uma função monta (o `still` do relato, o `sample` do lab) só existe
+  ao rodar, e quem pega esses é o aviso do motor.
+- O script não compara com o seed: grava o que achou, e o lab tira os candidatos e os gêmeos com a mesma factory do app.
+- O motor avisa no console só em desenvolvimento (`isDevMode`), uma vez por combinação.
+
 ## 5. O motor
 
 A `ConciergeFacade` continua sendo uma só, para o app inteiro:
@@ -308,6 +317,14 @@ preenchido, faltando só nome e descrição.
 
 Os botões de estados e conversas de hoje continuam, agora usando o motor: dá para ver a trava e a fila funcionando (por
 exemplo, pedir outro comportamento no meio do infinito).
+
+### Como ficou no PR 4
+
+- A lógica fica na `LabFacade` e nas regras puras de `behavior-lab.ts`; a tela só apresenta. Os textos estão em
+  `lab-concierge.seed.ts`.
+- O Conci e o que ele diz ficam presos no alto da tela, à vista enquanto se monta lá embaixo.
+- O montador trava só até o fim do movimento: a trava por um fluxo é de quem chama, e não cabe no seed.
+- "Em uso" é usado em qualquer arquivo fora do seed e do lab.
 
 ## 9. As telas hoje e a migração
 
