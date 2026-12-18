@@ -1,6 +1,7 @@
 import { BehaviorState, ConciBehavior, defineBehaviors } from './behavior';
 import { BEHAVIORS } from './behaviors.seed';
 import { ConciState, REASONING } from './conci-state';
+import { LockUntil } from './lock';
 import { Motion } from './motion';
 import { SCENARIOS, Scenario } from './scenario';
 import { Shape } from './shape';
@@ -24,6 +25,16 @@ describe('BehaviorState', () => {
 
   it('compartilhável sem descrição não existe', () => {
     expect(() => BehaviorState.share({ ...listening, description: ' ' })).toThrow('precisa de descrição');
+  });
+
+  it('só trava até o fim um movimento que termina sozinho, e a trava não muda quem ele é', () => {
+    const behavior = { shape: Shape.Sun, motion: Motion.Infinity, scenario: Scenario.Day };
+    const locked = BehaviorState.create({ state: ConciState.Resting, behavior, lock: { until: LockUntil.MotionEnd } });
+    expect(locked.key).toBe(BehaviorState.create({ state: ConciState.Resting, behavior }).key);
+    const wide = (motion: Motion): Motion => motion; // largo assim, o tipo não alcança: a factory barra
+    expect(() => BehaviorState.create({ state: ConciState.Resting, behavior: { ...behavior, motion: wide(Motion.Drift) }, lock: { until: LockUntil.MotionEnd } })).toThrow(
+      /não termina sozinho/,
+    );
   });
 
   it('não muda depois de criado', () => {

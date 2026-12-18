@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { EMPTY, type Observable, animationFrames, defer, map, pairwise, switchMap, takeWhile } from 'rxjs';
+import { EMPTY, type Observable, animationFrames, defer, map, pairwise, switchMap, takeWhile, tap } from 'rxjs';
 import { inView } from '../../in-view';
 import { REDUCED_MOTION } from '../../reduced-motion';
 import type { Glow, GlowKind, Point } from './motions/glow';
@@ -53,6 +53,8 @@ export class ConciergeMovimento {
   readonly motion = input.required<Motion>();
   /** Até onde ele vai, de 0 a 1. Com 1, anda uma bola e meia para cada lado, como no desenho original. */
   readonly reach = input.required<number>();
+  /** O movimento terminou o desenho. Só os que terminam sozinhos avisam, uma vez. */
+  readonly ended = output();
 
   private readonly still = inject(REDUCED_MOTION);
   private readonly visible = inView(inject<ElementRef<Element>>(ElementRef).nativeElement);
@@ -76,9 +78,15 @@ export class ConciergeMovimento {
   private play(name: Motion): Observable<Frame> {
     return defer(() => {
       const motion = MOTIONS[name].create(Math.random).startFrom(this.frame().at);
+      let told = false;
       return this.visible.pipe(
         switchMap((visible) => (visible ? clock() : EMPTY)),
         map((dt) => motion.advance(dt)),
+        tap(() => {
+          if (told || !motion.finished) return;
+          told = true;
+          this.ended.emit();
+        }),
         takeWhile(() => !motion.settled, true),
       );
     });

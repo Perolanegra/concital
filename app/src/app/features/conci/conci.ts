@@ -4,7 +4,9 @@ import { RouterLink } from '@angular/router';
 import { IonModal } from '@ionic/angular/ion-modal';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import { GuideFacade } from '../../concierge/application/guide.facade';
+import { screenOwner } from '../../concierge/application/screen-owner';
 import type { ViewedScreen } from '../../concierge/domain/conci-screen';
+import { ConciOwner } from '../../concierge/domain/owner';
 import { Botao } from '../../shared/ui/botao/botao';
 import { ConciIcone } from '../../shared/ui/conci-icone/conci-icone';
 import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
@@ -25,7 +27,7 @@ import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-
     <ion-modal class="conci__sheet" aria-label="Conci" [isOpen]="open()" [initialBreakpoint]="1" [breakpoints]="[0, 1]" [handle]="true" (didDismiss)="open.set(false)">
       <ng-template>
         <div class="conci__body">
-          <app-concierge-presenca class="conci__ball" ownScenario [behaviorState]="conci.current()" />
+          <app-concierge-presenca class="conci__ball" ownScenario [behaviorState]="conci.current()" (ended)="conci.motionEnded($event)" />
           <h2 class="conci__name">Oi, eu sou o Conci</h2>
           <p class="conci__line">{{ guide().line }}</p>
           <div class="conci__actions">
@@ -46,12 +48,13 @@ export class Conci {
   readonly id = input('');
 
   protected readonly conci = inject(ConciergeFacade);
+  private readonly owner = screenOwner(ConciOwner.Panel);
   protected readonly guide = inject(GuideFacade).guideFor(this.screen, this.id);
   protected readonly open = signal(false);
   private readonly steps = toObservable(computed(() => this.guide().behavior));
 
   protected call(): void {
-    this.conci.follow(this.steps);
+    this.conci.follow(this.steps, this.owner);
     this.open.set(true);
   }
 }

@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, output } from '@angular/core';
 import type { BehaviorState } from '../../../concierge/domain/behavior';
 import { ConciState, REASONING } from '../../../concierge/domain/conci-state';
 import { ConciergeMovimento } from '../concierge-movimento/concierge-movimento';
@@ -16,7 +16,7 @@ import { SHAPES } from './shapes';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cc-presenca', 'aria-hidden': 'true', '[class.cc-presenca--disagreeing]': 'disagreeing()', '[style.--intensity]': 'intensity()', '[attr.data-scenario]': 'ownScenario() ? scenario() : null' },
   template: `
-    <app-concierge-movimento [motion]="motion()" [reach]="reach()">
+    <app-concierge-movimento [motion]="motion()" [reach]="reach()" (ended)="ended.emit(behaviorState())">
       <span class="cc-presenca__aura"></span>
       @for (shown of [shape()]; track shown) {
         <span class="cc-presenca__faisca"></span>
@@ -37,6 +37,8 @@ export class ConciergePresenca {
   readonly ownScenario = input(false, { transform: booleanAttribute });
   /** Até onde ele se move, de 0 a 1. O normal cabe na folga que já existe em volta da bola. */
   readonly reach = input(0.09);
+  /** O movimento terminou: quem mostra o motor avisa a ele (`motionEnded`), para soltar a trava. */
+  readonly ended = output<BehaviorState>();
 
   protected readonly shapes = SHAPES;
   readonly shape = computed(() => this.behaviorState().behavior.shape);

@@ -65,6 +65,11 @@ export abstract class Motion {
     return false;
   }
 
+  /** Terminou o desenho. Só um movimento que termina sozinho (`FINITE_SECONDS`) chega aqui. */
+  get finished(): boolean {
+    return false;
+  }
+
   /** Começa de onde o movimento anterior o deixou, sem salto: a diferença some aos poucos. */
   startFrom(point: Point): this {
     this.start = point;

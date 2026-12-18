@@ -58,8 +58,11 @@ contrato com a API, que vai mandar uma a cada passo do raciocínio:
 | `empty` | sem achar nada | a busca sem resultado, ou o catálogo que não veio |
 
 Uma tela pede, ao entrar, o estado e o comportamento inteiro dele: a forma (sol, fogo, universo...), o movimento (deriva,
-cometa, salto...) e o cenário (dia, entardecer, noite). Usa `change(behaviorState)` ou `follow(fluxo)`, e vale quem falou
-por último. Nada é combinado de antemão: o que se pede é o que aparece. O que mais de uma tela usa mora em
+cometa, salto...) e o cenário (dia, entardecer, noite). Usa `change(behaviorState, dono)` ou `follow(fluxo, dono)`, e vale
+quem falou por último. O dono (`screenOwner`) diz quem pediu e vale enquanto a tela vive. Um BehaviorState pode vir
+travado (`lock`): até o movimento acabar, como o infinito do relato, ou até um fluxo emitir. Enquanto isso, os pedidos
+esperam numa fila, um por dono, e ao soltar vale o mais novo cujo dono ainda vale. Quem mostra o motor liga o `(ended)` do
+corpo ao `motionEnded`. Nada é combinado de antemão: o que se pede é o que aparece. O que mais de uma tela usa mora em
 `domain/behaviors.seed.ts`, com nome e descrição. Quando a API mandar os passos, ela manda só a chave do estado, e o app
 escolhe o comportamento; uma chave que o app não conhece não muda nada. Veja o
 [plano do comportamento](plano-comportamento-do-conci.md) e

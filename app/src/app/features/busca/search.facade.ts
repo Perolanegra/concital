@@ -3,10 +3,12 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { NavController } from '@ionic/angular/nav-controller';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import { screenOwner } from '../../concierge/application/screen-owner';
 import { BehaviorState } from '../../concierge/domain/behavior';
 import { BEHAVIORS } from '../../concierge/domain/behaviors.seed';
 import { ConciState } from '../../concierge/domain/conci-state';
 import { Motion } from '../../concierge/domain/motion';
+import { ConciOwner } from '../../concierge/domain/owner';
 import { Scenario } from '../../concierge/domain/scenario';
 import { Shape } from '../../concierge/domain/shape';
 import { type SearchRow, toRow } from './search-row';
@@ -22,6 +24,7 @@ const TYPING = BehaviorState.create({ state: ConciState.Listening, behavior: { s
 export class SearchFacade {
   private readonly catalog = inject(CatalogFacade);
   private readonly conci = inject(ConciergeFacade);
+  private readonly owner = screenOwner(ConciOwner.Search);
   private readonly nav = inject(NavController);
 
   readonly query = signal('');
@@ -45,6 +48,10 @@ export class SearchFacade {
   readonly waiting = computed(() => (this.catalog.state().status === 'ready' ? null : (this.catalog.error() ?? 'Carregando o catálogo')));
 
   readonly conciNow = this.conci.current;
+  /** O corpo terminou o movimento: o motor solta a trava, se houver. */
+  motionEnded(ended: BehaviorState): void {
+    this.conci.motionEnded(ended);
+  }
   /** Ele ouve enquanto a pessoa digita, e diz quando não achou nada. */
   private readonly steps = toObservable(
     computed((): BehaviorState => {
@@ -56,7 +63,7 @@ export class SearchFacade {
 
   /** A tela está na frente: o Conci passa a acompanhar a busca. */
   enter(): void {
-    this.conci.follow(this.steps);
+    this.conci.follow(this.steps, this.owner);
   }
 
   /** O primeiro resultado, que aparece marcado. */
