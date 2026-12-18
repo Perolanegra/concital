@@ -303,8 +303,29 @@ exemplo, pedir outro comportamento no meio do infinito).
 | fala do Conci (`ConciergeFala`) | um movimento escolhido pela tela | o comportamento inteiro |
 | lab | todos | seção 8 |
 
-No primeiro PR, cada tela pede **exatamente o que aparece hoje** (forma e movimento de agora, sem sorteio). O que se
-repetir entre telas já entra no seed como compartilhável, com nome.
+No primeiro PR, cada tela pede **exatamente o que aparece hoje**, sem sorteio: onde havia sorteio, fica a primeira
+opção de cada estado.
+
+### Os compartilháveis iniciais
+
+Só vira compartilhável o que já se repete em mais de uma tela. São cinco (aprovados pelo Igor em 2026-12-17):
+
+| Nome | Estado | Forma | Movimento | Cenário | Onde |
+|---|---|---|---|---|---|
+| `calmDrift` | `Resting` | `Sun` | `Drift` | `Day` | tela inicial pronta, busca parada, relato (inclusive escrevendo na primeira pergunta) |
+| `attentiveEar` | `Listening` | `Sun2d` | `Spring` | `Day` | digitando na busca e no relato |
+| `cometSearch` | `Searching` | `Neutrons` | `Comet` | `Night` | carregando na tela inicial e na busca, publicando o relato, painel do ícone esperando |
+| `fallingLeaf` | `Empty` | `PixelSunSad` | `Leaf` | `Dusk` | erro na tela inicial, busca sem resultado, painel sem o prato ou o lugar |
+| `happyHop` | `Answering` | `Sun2d` | `Hop` | `Day` | painel do ícone, reação a cada resposta do relato, relato publicado |
+
+Ficam fora do seed, criados na hora:
+
+- **só no relato:** em dúvida (`Doubting`, `PixelSunConfused`, `Roll`, `Dusk`) e o infinito travado (`Sun`, `Infinity`,
+  `Day`, com `motion-end`);
+- **sem tela ainda:** entendendo, decidindo e discordando, que só aparecem no lab até o raciocínio existir.
+
+As outras formas que hoje entram no sorteio (o universo no procurando, o sol e a estrela cadente no respondendo) continuam
+disponíveis para quem quiser pedir.
 
 ## 10. Ordem dos PRs
 
@@ -328,10 +349,15 @@ Cada PR atualiza `docs/conci.md` e a nota do Conci no hub de conhecimento.
 - **Script:** acha uso, candidatos e repetidos num código de exemplo.
 - Como sempre no Concital, os testes rodam na CI, e o visual se confere na prévia do PR.
 
+## Decidido
+
+- **O que a API manda:** só o estado; o app escolhe o comportamento. Aceitar o nome de um compartilhável fica para quando
+  o raciocínio existir.
+- **Os compartilháveis iniciais:** os cinco da seção 9.
+- **Nomes do código:** `ConciBehavior` e os demais tipos novos levam `Conci`, que é o nome da entidade que eles descrevem.
+  O contexto segue `concierge`.
+
 ## Em aberto
 
-- **O que a API manda:** só o estado (o app escolhe o comportamento) ou o nome de um compartilhável. A recomendação é
-  começar pelo estado e aceitar o nome quando o raciocínio existir.
-- **Os nomes dos compartilháveis iniciais:** saem no PR 1, a partir dos pares que hoje se repetem; o Igor revisa.
-- **Nomes do código:** este plano usa `ConciBehavior`, como combinado; o resto do código chama o contexto de `concierge`.
-- **As cores exatas de cada cenário** (brilho frio, linhas apagadas): a definir com o design system no PR 2.
+- **As cores exatas de cada cenário** (brilho frio, linhas apagadas, na seção 7, são sugestões): a definir com o design
+  system no PR 2.
