@@ -235,11 +235,15 @@ estado ou forma causou isso.
 
 ### Como a tela fica sabendo
 
-- O shell marca o cenário atual num atributo (`data-scenario="night"`) e publica os tokens dele em variáveis CSS
-  (`--scenario-text`, `--scenario-text-muted`, `--scenario-veil`...).
-- Qualquer elemento, de qualquer componente, usa essas variáveis. Um componente não precisa ser avisado de nada: o card,
-  o menu, as linhas de fundo e os botões mudam pelo CSS.
-- Quem precisa saber em código (por exemplo, para trocar uma imagem) lê o signal `scenario` da facade.
+- Quem mostra o Conci marca o cenário num atributo (`data-scenario="night"`) no elemento onde ele vale: a página inteira
+  (hoje, o lab) ou só o lugar do Conci (veja abaixo). Fora de qualquer marca, vale o dia.
+- `theme/scenario.scss` liga cada cenário às variáveis CSS (`--scenario-veil`, `--scenario-sky`, `--scenario-text`,
+  `--scenario-text-muted`, `--scenario-glass`, `--scenario-glow`, `--scenario-line`). Qualquer elemento dentro da marca
+  usa essas variáveis e muda pelo CSS, sem ser avisado de nada.
+- Quem precisa saber em código lê o cenário do comportamento (`conci.behavior().scenario`).
+- **Por que não no shell:** nenhuma tela do app escurece inteira hoje; o Conci aparece num cartão ou no painel. Se o shell
+  marcasse o cenário do motor, o texto de toda tela ficaria claro sobre fundo claro enquanto o painel procura. Quando uma
+  tela do app escurecer inteira, ela marca o próprio host, como o lab.
 
 ### O que cada cenário controla
 
@@ -248,17 +252,22 @@ estado ou forma causou isso.
 | véu escuro sobre a tela | nenhum | 0,82 | 0,96 |
 | texto e texto secundário | `ink`, `ink-muted` | `on-ink`, `on-ink-muted` | `on-ink`, `on-ink-muted` |
 | céu atrás da forma, quando a tela não escurece | não | sim | sim |
-| linhas curvas do fundo | visíveis | apagadas | apagadas |
-| brilho do Conci | da cor do sol | frio | frio |
+| vidro dos botões | `glass` | `on-ink` a 14% | `on-ink` a 14% |
+| linhas curvas do fundo | visíveis | por decidir | por decidir |
+| brilho do Conci | da cor do sol | por decidir | por decidir |
 
-Os valores exatos saem do design system e entram em `tokens.css`. O que hoje é `Noite`, `isNight` e `ownNight` passa a ser
-do cenário.
+O PR 2 criou as variáveis das linhas e do brilho com o valor de hoje nos três cenários: decidir as cores muda só
+`theme/scenario.scss`. O véu saiu do TypeScript: o domínio guarda só se o cenário é escuro (`dark`), que a factory usa.
+`Noite` ficou sem entrada e lê o véu do cenário em volta; `isNight` e `ownNight` saíram.
 
 ### Cenário de uma tela que não escurece
 
-Algumas telas mostram o Conci pequeno, num cartão, sem escurecer a tela inteira (hoje, `ownNight`). Nesse caso o cenário
-vale só para o lugar dele: o componente que o mostra recebe o cenário, e o resto da tela segue `Day`. A tela decide isso,
-não o comportamento.
+Algumas telas mostram o Conci pequeno, num cartão, sem escurecer a tela inteira. Nesse caso a tela usa `ownScenario` no
+corpo do Conci: ele marca o cenário do comportamento em volta de si e, no escuro, traz um pedaço de noite atrás da forma.
+O resto da tela segue `Day`. A tela decide isso, não o comportamento.
+
+Mudança visível: o pedaço de noite vem do cenário, não mais da forma. O solzinho triste do `fallingLeaf` (`Dusk`) passou a
+ter o dele.
 
 ## 8. Lab
 
@@ -336,7 +345,7 @@ disponíveis, e o lab as mostra.
 | PR | Entrega | Pronto quando |
 |---|---|---|
 | 1. Domínio e motor | nomes e tabelas, `ConciBehavior`, `BehaviorState`, factories, seed com detecção de repetidos, `change`, telas migradas, corpo sem `@switch` | as telas mostram o mesmo de antes, sem sorteio; `STATES` e `Picker` saíram |
-| 2. Cenário | `Scenario`, atributo e tokens no shell, fim do `Noite`/`isNight`/`ownNight` | as telas escurecem e clareiam como antes, pelo cenário |
+| 2. Cenário | `Scenario`, atributo e variáveis CSS onde o cenário vale, `Noite` sem entrada, fim do `isNight`/`ownNight` | as telas escurecem e clareiam como antes, pelo cenário |
 | 3. Trava e fila | `Lock`, fim do movimento, dono do pedido, fila por dono, validade pela jornada, o relato sem tempos fixos | o infinito termina antes da pergunta seguinte, e pedidos de telas que saíram não aparecem |
 | 4. Lab | legenda, montador, editar e apagar, em uso, candidatos, script de uso e recorrência | dá para montar, testar e gerar qualquer comportamento sem escrever código |
 
@@ -364,5 +373,4 @@ Cada PR atualiza `docs/conci.md` e a nota do Conci no hub de conhecimento.
 
 ## Em aberto
 
-- **As cores exatas de cada cenário** (brilho frio, linhas apagadas, na seção 7, são sugestões): a definir com o design
-  system no PR 2.
+- **O brilho e as linhas no escuro** (seção 7): as variáveis existem e hoje valem o mesmo do dia. Falta decidir as cores.

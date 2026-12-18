@@ -167,7 +167,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
       width: 860px;
       aspect-ratio: 1;
       box-sizing: border-box;
-      border: 1px solid color-mix(in srgb, var(--destaque) 12%, transparent);
+      border: 1px solid var(--scenario-line);
       border-radius: var(--radius-pill);
       transform: translateX(-50%);
     }

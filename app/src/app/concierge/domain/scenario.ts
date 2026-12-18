@@ -8,14 +8,14 @@ export const Scenario = {
 export type Scenario = (typeof Scenario)[keyof typeof Scenario];
 
 interface ScenarioRule {
-  /** O quanto a tela escurece. É 0 ou pelo menos 0,82: no meio do caminho, nenhum texto teria contraste. */
-  readonly veil: number;
+  /** A tela escurece e o texto passa para o claro. O quanto escurece, e cada cor, ficam em `theme/scenario.scss`. */
+  readonly dark: boolean;
 }
 
 export const SCENARIOS: Readonly<Record<Scenario, ScenarioRule>> = {
-  [Scenario.Day]: { veil: 0 },
-  [Scenario.Dusk]: { veil: 0.82 },
-  [Scenario.Night]: { veil: 0.96 },
+  [Scenario.Day]: { dark: false },
+  [Scenario.Dusk]: { dark: true },
+  [Scenario.Night]: { dark: true },
 };
 
-export const isDark = (scenario: Scenario): boolean => SCENARIOS[scenario].veil > 0;
+export const isDark = (scenario: Scenario): boolean => SCENARIOS[scenario].dark;

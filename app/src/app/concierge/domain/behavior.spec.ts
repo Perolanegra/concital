@@ -50,7 +50,7 @@ describe('estados e cenários', () => {
     expect(glow).toEqual([...glow].sort((a, b) => a - b));
   });
 
-  it('ou é dia, ou é escuro de verdade: no meio do caminho o texto perde o contraste', () => {
-    expect(Object.values(SCENARIOS).every(({ veil }) => veil === 0 || veil >= 0.82)).toBe(true);
+  it('só o dia é claro', () => {
+    expect(Object.values(Scenario).filter((scenario) => !SCENARIOS[scenario].dark)).toEqual([Scenario.Day]);
   });
 });

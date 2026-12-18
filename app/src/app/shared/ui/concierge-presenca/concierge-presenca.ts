@@ -2,7 +2,6 @@ import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
 import type { BehaviorState } from '../../../concierge/domain/behavior';
 import { ConciState, REASONING } from '../../../concierge/domain/conci-state';
-import { SHAPE_RULES } from '../../../concierge/domain/shape';
 import { ConciergeMovimento } from '../concierge-movimento/concierge-movimento';
 import { SHAPES } from './shapes';
 
@@ -15,14 +14,14 @@ import { SHAPES } from './shapes';
   selector: 'app-concierge-presenca',
   imports: [ConciergeMovimento, NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'cc-presenca', 'aria-hidden': 'true', '[class.cc-presenca--disagreeing]': 'disagreeing()', '[style.--intensity]': 'intensity()' },
+  host: { class: 'cc-presenca', 'aria-hidden': 'true', '[class.cc-presenca--disagreeing]': 'disagreeing()', '[style.--intensity]': 'intensity()', '[attr.data-scenario]': 'ownScenario() ? scenario() : null' },
   template: `
     <app-concierge-movimento [motion]="motion()" [reach]="reach()">
       <span class="cc-presenca__aura"></span>
       @for (shown of [shape()]; track shown) {
         <span class="cc-presenca__faisca"></span>
         <span class="cc-presenca__forma" animate.enter="cc-presenca__forma--entering" animate.leave="cc-presenca__forma--leaving">
-          @if (hasSky()) {
+          @if (ownScenario()) {
             <span class="cc-presenca__ceu"></span>
           }
           <ng-container *ngComponentOutlet="shapes[shown].component; inputs: shapes[shown].inputs" />
@@ -34,8 +33,8 @@ import { SHAPES } from './shapes';
 })
 export class ConciergePresenca {
   readonly behaviorState = input.required<BehaviorState>();
-  /** A tela não anoitece: a forma que precisa do escuro traz um pedaço de noite com ela. */
-  readonly ownNight = input(false, { transform: booleanAttribute });
+  /** A tela não anoitece: o cenário vale só em volta dele, e no escuro ele traz um pedaço de noite. */
+  readonly ownScenario = input(false, { transform: booleanAttribute });
   /** Até onde ele se move, de 0 a 1. O normal cabe na folga que já existe em volta da bola. */
   readonly reach = input(0.09);
 
@@ -44,5 +43,5 @@ export class ConciergePresenca {
   readonly motion = computed(() => this.behaviorState().behavior.motion);
   protected readonly intensity = computed(() => REASONING[this.behaviorState().state]);
   protected readonly disagreeing = computed(() => this.behaviorState().state === ConciState.Disagreeing);
-  protected readonly hasSky = computed(() => this.ownNight() && SHAPE_RULES[this.shape()].darkOnly);
+  readonly scenario = computed(() => this.behaviorState().behavior.scenario);
 }

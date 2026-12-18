@@ -1,14 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { SCENARIOS, type Scenario } from '../../../concierge/domain/scenario';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
- * A noite que cai sobre a tela num cenário escuro, e amanhece no claro. Fica atrás do conteúdo; com ela (`isDark`), a
- * tela passa os textos para `on-ink` e `on-ink-muted`.
+ * A noite que cai sobre a tela num cenário escuro, e amanhece no claro. Fica atrás do conteúdo e escurece o quanto o
+ * cenário em volta (`data-scenario`) pede.
  */
 @Component({
   selector: 'app-noite',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'cc-noite', 'aria-hidden': 'true', '[style.opacity]': 'night()' },
+  host: { class: 'cc-noite', 'aria-hidden': 'true' },
   template: '',
   styles: `
     // Bloco cc-noite (BEM). Só a opacidade muda.
@@ -16,12 +15,10 @@ import { SCENARIOS, type Scenario } from '../../../concierge/domain/scenario';
       position: absolute;
       inset: 0;
       background: var(--noite);
+      opacity: var(--scenario-veil);
       pointer-events: none;
       transition: opacity 720ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
   `,
 })
-export class Noite {
-  readonly scenario = input.required<Scenario>();
-  protected readonly night = computed(() => SCENARIOS[this.scenario()].veil);
-}
+export class Noite {}

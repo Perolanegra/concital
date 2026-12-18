@@ -98,7 +98,7 @@ const visibleHeight = (): number => window.visualViewport?.height ?? window.inne
             </ul>
           } @else {
             <div class="busca-page__none" (mousedown)="$event.preventDefault()">
-              <app-concierge-presenca class="busca-page__answer" ownNight [behaviorState]="search.conciNow()" />
+              <app-concierge-presenca class="busca-page__answer" ownScenario [behaviorState]="search.conciNow()" />
               @if (search.waiting(); as message) {
                 <p class="busca-page__none-text">{{ message }}</p>
               } @else {

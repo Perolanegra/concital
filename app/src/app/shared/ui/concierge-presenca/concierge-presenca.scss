@@ -25,7 +25,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     inset: -30%;
     z-index: -2;
     border-radius: 50%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--bola-halo) 60%, transparent), transparent);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--scenario-glow) 60%, transparent), transparent);
     opacity: var(--intensity);
     transform: scale(calc(0.8 + 0.2 * var(--intensity)));
     transition:
@@ -57,6 +57,8 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     z-index: -1;
     border-radius: 50%;
     background: radial-gradient(closest-side, var(--noite) 82%, transparent);
+    opacity: var(--scenario-sky);
+    transition: opacity 720ms $ease;
   }
 
   &__forma--entering {

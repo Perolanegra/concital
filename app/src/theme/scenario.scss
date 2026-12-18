@@ -1,0 +1,30 @@
+// Cenário (docs/plano-comportamento-do-conci.md, seção 7): o ambiente em volta do Conci. Quem marca `data-scenario`
+// num elemento muda o cenário só dali para dentro; fora de qualquer marca, vale o dia. Os componentes usam só as
+// variáveis `--scenario-*` e não precisam saber qual cenário é. O véu fica em 0 ou a partir de 0,82: no meio do caminho,
+// nenhum texto teria contraste.
+:root,
+[data-scenario='day'] {
+  --scenario-veil: 0;
+  --scenario-sky: 0;
+  --scenario-text: var(--ink);
+  --scenario-text-muted: var(--ink-muted);
+  --scenario-glass: var(--glass);
+  --scenario-glow: var(--bola-halo);
+  --scenario-line: color-mix(in srgb, var(--destaque) 12%, transparent);
+}
+
+[data-scenario='dusk'],
+[data-scenario='night'] {
+  --scenario-sky: 1;
+  --scenario-text: var(--on-ink);
+  --scenario-text-muted: var(--on-ink-muted);
+  --scenario-glass: color-mix(in srgb, var(--on-ink) 14%, transparent);
+}
+
+[data-scenario='dusk'] {
+  --scenario-veil: 0.82;
+}
+
+[data-scenario='night'] {
+  --scenario-veil: 0.96;
+}
