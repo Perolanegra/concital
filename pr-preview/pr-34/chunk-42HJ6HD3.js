@@ -1,1 +1,0 @@
-import{Y as e}from"./chunk-Q5NM2CZR.js";var o=()=>typeof matchMedia=="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches,n=new e("REDUCED_MOTION",{providedIn:"root",factory:o});export{o as a,n as b};
