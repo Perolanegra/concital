@@ -4,8 +4,8 @@ import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { BehaviorState } from '../domain/behavior';
 import { BEHAVIORS } from '../domain/behaviors.seed';
 import { ConciState } from '../domain/conci-state';
-import { LockUntil } from '../domain/lock';
-import { FINITE_SECONDS, Motion } from '../domain/motion';
+import { LockUntil, safetyMs } from '../domain/lock';
+import { Motion } from '../domain/motion';
 import { ConciOwner, type Owner } from '../domain/owner';
 import { Scenario } from '../domain/scenario';
 import { Shape } from '../domain/shape';
@@ -19,7 +19,7 @@ const infinity = BehaviorState.create({
   behavior: { shape: Shape.Sun, motion: Motion.Infinity, scenario: Scenario.Day },
   lock: { until: LockUntil.MotionEnd },
 });
-const SAFETY_MS = 2 * FINITE_SECONDS[Motion.Infinity] * 1000;
+const SAFETY_MS = safetyMs(Motion.Infinity);
 
 const owner = (id: ConciOwner): Owner & { readonly leave: () => void } => {
   const alive = new BehaviorSubject(true);

@@ -2,7 +2,7 @@ import { Injectable, computed, inject, linkedSignal, signal } from '@angular/cor
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
-import { type Observable, Subject, catchError, concatMap, exhaustMap, filter, map, of, startWith, switchMap, take, tap, timer } from 'rxjs';
+import { type Observable, Subject, catchError, concatMap, exhaustMap, filter, map, of, race, startWith, switchMap, take, tap, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import type { Dish } from '../../catalog/domain/dish';
 import type { Place } from '../../catalog/domain/place';
@@ -12,6 +12,8 @@ import { type ExperienceKind, NewReport, type NewReportProps, REPORT_STEPS, type
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import { screenOwner } from '../../concierge/application/screen-owner';
 import type { BehaviorState } from '../../concierge/domain/behavior';
+import { safetyMs } from '../../concierge/domain/lock';
+import { Motion } from '../../concierge/domain/motion';
 import { ConciOwner } from '../../concierge/domain/owner';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
@@ -120,7 +122,8 @@ export class ReportFormFacade {
 
   private readonly answersGiven = new Subject<ReportStep>();
   /** O que ele faz ao receber uma resposta; null quando já é hora da pergunta. */
-  private readonly crossed = this.conci.released.pipe(filter((ended) => ended === CONCI.infinity));
+  /** O infinito soltou. Se outra tela tomou o motor e ele nem chegou a aparecer, a pergunta vem no limite de segurança. */
+  private readonly crossed = race(this.conci.released.pipe(filter((ended) => ended === CONCI.infinity)), timer(safetyMs(Motion.Infinity)));
   private readonly interlude = toSignal(this.answersGiven.pipe(switchMap((step) => interlude(step, this.crossed))), { initialValue: null });
   readonly crossing = computed(() => this.started() && this.interlude()?.doing === 'crossing');
   private readonly reaction = computed(() => {

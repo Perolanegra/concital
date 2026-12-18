@@ -3,13 +3,12 @@ import { type Observable, Subject, Subscription, catchError, filter, of, take, t
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import type { BehaviorState } from '../domain/behavior';
 import { BEHAVIORS } from '../domain/behaviors.seed';
-import { FINITE_SECONDS, endsByItself } from '../domain/motion';
+import { safetyMs } from '../domain/lock';
+import { endsByItself } from '../domain/motion';
 import type { Owner } from '../domain/owner';
 import { RequestQueue } from '../domain/request-queue';
 
 const RESTING = BEHAVIORS.calmDrift;
-/** Uma trava nunca prende para sempre: se o movimento não avisar o fim, ela solta no dobro da duração dele. */
-const SAFETY = 2;
 
 interface Pending {
   readonly next: BehaviorState;
@@ -98,7 +97,7 @@ export class ConciergeFacade {
     if (!lock) return null;
     if (typeof lock.until !== 'string') return lock.until;
     const { motion } = next.behavior;
-    return this.still || !endsByItself(motion) ? of(true) : timer(SAFETY * FINITE_SECONDS[motion] * 1000);
+    return this.still || !endsByItself(motion) ? of(true) : timer(safetyMs(motion));
   }
 
   private release(ended: BehaviorState): void {

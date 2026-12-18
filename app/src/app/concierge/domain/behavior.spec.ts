@@ -31,8 +31,10 @@ describe('BehaviorState', () => {
     const behavior = { shape: Shape.Sun, motion: Motion.Infinity, scenario: Scenario.Day };
     const locked = BehaviorState.create({ state: ConciState.Resting, behavior, lock: { until: LockUntil.MotionEnd } });
     expect(locked.key).toBe(BehaviorState.create({ state: ConciState.Resting, behavior }).key);
-    const endless: Motion = Motion.Drift; // largo assim, o tipo não alcança: a factory barra
-    expect(() => BehaviorState.create({ state: ConciState.Resting, behavior: { ...behavior, motion: endless }, lock: { until: LockUntil.MotionEnd } })).toThrow(/não termina sozinho/);
+    const wide = (motion: Motion): Motion => motion; // largo assim, o tipo não alcança: a factory barra
+    expect(() => BehaviorState.create({ state: ConciState.Resting, behavior: { ...behavior, motion: wide(Motion.Drift) }, lock: { until: LockUntil.MotionEnd } })).toThrow(
+      /não termina sozinho/,
+    );
   });
 
   it('não muda depois de criado', () => {
