@@ -5,7 +5,7 @@ import type { BehaviorKey, BehaviorState } from '../domain/behavior';
 import { BEHAVIORS } from '../domain/behaviors.seed';
 import { safetyMs } from '../domain/lock';
 import { endsByItself } from '../domain/motion';
-import type { ConciOwner, Owner } from '../domain/owner';
+import { ConciOwner, type Owner } from '../domain/owner';
 import { RequestQueue } from '../domain/request-queue';
 
 const RESTING = BEHAVIORS.calmDrift;
@@ -88,10 +88,11 @@ export class ConciergeFacade {
 
   /**
    * No desenvolvimento, avisa uma vez quando uma combinação criada na hora já tem nome no seed, ou quando ela chega de uma
-   * segunda origem: é candidata a compartilhar (docs/plano-comportamento-do-conci.md, seção 4).
+   * segunda origem: é candidata a compartilhar (docs/plano-comportamento-do-conci.md, seção 4). O lab mexe em tudo e não
+   * conta como origem, como no `npm run behaviors`.
    */
   private notice(next: BehaviorState, owner: Owner): void {
-    if (!this.askers || next.isShareable) return;
+    if (!this.askers || next.isShareable || owner.id === ConciOwner.Lab) return;
     const askers = this.askers.get(next.key) ?? new Set<ConciOwner>();
     if (askers.has(owner.id)) return;
     askers.add(owner.id);

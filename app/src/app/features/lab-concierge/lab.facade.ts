@@ -18,7 +18,9 @@ import {
   descriptionProblem,
   draftFrom,
   draftOf,
+  isBehaviorName,
   legend,
+  looks,
   matches,
   nameProblem,
   seedEntry,
@@ -97,11 +99,11 @@ export class LabFacade {
     this.filter.update((filter) => ({ ...filter, ...patch }));
   }
 
-  /** Muda o rascunho, e o Conci junto, se a combinação existe. */
+  /** Muda o rascunho. O Conci muda junto só quando muda o que se vê, e se a combinação existe. */
   change(patch: Partial<Draft>): void {
+    const before = looks(this.draft());
     this.draft.update((draft) => ({ ...draft, ...patch }));
-    const built = this.built();
-    if (built) this.show(built);
+    if (looks(this.draft()) !== before) this.showDraft();
   }
 
   startNew(): void {
@@ -122,8 +124,9 @@ export class LabFacade {
     this.open(draftFrom(combo), null);
   }
 
+  /** Um rascunho com o nome de um compartilhável é a edição dele. */
   openDraft(draft: Draft): void {
-    this.open(draft, null);
+    this.open(draft, isBehaviorName(draft.name) ? draft.name : null);
   }
 
   saveDraft(): void {
@@ -140,7 +143,14 @@ export class LabFacade {
   private open(draft: Draft, editing: BehaviorName | null): void {
     this.removing.set(null);
     this.editing.set(editing);
-    this.change(draft);
+    this.draft.set(draft);
+    this.showDraft();
+  }
+
+  private showDraft(): void {
+    this.playing.set(null);
+    const built = this.built();
+    if (built) this.show(built);
   }
 
   private show(next: BehaviorState): void {

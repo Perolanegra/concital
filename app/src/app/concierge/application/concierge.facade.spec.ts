@@ -89,8 +89,8 @@ describe('ConciergeFacade', () => {
     it('avisa uma vez quando a mesma combinação criada na hora chega de uma segunda origem', () => {
       const conci = setup();
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      conci.change(answering, lab);
-      conci.change(answering, lab);
+      conci.change(answering, owner(ConciOwner.Report));
+      conci.change(answering, owner(ConciOwner.Report));
       expect(warn).not.toHaveBeenCalled();
       conci.change(answering, owner(ConciOwner.Home));
       conci.change(answering, owner(ConciOwner.Search));
@@ -104,8 +104,10 @@ describe('ConciergeFacade', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const { state, behavior } = BEHAVIORS.cometSearch;
       conci.change(BehaviorState.create({ state, behavior }), lab);
+      expect(warn).not.toHaveBeenCalled(); // o lab mexe em tudo: não conta
+      conci.change(BehaviorState.create({ state, behavior }), owner(ConciOwner.Home));
       expect(warn.mock.calls[0]?.[0]).toContain('BEHAVIORS.cometSearch');
-      conci.change(BEHAVIORS.cometSearch, owner(ConciOwner.Home));
+      conci.change(BEHAVIORS.cometSearch, owner(ConciOwner.Search));
       expect(warn).toHaveBeenCalledOnce();
       warn.mockRestore();
     });

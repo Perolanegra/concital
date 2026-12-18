@@ -1,4 +1,4 @@
-import { BehaviorState, type BehaviorKey } from '../../concierge/domain/behavior';
+import { BehaviorState, type BehaviorKey, type SharedBehaviorState } from '../../concierge/domain/behavior';
 import { BEHAVIORS, type BehaviorName } from '../../concierge/domain/behaviors.seed';
 import { ConciState } from '../../concierge/domain/conci-state';
 import { LockUntil } from '../../concierge/domain/lock';
@@ -24,7 +24,7 @@ export const EMPTY_DRAFT: Draft = { name: '', description: '', state: ConciState
 
 export interface LegendRow {
   readonly name: BehaviorName;
-  readonly behavior: BehaviorState;
+  readonly behavior: SharedBehaviorState;
   readonly lock: string;
   /** Onde o código usa; vazio, ninguém usa e dá para editar e apagar. */
   readonly places: readonly string[];
@@ -39,7 +39,8 @@ export interface LegendFilter {
 
 export const NO_FILTER: LegendFilter = { state: null, shape: null, motion: null, scenario: null };
 
-const NAMES = Object.keys(BEHAVIORS).filter((name): name is BehaviorName => name in BEHAVIORS);
+export const isBehaviorName = (name: string): name is BehaviorName => name in BEHAVIORS;
+const NAMES = Object.keys(BEHAVIORS).filter(isBehaviorName);
 const NAME = /^[a-z][A-Za-z0-9]*$/;
 
 const lockLabel = ({ lock }: BehaviorState): string => {
@@ -100,6 +101,9 @@ export function seedEntry(draft: Draft): string {
     '  }),',
   ].join('\n');
 }
+
+/** O que muda o Conci no rascunho: o nome e a descrição não mudam nada nele. */
+export const looks = ({ state, shape, motion, scenario, locked }: Draft): string => `${state}.${shape}.${motion}.${scenario}.${locked}`;
 
 /** Um compartilhável, aberto no montador. */
 export function draftOf(name: BehaviorName): Draft {
