@@ -1,17 +1,10 @@
 // Bloco lab-concierge (BEM): o concierge em cima, o que ele diz, e os botões que o põem em cada estado.
-// De noite, os textos passam para as cores de sobre o escuro; as variáveis trocam num lugar só.
+// A página inteira segue o cenário do Conci (theme/scenario.scss): no escuro, os textos passam para o claro.
 :host {
-  --text: var(--ink);
-  --text-muted: var(--ink-muted);
-  --option: var(--glass);
-  --ring: var(--focus);
-}
-
-:host(.lab-concierge--night) {
-  --text: var(--on-ink);
-  --text-muted: var(--on-ink-muted);
-  --option: color-mix(in srgb, var(--on-ink) 14%, transparent);
-  --ring: var(--on-ink);
+  --text: var(--scenario-text);
+  --text-muted: var(--scenario-text-muted);
+  --option: var(--scenario-glass);
+  --ring: var(--scenario-text);
 }
 
 .lab-concierge {

@@ -26,7 +26,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': 'onLight()', '[class.cc-fala--silent]': 'silent()', '[class.cc-fala--away]': 'away()', '[class.cc-fala--back]': 'back()' },
   template: `
-    <app-concierge-presenca class="cc-fala__body" ownNight [behaviorState]="behaviorState()" [reach]="1" />
+    <app-concierge-presenca class="cc-fala__body" ownScenario [behaviorState]="behaviorState()" [reach]="1" />
     @if (frases().length) {
       <div class="cc-fala__opening" animate.leave="cc-motion--fade">
         <h1 class="cc-fala__greeting" [class.cc-fala__greeting--settled]="talk().settled" tabindex="-1">

@@ -28,7 +28,7 @@ describe('LabConciergePage', () => {
     for (const ms of [3500, 4500, 6000, 5000, 5000]) {
       vi.advanceTimersByTime(ms);
       settle();
-      seen.push(`${state()}${el.classList.contains('lab-concierge--night') ? ' de noite' : ''}`);
+      seen.push(`${state()}${el.dataset['scenario'] === 'day' ? '' : ' de noite'}`);
     }
     expect(seen).toEqual(['Entendendo de noite', 'Procurando de noite', 'Decidindo de noite', 'Respondendo', 'Em repouso']);
   });

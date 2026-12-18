@@ -30,11 +30,13 @@ descrição. Importe de lá em vez de montar outro igual.
 **O sol é a passagem:** a forma se recolhe até uma faísca do sol, e a próxima nasce dela. O brilho em volta (`bola-halo`)
 cresce com a intensidade do raciocínio e chega ao máximo em "decidindo".
 
-**A noite** (`noite`) cobre o fundo, atrás do conteúdo, conforme o cenário: `Day` nada, `Dusk` 82%, `Night` 96%. No meio do
-caminho nenhum texto teria contraste. No escuro, os textos usam `on-ink` e `on-ink-muted`.
+**O cenário** vale onde alguém marca `data-scenario`; as cores ficam em `theme/scenario.scss`, nas variáveis
+`--scenario-*`. **A noite** (`app-noite`) cobre o fundo, atrás do conteúdo, o quanto o cenário em volta pede: `Day` nada,
+`Dusk` 82%, `Night` 96%. No meio do caminho nenhum texto teria contraste. No escuro, os textos usam `--scenario-text` e
+`--scenario-text-muted`, que viram `on-ink` e `on-ink-muted`.
 
-**Onde a tela não anoitece,** use `ownNight`: as formas de luz clara (universo, nêutrons, buraco negro e solzinho confuso)
-trazem um pedaço de noite, com a borda esfumada, que passa 14% da bola para cada lado. Deixe essa folga até o texto.
+**Onde a tela não anoitece,** use `ownScenario`: o corpo marca o cenário do comportamento em volta de si e, no escuro, traz
+um pedaço de noite, com a borda esfumada, que passa 14% da bola para cada lado. Deixe essa folga até o texto.
 
 **O desenho não fala:** ele é `aria-hidden`. A tela escreve o que está acontecendo, num elemento com `role="status"`.
 

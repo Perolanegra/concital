@@ -51,7 +51,7 @@ import { HomeFacade } from './home.facade';
             }
           </div>
         } @else {
-          <app-concierge-presenca class="concierge-page__ball concierge-page__ball--waiting cc-motion cc-motion--speech" ownNight [behaviorState]="home.conciNow()" />
+          <app-concierge-presenca class="concierge-page__ball concierge-page__ball--waiting cc-motion cc-motion--speech" ownScenario [behaviorState]="home.conciNow()" />
           <p class="page__empty concierge-page__waiting" role="status">{{ home.waiting() }}</p>
         }
         <div class="concierge-page__mic">

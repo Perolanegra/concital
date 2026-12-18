@@ -6,7 +6,7 @@ import { BehaviorState } from '../../concierge/domain/behavior';
 import { BEHAVIORS } from '../../concierge/domain/behaviors.seed';
 import { CONCI_STATES, ConciState } from '../../concierge/domain/conci-state';
 import { Motion } from '../../concierge/domain/motion';
-import { Scenario, isDark } from '../../concierge/domain/scenario';
+import { Scenario } from '../../concierge/domain/scenario';
 import { Shape } from '../../concierge/domain/shape';
 import { MOTIONS } from '../../shared/ui/concierge-movimento/motions/motions';
 import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
@@ -86,10 +86,10 @@ const reasoning = (story: Story): Observable<BehaviorState> =>
   selector: 'app-lab-concierge-page',
   imports: [IonContent, ConciergePresenca, Noite],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'lab-concierge', '[class.lab-concierge--night]': 'night()' },
+  host: { class: 'lab-concierge', '[attr.data-scenario]': 'conci.behavior().scenario' },
   template: `
     <ion-content fixedSlotPlacement="before">
-      <app-noite slot="fixed" [scenario]="conci.behavior().scenario" />
+      <app-noite slot="fixed" />
       <div class="page lab-concierge__body">
         <app-concierge-presenca class="lab-concierge__presence" [reach]="0.6" [behaviorState]="conci.current()" />
         <div class="lab-concierge__speech" role="status">
@@ -126,7 +126,6 @@ export class LabConciergePage {
   protected readonly stateNames = CONCI_STATES;
   protected readonly conci = inject(ConciergeFacade);
   protected readonly playing = signal<Story | null>(null);
-  protected readonly night = computed(() => isDark(this.conci.behavior().scenario));
   protected readonly motion = computed(() => MOTIONS[this.conci.behavior().motion].label);
 
   protected play(story: Story): void {

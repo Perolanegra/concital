@@ -53,15 +53,17 @@ describe('ConciergePresenca', () => {
     expect(fixture.componentInstance.motion()).toBe(Motion.Comet);
   });
 
-  it('onde a tela não anoitece, a forma clara traz o próprio pedaço de noite', () => {
+  it('onde a tela não anoitece, o cenário vale só em volta dele, com o próprio pedaço de noite', () => {
     const { fixture, el, show } = render();
     show(doubting);
+    expect(el.dataset['scenario']).toBeUndefined();
     expect(el.querySelector('.cc-presenca__ceu')).toBeNull();
-    fixture.componentRef.setInput('ownNight', true);
+    fixture.componentRef.setInput('ownScenario', true);
     fixture.detectChanges();
+    expect(el.dataset['scenario']).toBe(Scenario.Dusk);
     expect(el.querySelector('.cc-presenca__ceu')).not.toBeNull();
     show(listening);
-    expect(el.querySelector('.cc-presenca__forma:not(.cc-presenca__forma--leaving) .cc-presenca__ceu')).toBeNull();
+    expect(el.dataset['scenario']).toBe(Scenario.Day);
   });
 
   it('se move como o movimento pedido', () => {
