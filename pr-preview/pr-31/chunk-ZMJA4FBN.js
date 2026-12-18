@@ -1,0 +1,1 @@
+var n=class extends Error{name="DomainError"};function i(t,r){let e=t.trim();if(!e)throw new n(`${r} \xE9 obrigat\xF3rio`);return e}function o(t){let r=t?.trim();return r||null}export{n as a,i as b,o as c};
