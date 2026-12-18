@@ -62,6 +62,8 @@ app não conhece não muda nada.
 
 **O que cada estado faz com o corpo dele** está numa tabela só, `STATES`: a forma (sol, fogo, universo...) e o movimento
 (deriva, cometa, salto...). Veja em [ConciergePresenca](design-system/components/ConciergePresenca/README.md).
+Essa tabela vai dar lugar a um motor em que quem chama escolhe forma, movimento e cenário: veja o
+[plano do comportamento](plano-comportamento-do-conci.md).
 
 ## Em aberto
 
