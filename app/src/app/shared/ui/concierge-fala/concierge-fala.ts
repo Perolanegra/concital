@@ -199,7 +199,7 @@ export class ConciergeFala {
   private readonly behavior = computed(() => this.behaviorState().behavior);
   /** O miolo do anel de fogo é claro. */
   protected readonly onLight = computed(() => this.behavior().shape === Shape.Sun2d);
-  protected readonly silent = computed(() => !SHAPE_RULES[this.behavior().shape].holdsWords);
+  protected readonly silent = computed(() => !SHAPE_RULES[this.behavior().shape].canHoldText);
 
   private readonly still = inject(REDUCED_MOTION);
   /** Com "reduzir movimento", ele não sai do lugar, então também não encolhe. */

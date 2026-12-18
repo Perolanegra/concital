@@ -15,15 +15,15 @@ interface ShapeRule {
   /** É de luz clara: só aparece num cenário escuro. */
   readonly darkOnly: boolean;
   /** Tem lugar para palavras em cima. */
-  readonly holdsWords: boolean;
+  readonly canHoldText: boolean;
 }
 
 export const SHAPE_RULES: Readonly<Record<Shape, ShapeRule>> = {
-  [Shape.Sun]: { darkOnly: false, holdsWords: true },
-  [Shape.Sun2d]: { darkOnly: false, holdsWords: true },
-  [Shape.Universe]: { darkOnly: true, holdsWords: false },
-  [Shape.Neutrons]: { darkOnly: true, holdsWords: false },
-  [Shape.BlackHole]: { darkOnly: true, holdsWords: false },
-  [Shape.PixelSunConfused]: { darkOnly: true, holdsWords: false },
-  [Shape.PixelSunSad]: { darkOnly: false, holdsWords: false },
+  [Shape.Sun]: { darkOnly: false, canHoldText: true },
+  [Shape.Sun2d]: { darkOnly: false, canHoldText: true },
+  [Shape.Universe]: { darkOnly: true, canHoldText: false },
+  [Shape.Neutrons]: { darkOnly: true, canHoldText: false },
+  [Shape.BlackHole]: { darkOnly: true, canHoldText: false },
+  [Shape.PixelSunConfused]: { darkOnly: true, canHoldText: false },
+  [Shape.PixelSunSad]: { darkOnly: false, canHoldText: false },
 };
