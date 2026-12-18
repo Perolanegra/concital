@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of, switchMap } from 'rxjs';
-import type { ConciergeState } from '../../../concierge/domain/concierge-state';
+import type { BehaviorState } from '../../../concierge/domain/behavior';
+import { Motion } from '../../../concierge/domain/motion';
+import { SHAPE_RULES, Shape } from '../../../concierge/domain/shape';
 import { REDUCED_MOTION } from '../../reduced-motion';
-import type { ConciergeMotion } from '../concierge-movimento/motions/motions';
 import { ConciergePresenca } from '../concierge-presenca/concierge-presenca';
-import { holdsWords } from '../concierge-presenca/state-look';
 import { TextoDigitado } from '../texto-digitado/texto-digitado';
 import { ARRIVAL_MS, type Conversa, conversa } from './conversa';
 
@@ -16,17 +16,17 @@ const QUIET: Conversa = { settled: false, phrase: null };
 
 /**
  * ConciergeFala: a bola do concierge conduz uma operação. A fala é o título da tela, digitada letra a letra; quando
- * muda, a bola fica e só o texto troca. Vazia, ele só está presente. Ele fica parado, a não ser que a tela dê um `movimento`. Com `frases`, ele puxa conversa: a fala encolhe para o
- * canto de cima, à esquerda, e as frases se revezam embaixo dela. Um ícone pode vir acima da fala, como conteúdo. O corpo acompanha o `state`; só o sol e o anel de fogo têm lugar para o texto. Nas outras formas a
+ * muda, a bola fica e só o texto troca. Vazia, ele só está presente. Parado (`Still`), fica do tamanho normal; com outro movimento, encolhe e sai pela tela. Com `frases`, ele puxa conversa: a fala encolhe para o
+ * canto de cima, à esquerda, e as frases se revezam embaixo dela. Um ícone pode vir acima da fala, como conteúdo. O corpo é o do `behaviorState`; só o sol e o anel de fogo têm lugar para o texto. Nas outras formas a
  * fala fica só para o leitor de tela, e quem usa diz na tela o que está acontecendo.
  */
 @Component({
   selector: 'app-concierge-fala',
   imports: [ConciergePresenca, TextoDigitado],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': "form() === 'fire'", '[class.cc-fala--silent]': 'silent()', '[class.cc-fala--away]': 'away()', '[class.cc-fala--back]': 'back()' },
+  host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': 'onLight()', '[class.cc-fala--silent]': 'silent()', '[class.cc-fala--away]': 'away()', '[class.cc-fala--back]': 'back()' },
   template: `
-    <app-concierge-presenca class="cc-fala__body" ownNight [state]="state()" [moves]="movimento()" [reach]="1" />
+    <app-concierge-presenca class="cc-fala__body" ownNight [behaviorState]="behaviorState()" [reach]="1" />
     @if (frases().length) {
       <div class="cc-fala__opening" animate.leave="cc-motion--fade">
         <h1 class="cc-fala__greeting" [class.cc-fala__greeting--settled]="talk().settled" tabindex="-1">
@@ -192,18 +192,18 @@ const QUIET: Conversa = { settled: false, phrase: null };
 })
 export class ConciergeFala {
   readonly fala = input.required<string>();
-  readonly state = input<ConciergeState>('resting');
+  /** Como ele está. Com um movimento, ele encolhe e sai pela tela: não lhe dê uma fala, que não caberia nele. */
+  readonly behaviorState = input.required<BehaviorState>();
   /** O que ele diz para puxar conversa, enquanto a pessoa não começa. */
   readonly frases = input<readonly string[]>([]);
-  /** Com um movimento, ele encolhe e sai pela tela: não lhe dê uma fala, que não caberia nele. `null`: parado, do tamanho normal. */
-  readonly movimento = input<ConciergeMotion | null>(null);
-  private readonly body = viewChild.required(ConciergePresenca);
-  protected readonly form = computed(() => this.body().form());
-  protected readonly silent = computed(() => !holdsWords(this.form()));
+  private readonly behavior = computed(() => this.behaviorState().behavior);
+  /** O miolo do anel de fogo é claro. */
+  protected readonly onLight = computed(() => this.behavior().shape === Shape.Sun2d);
+  protected readonly silent = computed(() => !SHAPE_RULES[this.behavior().shape].holdsWords);
 
   private readonly still = inject(REDUCED_MOTION);
   /** Com "reduzir movimento", ele não sai do lugar, então também não encolhe. */
-  protected readonly away = computed(() => this.movimento() !== null && !this.still);
+  protected readonly away = computed(() => this.behavior().motion !== Motion.Still && !this.still);
   /** Acabou de voltar: cresce com a mágica. Na primeira vez que aparece, não. */
   protected readonly back = linkedSignal<boolean, boolean>({ source: this.away, computation: (away, before) => !away && (before?.source || before?.value || false) });
   protected readonly returning = RETURN_MS;

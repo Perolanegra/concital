@@ -10,11 +10,11 @@ import { CommunityFacade } from '../../community/application/community.facade';
 import type { Match, PublishResult } from '../../community/domain/community.repository';
 import { type ExperienceKind, NewReport, type NewReportProps, REPORT_STEPS, type ReportStep, type Subject as ReportSubject, problemIn } from '../../community/domain/new-report';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
-import type { ConciergeState } from '../../concierge/domain/concierge-state';
+import type { BehaviorState } from '../../concierge/domain/behavior';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
 import type { Suggestion } from '../../shared/ui/campo-sugestao/campo-sugestao';
-import { CROSSES, EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
+import { CONCI, CROSSES, EXPERIENCES, GREETING, MUSINGS, PUBLISH_FAILED, QUESTIONS, REACTIONS, SIMILAR } from './report-form.seed';
 
 type Outcome =
   | { readonly status: 'idle' | 'sending' | 'published' }
@@ -49,12 +49,12 @@ const interlude = (step: ReportStep): Observable<Interlude | null> => {
 };
 
 /** O que o Conci faz em cada ponto da publicação; null é com a pessoa: ele ouve, se ela escreve, ou descansa. */
-const CONCI_DOES: Readonly<Record<Outcome['status'], ConciergeState | null>> = {
+const CONCI_DOES: Readonly<Record<Outcome['status'], BehaviorState | null>> = {
   idle: null,
   failed: null,
-  sending: 'searching',
-  similar: 'doubting',
-  published: 'answering',
+  sending: CONCI.publishing,
+  similar: CONCI.doubting,
+  published: CONCI.replying,
 };
 
 const fromPlace = (p: Place): Suggestion => ({ id: p.id, name: p.name, detail: p.neighborhood });
@@ -195,16 +195,16 @@ export class ReportFormFacade {
     return optional[this.step()]?.trim() === '' ? 'Pular' : 'Avançar';
   });
 
-  readonly conciState = this.conci.state;
+  readonly conciNow = this.conci.current;
   private readonly conciSteps = toObservable(
-    computed((): ConciergeState => {
+    computed((): BehaviorState => {
       const { status } = this.outcome();
       const doing = status === 'similar' && !this.similar() ? null : CONCI_DOES[status];
       if (doing) return doing;
       const now = this.interlude();
-      if (now) return CROSSES[now.step] ? 'resting' : 'answering';
+      if (now) return CROSSES[now.step] ? (this.crossing() ? CONCI.infinity : CONCI.resting) : CONCI.replying;
       // Antes de cruzar a tela ele já é o sol: trocar de forma na hora apagaria a estrela.
-      return this.writing() && !CROSSES[this.step()] ? 'listening' : 'resting';
+      return this.writing() && !CROSSES[this.step()] ? CONCI.listening : CONCI.resting;
     }),
   );
 

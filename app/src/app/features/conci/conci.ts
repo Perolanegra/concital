@@ -25,7 +25,7 @@ import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-
     <ion-modal class="conci__sheet" aria-label="Conci" [isOpen]="open()" [initialBreakpoint]="1" [breakpoints]="[0, 1]" [handle]="true" (didDismiss)="open.set(false)">
       <ng-template>
         <div class="conci__body">
-          <app-concierge-presenca class="conci__ball" ownNight [state]="conci.state()" />
+          <app-concierge-presenca class="conci__ball" ownNight [behaviorState]="conci.current()" />
           <h2 class="conci__name">Oi, eu sou o Conci</h2>
           <p class="conci__line">{{ guide().line }}</p>
           <div class="conci__actions">
@@ -48,7 +48,7 @@ export class Conci {
   protected readonly conci = inject(ConciergeFacade);
   protected readonly guide = inject(GuideFacade).guideFor(this.screen, this.id);
   protected readonly open = signal(false);
-  private readonly steps = toObservable(computed(() => this.guide().state));
+  private readonly steps = toObservable(computed(() => this.guide().behavior));
 
   protected call(): void {
     this.conci.follow(this.steps);

@@ -6,6 +6,7 @@ import { CatalogFacade, type CatalogState } from '../../catalog/application/cata
 import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import { provideConcierge } from '../../concierge/concierge.providers';
+import { BEHAVIORS } from '../../concierge/domain/behaviors.seed';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { ConciergePage } from './concierge-page';
@@ -53,8 +54,8 @@ describe('ConciergePage', () => {
 
   it('ao voltar para a tela, o estado volta a ser o dela', () => {
     const { fixture, conci } = render();
-    conci.next('answering');
-    expect(conci.state()).toBe('answering');
+    conci.change(BEHAVIORS.calmDrift);
+    expect(conci.state()).toBe('resting');
     fixture.componentInstance.ionViewWillEnter();
     expect(conci.state()).toBe('searching');
   });

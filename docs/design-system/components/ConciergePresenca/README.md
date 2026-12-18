@@ -1,42 +1,44 @@
 # ConciergePresenca
 
-O corpo do concierge, que muda com o que ele está fazendo. Para ver vivo: `/lab/concierge` no app.
+O corpo do concierge, desenhado como o comportamento pede: a forma, o movimento e o cenário. Para ver vivo:
+`/lab/concierge` no app.
 
-| Estado | Formas | Movimento | Tela |
-| --- | --- | --- | --- |
-| Em repouso | o sol | deriva | dia |
-| Ouvindo | anel de fogo | mola | dia |
-| Entendendo | universo | espiral | noite (82%) |
-| Procurando | nêutrons ou universo | cometa | noite (90%) |
-| Decidindo | buraco negro ou nêutrons | salto | noite (96%) |
-| Respondendo | anel de fogo ou o sol | saltitar ou estrela cadente | amanhece |
-| Em dúvida | solzinho confuso | rolar | noite (82%) |
-| Discordando | buraco negro | balança a cabeça, depois teleporte | noite (90%) |
-| Não encontrei nada | solzinho triste | folha | noite (82%) |
+**Quem escolhe é quem chama.** A tela pede um `BehaviorState` ao motor (`ConciergeFacade.change` ou `follow`), com o estado
+e o comportamento inteiro, e o corpo mostra exatamente isso. Não há tabela que combine estado com forma, nem sorteio: o
+que se pede é o que aparece. O motor, os nomes e as regras estão no
+[plano do comportamento](../../../plano-comportamento-do-conci.md).
 
-**Para trocar** a forma ou o movimento de um estado, mude a linha dele na tabela `STATES` (`state-look.ts`). O que cada
-movimento faz está em [ConciergeMovimento](../ConciergeMovimento/README.md).
+| Forma (`Shape`) | O que é | Cenário |
+| --- | --- | --- |
+| `Sun` | o sol | qualquer |
+| `Sun2d` | anel de fogo | qualquer |
+| `Universe` | universo | só escuro |
+| `Neutrons` | nêutrons | só escuro |
+| `BlackHole` | buraco negro | só escuro |
+| `PixelSunConfused` | solzinho confuso | só escuro |
+| `PixelSunSad` | solzinho triste | qualquer |
 
-**Quem muda o estado é o raciocínio,** nunca um relógio. A única coisa que o tempo faz é trocar a forma e o
-movimento, quando o mesmo estado passa de 12 s.
+**Para acrescentar uma forma,** crie o componente em `formas/` e dê a ela uma linha em `SHAPES` (`shapes.ts`) e outra em
+`SHAPE_RULES` (`concierge/domain/shape.ts`); sem as duas, não compila. Os movimentos estão em
+[ConciergeMovimento](../ConciergeMovimento/README.md).
 
-**Nunca igual:** com mais de uma forma, ou mais de um movimento, o estado sorteia, sem repetir o último que usou.
+**Reaproveitar:** o comportamento que mais de uma tela usa mora em `concierge/domain/behaviors.seed.ts`, com nome e
+descrição. Importe de lá em vez de montar outro igual.
 
-**A tela pode decidir o movimento** (`moves`): um deles, ou `null` para ele ficar parado, como quando há palavras em cima
-dele. Sem isso, vale o do estado.
+**O movimento `Still`** deixa ele parado, como quando há palavras em cima dele.
 
 **O sol é a passagem:** a forma se recolhe até uma faísca do sol, e a próxima nasce dela. O brilho em volta (`bola-halo`)
 cresce com a intensidade do raciocínio e chega ao máximo em "decidindo".
 
-**A noite** (`noite`) cobre o fundo, atrás do conteúdo. Ou é dia, ou é pelo menos 82%: no meio do caminho nenhum texto teria
-contraste. De noite, os textos usam `on-ink` e `on-ink-muted`.
+**A noite** (`noite`) cobre o fundo, atrás do conteúdo, conforme o cenário: `Day` nada, `Dusk` 82%, `Night` 96%. No meio do
+caminho nenhum texto teria contraste. No escuro, os textos usam `on-ink` e `on-ink-muted`.
 
 **Onde a tela não anoitece,** use `ownNight`: as formas de luz clara (universo, nêutrons, buraco negro e solzinho confuso)
 trazem um pedaço de noite, com a borda esfumada, que passa 14% da bola para cada lado. Deixe essa folga até o texto.
 
 **O desenho não fala:** ele é `aria-hidden`. A tela escreve o que está acontecendo, num elemento com `role="status"`.
 
-**Reduzir movimento:** as formas e o corpo ficam parados, a troca é na hora e o estado não troca de forma sozinho.
+**Reduzir movimento:** as formas e o corpo ficam parados, e a troca é na hora.
 
 **Origem:** quatro formas foram adaptadas de elementos da uiverse.io, com o crédito em cada componente: anel de fogo
 (YarikZhukovDesigner), universo (BlackisPlay), nêutrons (r0n-dev) e buraco negro (necatimertmetin). No app elas animam só

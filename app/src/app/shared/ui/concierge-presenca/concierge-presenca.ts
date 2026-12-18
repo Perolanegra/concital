@@ -1,69 +1,31 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { EMPTY, Subject, interval, map, merge, startWith, switchMap } from 'rxjs';
-import type { ConciergeState } from '../../../concierge/domain/concierge-state';
-import { REDUCED_MOTION } from '../../reduced-motion';
-import { BolaFundo } from '../bola-fundo/bola-fundo';
+import { NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
+import type { BehaviorState } from '../../../concierge/domain/behavior';
+import { ConciState, REASONING } from '../../../concierge/domain/conci-state';
+import { SHAPE_RULES } from '../../../concierge/domain/shape';
 import { ConciergeMovimento } from '../concierge-movimento/concierge-movimento';
-import type { ConciergeMotion } from '../concierge-movimento/motions/motions';
-import { FormaBuraco } from './formas/forma-buraco';
-import { FormaFogo } from './formas/forma-fogo';
-import { FormaNeutrons } from './formas/forma-neutrons';
-import { FormaSolzinho } from './formas/forma-solzinho';
-import { FormaUniverso } from './formas/forma-universo';
-import { Picker } from './picker';
-import { type ConciergeForm, STATES, needsNight } from './state-look';
-
-interface Look {
-  readonly form: ConciergeForm;
-  readonly motion: ConciergeMotion;
-}
-
-/** Se o estado demora, outra forma dele assume. É uma volta inteira dos nêutrons, a mais longa. */
-const SWAP_MS = 12_000;
+import { SHAPES } from './shapes';
 
 /**
- * ConciergePresenca (design system): o corpo do concierge, que muda com o que ele está fazendo. A cada troca, a forma se
- * recolhe até uma faísca do sol e a próxima nasce dela. Cada estado também tem o seu jeito de se mover. É só o desenho: quem diz em palavras o que acontece é a tela.
- * O tamanho vem de fora, em `--bola`.
+ * ConciergePresenca (design system): o corpo do concierge, desenhado como o comportamento pede: a forma, pela tabela
+ * `SHAPES`, e o movimento. A cada troca de forma, ela se recolhe até uma faísca do sol e a próxima nasce dela. É só o
+ * desenho: quem diz em palavras o que acontece é a tela. O tamanho vem de fora, em `--bola`.
  */
 @Component({
   selector: 'app-concierge-presenca',
-  imports: [BolaFundo, ConciergeMovimento, FormaBuraco, FormaFogo, FormaNeutrons, FormaSolzinho, FormaUniverso],
+  imports: [ConciergeMovimento, NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'cc-presenca', 'aria-hidden': 'true', '[class.cc-presenca--disagreeing]': "state() === 'disagreeing'", '[style.--intensity]': 'intensity()' },
+  host: { class: 'cc-presenca', 'aria-hidden': 'true', '[class.cc-presenca--disagreeing]': 'disagreeing()', '[style.--intensity]': 'intensity()' },
   template: `
     <app-concierge-movimento [motion]="motion()" [reach]="reach()">
       <span class="cc-presenca__aura"></span>
-      @for (shown of [form()]; track shown) {
+      @for (shown of [shape()]; track shown) {
         <span class="cc-presenca__faisca"></span>
         <span class="cc-presenca__forma" animate.enter="cc-presenca__forma--entering" animate.leave="cc-presenca__forma--leaving">
           @if (hasSky()) {
             <span class="cc-presenca__ceu"></span>
           }
-          @switch (shown) {
-            @case ('sun') {
-              <app-bola-fundo />
-            }
-            @case ('fire') {
-              <app-forma-fogo />
-            }
-            @case ('universe') {
-              <app-forma-universo />
-            }
-            @case ('neutrons') {
-              <app-forma-neutrons />
-            }
-            @case ('black-hole') {
-              <app-forma-buraco />
-            }
-            @case ('confused') {
-              <app-forma-solzinho mood="confused" />
-            }
-            @case ('sad') {
-              <app-forma-solzinho mood="sad" />
-            }
-          }
+          <ng-container *ngComponentOutlet="shapes[shown].component; inputs: shapes[shown].inputs" />
         </span>
       }
     </app-concierge-movimento>
@@ -71,45 +33,16 @@ const SWAP_MS = 12_000;
   styleUrl: './concierge-presenca.scss',
 })
 export class ConciergePresenca {
-  readonly state = input<ConciergeState>('resting');
+  readonly behaviorState = input.required<BehaviorState>();
   /** A tela não anoitece: a forma que precisa do escuro traz um pedaço de noite com ela. */
   readonly ownNight = input(false, { transform: booleanAttribute });
-
-  /** O movimento, se é a tela quem decide: um deles, ou `null` para ficar parado. Sem isto, é o do estado. */
-  readonly moves = input<ConciergeMotion | null>();
   /** Até onde ele se move, de 0 a 1. O normal cabe na folga que já existe em volta da bola. */
   readonly reach = input(0.09);
 
-  private readonly still = inject(REDUCED_MOTION);
-  private readonly forms = new Picker<ConciergeForm>();
-  private readonly motions = new Picker<ConciergeMotion>();
-  private readonly again = new Subject<void>();
-
-  protected readonly intensity = computed(() => STATES[this.state()].intensity);
-
-  /** A forma e o movimento de agora: sorteados ao entrar no estado, e de novo se ele demora ou se a tela pede outros. */
-  private readonly look = toSignal(
-    toObservable(this.state).pipe(
-      switchMap((state) =>
-        merge(this.again, this.still ? EMPTY : interval(SWAP_MS)).pipe(
-          startWith(null),
-          map((): Look => ({ form: this.forms.pick(state, STATES[state].forms), motion: this.motions.pick(state, STATES[state].motions) })),
-        ),
-      ),
-    ),
-    { initialValue: { form: 'sun', motion: 'drift' } satisfies Look },
-  );
-  readonly form = computed(() => this.look().form);
-  /** `null` quando ele fica parado. */
-  readonly motion = computed((): ConciergeMotion | null => {
-    const asked = this.moves();
-    return asked === undefined ? this.look().motion : asked;
-  });
-
-  protected readonly hasSky = computed(() => this.ownNight() && needsNight(this.form()));
-
-  /** Outra forma e outro movimento do mesmo estado, se houver. */
-  swap(): void {
-    this.again.next();
-  }
+  protected readonly shapes = SHAPES;
+  readonly shape = computed(() => this.behaviorState().behavior.shape);
+  readonly motion = computed(() => this.behaviorState().behavior.motion);
+  protected readonly intensity = computed(() => REASONING[this.behaviorState().state]);
+  protected readonly disagreeing = computed(() => this.behaviorState().state === ConciState.Disagreeing);
+  protected readonly hasSky = computed(() => this.ownNight() && SHAPE_RULES[this.shape()].darkOnly);
 }

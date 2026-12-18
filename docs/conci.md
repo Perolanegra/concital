@@ -57,13 +57,13 @@ contrato com a API, que vai mandar uma a cada passo do raciocínio:
 | `disagreeing` | discordando | espera o raciocínio |
 | `empty` | sem achar nada | a busca sem resultado, ou o catálogo que não veio |
 
-Uma tela diz o estado dela com `next(estado)` ou `follow(fluxo)`, ao entrar. Vale quem falou por último, e uma chave que o
-app não conhece não muda nada.
-
-**O que cada estado faz com o corpo dele** está numa tabela só, `STATES`: a forma (sol, fogo, universo...) e o movimento
-(deriva, cometa, salto...). Veja em [ConciergePresenca](design-system/components/ConciergePresenca/README.md).
-Essa tabela vai dar lugar a um motor em que quem chama escolhe forma, movimento e cenário: veja o
-[plano do comportamento](plano-comportamento-do-conci.md).
+Uma tela pede, ao entrar, o estado e o comportamento inteiro dele: a forma (sol, fogo, universo...), o movimento (deriva,
+cometa, salto...) e o cenário (dia, entardecer, noite). Usa `change(behaviorState)` ou `follow(fluxo)`, e vale quem falou
+por último. Nada é combinado de antemão: o que se pede é o que aparece. O que mais de uma tela usa mora em
+`domain/behaviors.seed.ts`, com nome e descrição. Quando a API mandar os passos, ela manda só a chave do estado, e o app
+escolhe o comportamento; uma chave que o app não conhece não muda nada. Veja o
+[plano do comportamento](plano-comportamento-do-conci.md) e
+[ConciergePresenca](design-system/components/ConciergePresenca/README.md).
 
 ## Em aberto
 

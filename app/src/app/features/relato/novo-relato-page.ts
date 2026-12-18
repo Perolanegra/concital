@@ -30,7 +30,7 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
     <ion-content>
       @if (form.published()) {
         <div class="novo-relato-page__done" role="status">
-          <app-concierge-fala fala="Relato publicado" [state]="form.conciState()">
+          <app-concierge-fala fala="Relato publicado" [behaviorState]="form.conciNow()">
             <svg class="novo-relato-page__check cc-motion cc-motion--reveal" style="--motion-order: 3" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </app-concierge-fala>
         </div>
@@ -49,7 +49,7 @@ const BELOW: Readonly<Partial<Record<ReportStep, boolean>>> = { experience: true
           </div>
 
           <div class="novo-relato-page__stage" [class.novo-relato-page__stage--reacting]="form.started() && !form.asking() && !form.crossing()">
-            <app-concierge-fala class="novo-relato-page__ball" [fala]="form.speech()" [frases]="form.musings()" [state]="form.conciState()" [movimento]="form.crossing() ? 'crossing' : null" />
+            <app-concierge-fala class="novo-relato-page__ball" [fala]="form.speech()" [frases]="form.musings()" [behaviorState]="form.conciNow()" />
             @if (!form.started()) {
               <div class="novo-relato-page__start" animate.leave="cc-motion--vanish">
                 <button app-convite type="button" texto="Deixa eu contar" [espera]="form.resumed() ? 400 : 1600" (click)="form.start()"></button>

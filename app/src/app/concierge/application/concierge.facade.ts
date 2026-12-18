@@ -1,19 +1,21 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { type Observable, Subject, catchError, filter, of, switchMap } from 'rxjs';
-import { type ConciergeState, isConciergeState } from '../domain/concierge-state';
+import { type Observable, Subject, catchError, of, switchMap } from 'rxjs';
+import type { BehaviorState } from '../domain/behavior';
+import { BEHAVIORS } from '../domain/behaviors.seed';
 
-const RESTING: ConciergeState = 'resting';
+const RESTING = BEHAVIORS.calmDrift;
 
 /**
- * O estado do Conci, num lugar só: ele é um, em qualquer tela. As telas leem `state` e dizem o que vem depois, com `next`
- * (um passo) ou `follow` (um fluxo de passos, como o do raciocínio que vem da API). Vale sempre quem falou por último.
+ * O motor do Conci, num lugar só: ele é um, em qualquer tela. Quem chama diz o estado e o comportamento inteiro (forma,
+ * movimento e cenário), com `change` (um passo) ou `follow` (um fluxo de passos). Vale sempre quem falou por último.
  */
 @Injectable()
 export class ConciergeFacade {
-  private readonly sources = new Subject<Observable<string>>();
+  private readonly sources = new Subject<Observable<BehaviorState>>();
 
-  readonly state = toSignal(
+  /** O que está valendo agora. */
+  readonly current = toSignal(
     this.sources.pipe(
       switchMap((steps) =>
         steps.pipe(
@@ -23,18 +25,18 @@ export class ConciergeFacade {
           }),
         ),
       ),
-      // Um passo desconhecido não muda nada: ele segue no que estava fazendo.
-      filter(isConciergeState),
     ),
     { initialValue: RESTING },
   );
+  readonly state = computed(() => this.current().state);
+  readonly behavior = computed(() => this.current().behavior);
 
-  next(state: ConciergeState): void {
-    this.sources.next(of(state));
+  change(next: BehaviorState): void {
+    this.sources.next(of(next));
   }
 
   /** Acompanha os passos até o fluxo acabar ou alguém pedir outra coisa; o último passo fica. */
-  follow(steps: Observable<string>): void {
+  follow(steps: Observable<BehaviorState>): void {
     this.sources.next(steps);
   }
 }

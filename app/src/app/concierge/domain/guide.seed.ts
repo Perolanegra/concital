@@ -1,4 +1,9 @@
-import type { ConciergeState } from './concierge-state';
+import { BehaviorState } from './behavior';
+import { BEHAVIORS } from './behaviors.seed';
+import { ConciState } from './conci-state';
+import { Motion } from './motion';
+import { Scenario } from './scenario';
+import { Shape } from './shape';
 
 /**
  * O que o Conci sabe dizer, só em dados: para mudar uma frase ou um caminho, é aqui. O que vai entre chaves é um fato do
@@ -25,33 +30,36 @@ export const GUIDE_ACTIONS = {
 } as const satisfies Record<string, ActionSeed>;
 
 export interface GuideSeed {
-  /** O que ele está fazendo enquanto diz isto. */
-  readonly state: ConciergeState;
+  /** O que ele está fazendo enquanto diz isto, e como aparece. */
+  readonly behavior: BehaviorState;
   readonly sentences: readonly string[];
   readonly actions: readonly (keyof typeof GUIDE_ACTIONS)[];
 }
 
+/** Respondendo: o anel de fogo aos pulinhos, de dia. Só o painel do Conci o usa. */
+const ANSWERING = BehaviorState.create({ state: ConciState.Answering, behavior: { shape: Shape.Sun2d, motion: Motion.Hop, scenario: Scenario.Day } });
+
 export const GUIDES = {
-  waiting: { state: 'searching', sentences: ['Só um instante, estou abrindo o catálogo.'], actions: [] },
-  offline: { state: 'empty', sentences: ['{problem}'], actions: [] },
+  waiting: { behavior: BEHAVIORS.cometSearch, sentences: ['Só um instante, estou abrindo o catálogo.'], actions: [] },
+  offline: { behavior: BEHAVIORS.fallingLeaf, sentences: ['{problem}'], actions: [] },
 
-  dish: { state: 'answering', sentences: ['{dish}, no {place}.', 'Tenho {reports} de quem provou.', 'Antes de ir: {goodToKnow}.'], actions: ['openPlace', 'tellDish', 'search'] },
-  dishUntold: { state: 'answering', sentences: ['{dish}, no {place}.', 'Ninguém contou como foi ainda.', 'Antes de ir: {goodToKnow}.'], actions: ['openPlace', 'tellDish', 'search'] },
-  dishMissing: { state: 'empty', sentences: ['Não achei esse prato no catálogo.'], actions: ['search', 'today'] },
+  dish: { behavior: ANSWERING, sentences: ['{dish}, no {place}.', 'Tenho {reports} de quem provou.', 'Antes de ir: {goodToKnow}.'], actions: ['openPlace', 'tellDish', 'search'] },
+  dishUntold: { behavior: ANSWERING, sentences: ['{dish}, no {place}.', 'Ninguém contou como foi ainda.', 'Antes de ir: {goodToKnow}.'], actions: ['openPlace', 'tellDish', 'search'] },
+  dishMissing: { behavior: BEHAVIORS.fallingLeaf, sentences: ['Não achei esse prato no catálogo.'], actions: ['search', 'today'] },
 
-  place: { state: 'answering', sentences: ['Do {place}, conheço {dishes}.'], actions: ['tellPlace', 'search'] },
-  placeSignature: { state: 'answering', sentences: ['No {place}, o carro-chefe é {dish}.'], actions: ['openDish', 'tellPlace', 'search'] },
-  placeMissing: { state: 'empty', sentences: ['Não achei esse lugar no catálogo.'], actions: ['search', 'today'] },
+  place: { behavior: ANSWERING, sentences: ['Do {place}, conheço {dishes}.'], actions: ['tellPlace', 'search'] },
+  placeSignature: { behavior: ANSWERING, sentences: ['No {place}, o carro-chefe é {dish}.'], actions: ['openDish', 'tellPlace', 'search'] },
+  placeMissing: { behavior: BEHAVIORS.fallingLeaf, sentences: ['Não achei esse lugar no catálogo.'], actions: ['search', 'today'] },
 
-  list: { state: 'answering', sentences: ['{list}: {chosen} a dedo.'], actions: ['explore', 'search'] },
-  listMissing: { state: 'empty', sentences: ['Não achei essa lista.'], actions: ['explore', 'search'] },
+  list: { behavior: ANSWERING, sentences: ['{list}: {chosen} a dedo.'], actions: ['explore', 'search'] },
+  listMissing: { behavior: BEHAVIORS.fallingLeaf, sentences: ['Não achei essa lista.'], actions: ['explore', 'search'] },
 
-  explore: { state: 'answering', sentences: ['Aqui está tudo o que conheço: {dishes} em {places}.'], actions: ['today', 'search'] },
-  saved: { state: 'answering', sentences: ['Aqui vão ficar os pratos que você guardar para depois.'], actions: ['today', 'explore'] },
-  profile: { state: 'answering', sentences: ['Quanto mais eu souber do seu gosto, melhor eu indico.'], actions: ['today'] },
-  profileGuest: { state: 'answering', sentences: ['Quanto mais eu souber do seu gosto, melhor eu indico.'], actions: ['login', 'today'] },
+  explore: { behavior: ANSWERING, sentences: ['Aqui está tudo o que conheço: {dishes} em {places}.'], actions: ['today', 'search'] },
+  saved: { behavior: ANSWERING, sentences: ['Aqui vão ficar os pratos que você guardar para depois.'], actions: ['today', 'explore'] },
+  profile: { behavior: ANSWERING, sentences: ['Quanto mais eu souber do seu gosto, melhor eu indico.'], actions: ['today'] },
+  profileGuest: { behavior: ANSWERING, sentences: ['Quanto mais eu souber do seu gosto, melhor eu indico.'], actions: ['login', 'today'] },
   login: {
-    state: 'answering',
+    behavior: ANSWERING,
     sentences: ['Com uma conta, você conta como foi e dá estrela aos relatos.', 'Para procurar, não precisa.'],
     actions: ['search', 'today'],
   },
