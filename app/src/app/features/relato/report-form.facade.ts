@@ -2,7 +2,7 @@ import { Injectable, computed, inject, linkedSignal, signal } from '@angular/cor
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
-import { type Observable, Subject, catchError, concatMap, exhaustMap, map, of, startWith, switchMap, tap, timer } from 'rxjs';
+import { type Observable, Subject, catchError, concatMap, exhaustMap, filter, map, of, startWith, switchMap, take, tap, timer } from 'rxjs';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import type { Dish } from '../../catalog/domain/dish';
 import type { Place } from '../../catalog/domain/place';
@@ -10,7 +10,9 @@ import { CommunityFacade } from '../../community/application/community.facade';
 import type { Match, PublishResult } from '../../community/domain/community.repository';
 import { type ExperienceKind, NewReport, type NewReportProps, REPORT_STEPS, type ReportStep, type Subject as ReportSubject, problemIn } from '../../community/domain/new-report';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import { screenOwner } from '../../concierge/application/screen-owner';
 import type { BehaviorState } from '../../concierge/domain/behavior';
+import { ConciOwner } from '../../concierge/domain/owner';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { matchesWords } from '../../shared/plain-text';
 import type { Suggestion } from '../../shared/ui/campo-sugestao/campo-sugestao';
@@ -26,8 +28,6 @@ const IDLE: Outcome = { status: 'idle' };
 const PUBLISHED_MS = 1800;
 /** Quanto ele reage a uma resposta antes da próxima pergunta: o tempo de digitar e de ler. */
 export const REACTION_MS = 1600;
-/** Quanto ele leva para desenhar o infinito, voltar ao meio e girar ali (`Crossing`), até a hora de crescer. */
-export const CROSSING_MS = 1750;
 
 /** Entre a resposta e a próxima pergunta, ele cruza a tela ou fala. */
 interface Interlude {
@@ -35,13 +35,15 @@ interface Interlude {
   readonly doing: 'crossing' | 'speaking';
 }
 
-const interlude = (step: ReportStep): Observable<Interlude | null> => {
+/** Onde a resposta cruza a tela, ele só fala depois de o infinito soltar a trava (`crossed`). */
+const interlude = (step: ReportStep, crossed: Observable<unknown>): Observable<Interlude | null> => {
   const speaking = timer(REACTION_MS).pipe(
     map(() => null),
     startWith<Interlude | null>({ step, doing: 'speaking' }),
   );
   return CROSSES[step]
-    ? timer(CROSSING_MS).pipe(
+    ? crossed.pipe(
+        take(1),
         switchMap(() => speaking),
         startWith<Interlude | null>({ step, doing: 'crossing' }),
       )
@@ -80,6 +82,7 @@ export class ReportFormFacade {
   private readonly catalog = inject(CatalogFacade);
   private readonly community = inject(CommunityFacade);
   private readonly conci = inject(ConciergeFacade);
+  private readonly owner = screenOwner(ConciOwner.Report);
   private readonly nav = inject(NavController);
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
   private readonly identity = inject(IdentityFacade);
@@ -117,7 +120,8 @@ export class ReportFormFacade {
 
   private readonly answersGiven = new Subject<ReportStep>();
   /** O que ele faz ao receber uma resposta; null quando já é hora da pergunta. */
-  private readonly interlude = toSignal(this.answersGiven.pipe(switchMap(interlude)), { initialValue: null });
+  private readonly crossed = this.conci.released.pipe(filter((ended) => ended === CONCI.infinity));
+  private readonly interlude = toSignal(this.answersGiven.pipe(switchMap((step) => interlude(step, this.crossed))), { initialValue: null });
   readonly crossing = computed(() => this.started() && this.interlude()?.doing === 'crossing');
   private readonly reaction = computed(() => {
     const now = this.interlude();
@@ -196,6 +200,10 @@ export class ReportFormFacade {
   });
 
   readonly conciNow = this.conci.current;
+  /** O corpo terminou o movimento: o motor solta a trava, se houver. */
+  motionEnded(ended: BehaviorState): void {
+    this.conci.motionEnded(ended);
+  }
   private readonly conciSteps = toObservable(
     computed((): BehaviorState => {
       const { status } = this.outcome();
@@ -210,7 +218,7 @@ export class ReportFormFacade {
 
   /** A tela está na frente: o Conci passa a acompanhar o relato. */
   enter(): void {
-    this.conci.follow(this.conciSteps);
+    this.conci.follow(this.conciSteps, this.owner);
   }
 
   start(): void {

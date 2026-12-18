@@ -1,6 +1,7 @@
 import type { ExperienceKind, ReportStep } from '../../community/domain/new-report';
 import { BehaviorState } from '../../concierge/domain/behavior';
 import { ConciState } from '../../concierge/domain/conci-state';
+import { LockUntil } from '../../concierge/domain/lock';
 import { Motion } from '../../concierge/domain/motion';
 import { Scenario } from '../../concierge/domain/scenario';
 import { Shape } from '../../concierge/domain/shape';
@@ -15,8 +16,15 @@ export const CONCI = {
   replying: still(ConciState.Answering, Shape.Sun2d),
   publishing: still(ConciState.Searching, Shape.Neutrons, Scenario.Night),
   doubting: still(ConciState.Doubting, Shape.PixelSunConfused, Scenario.Dusk),
-  /** Depois da primeira resposta, ele desenha o infinito com a própria luz e volta. É o sol do começo ao fim. */
-  infinity: BehaviorState.create({ state: ConciState.Resting, behavior: { shape: Shape.Sun, motion: Motion.Infinity, scenario: Scenario.Day } }),
+  /**
+   * Depois da primeira resposta, ele desenha o infinito com a própria luz e volta. É o sol do começo ao fim, e nada o
+   * interrompe até o desenho acabar.
+   */
+  infinity: BehaviorState.create({
+    state: ConciState.Resting,
+    behavior: { shape: Shape.Sun, motion: Motion.Infinity, scenario: Scenario.Day },
+    lock: { until: LockUntil.MotionEnd },
+  }),
 } as const satisfies Record<string, BehaviorState>;
 
 /** O que o Conci pergunta em cada passo do relato. */

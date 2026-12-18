@@ -1,6 +1,6 @@
 import type { Glow } from './glow';
 import { type Frame, Still } from './motion';
-import { Motion } from '../../../../concierge/domain/motion';
+import { FINITE_SECONDS, Motion, endsByItself } from '../../../../concierge/domain/motion';
 import { MOTIONS } from './motions';
 
 const DT = 1 / 60;
@@ -70,6 +70,18 @@ describe('MOTIONS', () => {
     const jumps = frames.filter((frame, i) => i > 0 && Math.abs(frame.at.x - (frames[i - 1]?.at.x ?? 0)) > 30);
     expect(jumps.length).toBeGreaterThan(0);
     expect(jumps.every((frame) => frame.scale.y < 0.01)).toBe(true);
+  });
+
+  it('só os movimentos finitos terminam o desenho, no tempo que o domínio conta', () => {
+    for (const name of Object.values(Motion)) {
+      const motion = MOTIONS[name].create(seeded());
+      const seconds = endsByItself(name) ? FINITE_SECONDS[name] : 20;
+      const frames = Math.floor(seconds / DT) - 2;
+      for (let i = 0; i < frames; i++) motion.advance(DT);
+      expect(motion.finished).toBe(false);
+      motion.advance(4 * DT);
+      expect(motion.finished).toBe(endsByItself(name));
+    }
   });
 
   it('parado, volta ao meio e termina', () => {

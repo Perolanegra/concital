@@ -163,7 +163,7 @@ A `ConciergeFacade` continua sendo uma só, para o app inteiro:
 
 | Chamada | Faz |
 |---|---|
-| `change(behaviorState, owner)` | pede a troca do Conci (o `owner` entra no PR 3) |
+| `change(behaviorState, owner)` | pede a troca do Conci |
 | `follow(fluxo, owner)` | acompanha uma sequência de BehaviorStates, como o raciocínio vindo da API |
 | `current` | o BehaviorState que está valendo, em signal |
 | `state`, `behavior`, `scenario` | partes do atual, em signals, para as telas e o corpo lerem |
@@ -225,8 +225,16 @@ Enquanto há trava, os pedidos esperam numa fila:
 
 ### O relato com a trava
 
-O infinito vira um BehaviorState travado até o desenho acabar (`Infinity` com `motion-end`). A pergunta seguinte é pedida
-logo em seguida e espera na fila. Os tempos fixos `CROSSING_MS` e `REACTION_MS` saem.
+O infinito vira um BehaviorState travado até o desenho acabar (`Infinity` com `motion-end`). O motor avisa quando ele solta
+(`released`), e só então o relato reage e passa à pergunta seguinte. O tempo fixo `CROSSING_MS` saiu.
+
+**Como ficou no PR 3:**
+- `REACTION_MS` ficou: é o tempo de a pessoa ler a reação, não de uma animação.
+- O texto da pergunta é do relato, não do motor: ele espera o `released` do infinito em vez de entrar na fila.
+- O relato não estreita a validade pela pergunta: ele pede por um fluxo só, com um dono só, e o pedido novo dele já
+  substitui o antigo na fila. O dono de cada tela vale enquanto a tela vive (`screenOwner`).
+- O corpo avisa o fim do movimento pelo `(ended)`, e a tela o liga ao `motionEnded` do motor. O limite de segurança é o
+  dobro de `FINITE_SECONDS`; a trava por um fluxo não tem limite.
 
 ## 7. O cenário
 

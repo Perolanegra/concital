@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { IonContent } from '@ionic/angular/ion-content';
 import { type Observable, concat, concatMap, from, ignoreElements, of, timer } from 'rxjs';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import { screenOwner } from '../../concierge/application/screen-owner';
 import { BehaviorState } from '../../concierge/domain/behavior';
 import { BEHAVIORS } from '../../concierge/domain/behaviors.seed';
 import { CONCI_STATES, ConciState } from '../../concierge/domain/conci-state';
 import { Motion } from '../../concierge/domain/motion';
+import { ConciOwner } from '../../concierge/domain/owner';
 import { Scenario } from '../../concierge/domain/scenario';
 import { Shape } from '../../concierge/domain/shape';
 import { MOTIONS } from '../../shared/ui/concierge-movimento/motions/motions';
@@ -91,7 +93,7 @@ const reasoning = (story: Story): Observable<BehaviorState> =>
     <ion-content fixedSlotPlacement="before">
       <app-noite slot="fixed" />
       <div class="page lab-concierge__body">
-        <app-concierge-presenca class="lab-concierge__presence" [reach]="0.6" [behaviorState]="conci.current()" />
+        <app-concierge-presenca class="lab-concierge__presence" [reach]="0.6" [behaviorState]="conci.current()" (ended)="conci.motionEnded($event)" />
         <div class="lab-concierge__speech" role="status">
           <h1 class="lab-concierge__state">{{ labels[conci.state()] }}</h1>
           <p class="lab-concierge__line">{{ lines[conci.state()] }}</p>
@@ -125,12 +127,13 @@ export class LabConciergePage {
   protected readonly stories = STORIES;
   protected readonly stateNames = CONCI_STATES;
   protected readonly conci = inject(ConciergeFacade);
+  private readonly owner = screenOwner(ConciOwner.Lab);
   protected readonly playing = signal<Story | null>(null);
   protected readonly motion = computed(() => MOTIONS[this.conci.behavior().motion].label);
 
   protected play(story: Story): void {
     this.playing.set(story);
-    this.conci.follow(reasoning(story));
+    this.conci.follow(reasoning(story), this.owner);
   }
 
   /** O primeiro exemplo do estado; se ele já está nesse estado, o próximo exemplo. */
@@ -138,6 +141,6 @@ export class LabConciergePage {
     this.playing.set(null);
     const samples = SAMPLES[state];
     const at = this.conci.state() === state ? samples.indexOf(this.conci.current()) + 1 : 0;
-    this.conci.change(samples[at % samples.length] ?? samples[0]);
+    this.conci.change(samples[at % samples.length] ?? samples[0], this.owner);
   }
 }

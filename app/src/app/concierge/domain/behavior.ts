@@ -1,5 +1,6 @@
 import type { ConciState } from './conci-state';
-import type { Motion } from './motion';
+import type { FlowLock, Lock } from './lock';
+import { type FiniteMotion, type Motion, endsByItself } from './motion';
 import { type Scenario, isDark } from './scenario';
 import { SHAPE_RULES, type Shape } from './shape';
 
@@ -27,15 +28,21 @@ export class ConciBehavior implements ConciBehaviorProps {
 /** Estado, forma, movimento e cenário: dois BehaviorStates com a mesma chave são o mesmo. */
 export type BehaviorKey = `${ConciState}.${Shape}.${Motion}.${Scenario}`;
 
-interface BehaviorStateProps {
+/** Só um movimento que termina sozinho trava até o fim; os outros, só por um fluxo. */
+type LockFor<M extends Motion> = M extends FiniteMotion ? Lock : FlowLock;
+
+interface BehaviorStateProps<M extends Motion = Motion> {
   readonly state: ConciState;
-  readonly behavior: ConciBehaviorProps;
+  readonly behavior: ConciBehaviorProps & { readonly motion: M };
+  readonly lock?: LockFor<M>;
 }
 
 interface BehaviorStateBase {
   readonly state: ConciState;
   readonly behavior: ConciBehavior;
+  /** A trava não entra na chave: é como ele se comporta, não quem ele é. */
   readonly key: BehaviorKey;
+  readonly lock?: Lock;
 }
 
 /** Um compartilhável: usado por mais de uma tela, mora no seed (`behaviors.seed.ts`), e o nome dele é a chave de lá. */
@@ -44,18 +51,19 @@ export type SharedBehaviorState = BehaviorStateBase & { readonly isShareable: tr
 /** Um estado do Conci com o seu comportamento: o que se pede ao motor. */
 export type BehaviorState = (BehaviorStateBase & { readonly isShareable: false }) | SharedBehaviorState;
 
-/** Criado na hora, por uma tela. */
-function created({ state, behavior }: BehaviorStateProps): BehaviorState {
+/** Criado na hora, por uma tela. Recusa travar até o fim um movimento que não termina, caso o tipo não tenha barrado. */
+function created<M extends Motion>({ state, behavior, lock }: BehaviorStateProps<M>): BehaviorState {
   const shown = ConciBehavior.create(behavior);
-  const made: BehaviorState = { state, behavior: shown, key: `${state}.${shown.shape}.${shown.motion}.${shown.scenario}`, isShareable: false };
+  if (lock && typeof lock.until === 'string' && !endsByItself(shown.motion)) throw new Error(`O movimento "${shown.motion}" não termina sozinho: trave por um fluxo.`);
+  const key: BehaviorKey = `${state}.${shown.shape}.${shown.motion}.${shown.scenario}`;
+  const made: BehaviorState = { state, behavior: shown, key, lock, isShareable: false };
   return Object.freeze(made);
 }
 
 /** Para o seed: compartilhável sempre tem descrição. */
-function shared({ description, ...props }: BehaviorStateProps & { readonly description: string }): SharedBehaviorState {
+function shared<M extends Motion>({ description, ...props }: BehaviorStateProps<M> & { readonly description: string }): SharedBehaviorState {
   if (!description.trim()) throw new Error('Um comportamento compartilhável precisa de descrição.');
-  const { state, behavior, key } = created(props);
-  const made: SharedBehaviorState = { state, behavior, key, isShareable: true, description };
+  const made: SharedBehaviorState = { ...created(props), isShareable: true, description };
   return Object.freeze(made);
 }
 

@@ -2,11 +2,13 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular/nav-controller';
 import { provideIonicAngular } from '@ionic/angular/provide';
+import { of } from 'rxjs';
 import { CatalogFacade, type CatalogState } from '../../catalog/application/catalog.facade';
 import { toCatalog } from '../../catalog/infrastructure/catalog.mapper';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import { provideConcierge } from '../../concierge/concierge.providers';
 import { BEHAVIORS } from '../../concierge/domain/behaviors.seed';
+import { ConciOwner } from '../../concierge/domain/owner';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { ConciergePage } from './concierge-page';
@@ -54,7 +56,7 @@ describe('ConciergePage', () => {
 
   it('ao voltar para a tela, o estado volta a ser o dela', () => {
     const { fixture, conci } = render();
-    conci.change(BEHAVIORS.calmDrift);
+    conci.change(BEHAVIORS.calmDrift, { id: ConciOwner.Lab, alive: of(true) });
     expect(conci.state()).toBe('resting');
     fixture.componentInstance.ionViewWillEnter();
     expect(conci.state()).toBe('searching');

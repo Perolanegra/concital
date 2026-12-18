@@ -3,8 +3,10 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { distinctUntilChanged, interval, map, timer } from 'rxjs';
 import { CatalogFacade, type CatalogState } from '../../catalog/application/catalog.facade';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
+import { screenOwner } from '../../concierge/application/screen-owner';
 import type { BehaviorState } from '../../concierge/domain/behavior';
 import { BEHAVIORS } from '../../concierge/domain/behaviors.seed';
+import { ConciOwner } from '../../concierge/domain/owner';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import type { BallPhase } from '../../shared/ui/bola-concierge/bola-concierge';
@@ -24,6 +26,7 @@ export class HomeFacade {
   private readonly catalog = inject(CatalogFacade);
   private readonly identity = inject(IdentityFacade);
   private readonly conci = inject(ConciergeFacade);
+  private readonly owner = screenOwner(ConciOwner.Home);
   private readonly still = inject(REDUCED_MOTION);
   /** Quantas fases já passaram: um fluxo do tempo, não um setInterval. */
   private readonly tick = toSignal(interval(PHASE_MS), { initialValue: 0 });
@@ -54,10 +57,14 @@ export class HomeFacade {
   readonly waiting = computed(() => this.catalog.error() ?? 'Abrindo o catálogo');
 
   readonly conciNow = this.conci.current;
+  /** O corpo terminou o movimento: o motor solta a trava, se houver. */
+  motionEnded(ended: BehaviorState): void {
+    this.conci.motionEnded(ended);
+  }
   private readonly steps = toObservable(computed(() => CONCI_DOES[this.catalog.state().status]));
 
   /** A tela está na frente: o Conci passa a acompanhar o catálogo. */
   enter(): void {
-    this.conci.follow(this.steps);
+    this.conci.follow(this.steps, this.owner);
   }
 }

@@ -17,7 +17,7 @@ import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
 import { NovoRelatoPage } from './novo-relato-page';
-import { CROSSING_MS, REACTION_MS } from './report-form.facade';
+import { REACTION_MS } from './report-form.facade';
 import { MUSINGS } from './report-form.seed';
 
 const place = { aliases: [], address: null, payment: null, goodToKnow: null };
@@ -62,6 +62,12 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
     ],
   });
   const fixture = TestBed.createComponent(NovoRelatoPage);
+  const engine = TestBed.inject(ConciergeFacade);
+  /** O infinito termina o desenho: o corpo avisa o motor, como na tela. */
+  const crossed = (): void => {
+    engine.motionEnded(engine.current());
+    fixture.detectChanges();
+  };
   fixture.componentInstance.ionViewWillEnter();
   fixture.detectChanges();
   const el: HTMLElement = fixture.nativeElement;
@@ -78,8 +84,9 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
     const first = el.querySelector('h1')?.textContent === 'Me conta: onde foi?';
     button.click();
     fixture.detectChanges();
-    // A reação dele, antes da próxima pergunta. Depois da primeira, ele ainda cruza a tela.
-    vi.advanceTimersByTime(REACTION_MS + (first ? CROSSING_MS : 0));
+    // Depois da primeira, ele cruza a tela; então reage, antes da próxima pergunta.
+    if (first) crossed();
+    vi.advanceTimersByTime(REACTION_MS);
     fixture.detectChanges();
   };
   const rate = (n: number): void => {
@@ -97,7 +104,7 @@ function setup(query: Record<string, string>, results: (PublishResult | Observab
   };
   if (started) click('Deixa eu contar');
   const title = (): string => el.querySelector('h1')?.textContent ?? '';
-  return { fixture, el, sent, pop, navigateBack, type, click, rate, title, back, enter, hasButton, conci: TestBed.inject(ConciergeFacade).state };
+  return { fixture, el, sent, pop, navigateBack, type, click, rate, title, back, enter, hasButton, crossed, conci: engine.state };
 }
 
 describe('NovoRelatoPage', () => {
@@ -177,7 +184,7 @@ describe('NovoRelatoPage', () => {
   });
 
   it('reage à resposta antes da próxima pergunta, e só depois da primeira cruza a tela', () => {
-    const { fixture, el, type, enter, title, conci } = setup({});
+    const { fixture, el, type, enter, title, crossed, conci } = setup({});
     const motion = (): Motion | null => {
       const body: unknown = fixture.debugElement.query(By.directive(ConciergePresenca)).componentInstance;
       return body instanceof ConciergePresenca ? body.motion() : null;
@@ -192,7 +199,10 @@ describe('NovoRelatoPage', () => {
     expect(motion()).toBe(Motion.Infinity);
     expect(title()).toBe(''); // pequeno, ele não fala
     expect(el.querySelector('input')).toBeNull();
-    wait(CROSSING_MS);
+    wait(1000); // travado: nada o interrompe antes de o desenho acabar
+    expect(motion()).toBe(Motion.Infinity);
+    expect(title()).toBe('');
+    crossed();
     expect(motion()).toBe(Motion.Still);
     expect(title()).toBe('Legal.\nQuero saber.');
     expect(conci()).toBe('resting'); // não troca de corpo ao pousar

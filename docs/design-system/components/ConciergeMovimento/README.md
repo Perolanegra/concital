@@ -29,6 +29,9 @@ anda uma bola e meia para cada lado, como no desenho original. O resto (esticar,
 
 **De um movimento para o outro** não há salto: o novo começa de onde o anterior o deixou.
 
+**Um movimento que termina sozinho** (hoje, só o infinito) tem a duração em `FINITE_SECONDS`, no domínio, e avisa o fim
+uma vez, pelo `(ended)`. É o que solta a trava `motion-end` do motor. Os outros nunca terminam e não avisam.
+
 **No sol,** a superfície gira e rola com ele. As outras formas já têm a animação delas.
 
 **Fora de vista ou com "reduzir movimento",** ele para.

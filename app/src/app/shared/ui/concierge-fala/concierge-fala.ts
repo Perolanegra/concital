@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of, switchMap } from 'rxjs';
 import type { BehaviorState } from '../../../concierge/domain/behavior';
@@ -26,7 +26,7 @@ const QUIET: Conversa = { settled: false, phrase: null };
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cc-fala cc-motion cc-motion--ball', '[class.cc-fala--on-light]': 'onLight()', '[class.cc-fala--silent]': 'silent()', '[class.cc-fala--away]': 'away()', '[class.cc-fala--back]': 'back()' },
   template: `
-    <app-concierge-presenca class="cc-fala__body" ownScenario [behaviorState]="behaviorState()" [reach]="1" />
+    <app-concierge-presenca class="cc-fala__body" ownScenario [behaviorState]="behaviorState()" [reach]="1" (ended)="ended.emit($event)" />
     @if (frases().length) {
       <div class="cc-fala__opening" animate.leave="cc-motion--fade">
         <h1 class="cc-fala__greeting" [class.cc-fala__greeting--settled]="talk().settled" tabindex="-1">
@@ -194,6 +194,8 @@ export class ConciergeFala {
   readonly fala = input.required<string>();
   /** Como ele está. Com um movimento, ele encolhe e sai pela tela: não lhe dê uma fala, que não caberia nele. */
   readonly behaviorState = input.required<BehaviorState>();
+  /** O movimento dele terminou (veja `ConciergePresenca.ended`). */
+  readonly ended = output<BehaviorState>();
   /** O que ele diz para puxar conversa, enquanto a pessoa não começa. */
   readonly frases = input<readonly string[]>([]);
   private readonly behavior = computed(() => this.behaviorState().behavior);

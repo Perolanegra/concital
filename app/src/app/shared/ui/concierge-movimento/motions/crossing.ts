@@ -54,6 +54,10 @@ export class Crossing extends Star {
 
   protected phase = this.fly;
 
+  override get finished(): boolean {
+    return this.time >= FLIGHT_S + TWIRL_S;
+  }
+
   protected override step(dt: number): void {
     const from = this.at;
     super.step(dt);
