@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "seed": "node scripts/seed-catalog.mjs",
+    "behaviors": "node scripts/behavior-usage.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
     "start:api": "ng serve --configuration api"
   },

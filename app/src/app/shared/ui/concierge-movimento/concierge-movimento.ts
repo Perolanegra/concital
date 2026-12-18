@@ -53,13 +53,16 @@ export class ConciergeMovimento {
   readonly motion = input.required<Motion>();
   /** Até onde ele vai, de 0 a 1. Com 1, anda uma bola e meia para cada lado, como no desenho original. */
   readonly reach = input.required<number>();
+  /** Quando muda, o movimento recomeça, mesmo sendo o mesmo: um pedido travado espera o desenho inteiro de novo. */
+  readonly take = input<unknown>(null);
   /** O movimento terminou o desenho. Só os que terminam sozinhos avisam, uma vez. */
   readonly ended = output();
 
   private readonly still = inject(REDUCED_MOTION);
   private readonly visible = inView(inject<ElementRef<Element>>(ElementRef).nativeElement);
 
-  private readonly frame = toSignal(toObservable(this.motion).pipe(switchMap((name) => (this.still ? EMPTY : this.play(name)))), { initialValue: PARKED });
+  private readonly playing = computed(() => ({ name: this.motion(), take: this.take() }));
+  private readonly frame = toSignal(toObservable(this.playing).pipe(switchMap(({ name }) => (this.still ? EMPTY : this.play(name)))), { initialValue: PARKED });
 
   protected readonly body = computed(() => {
     const { at, heading, stretch, squash, tilt, scale } = this.frame();

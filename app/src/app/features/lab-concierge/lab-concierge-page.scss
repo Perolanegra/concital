@@ -12,6 +12,20 @@
     align-items: center;
   }
 
+  // O Conci e o que ele diz ficam presos no alto, à vista enquanto se monta e se lê a legenda lá embaixo. O fundo
+  // acompanha o cenário, para o texto que passa por baixo não aparecer.
+  &__stage {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    padding-bottom: var(--space-2);
+    background: color-mix(in srgb, var(--noite) calc(var(--scenario-veil) * 100%), var(--surface));
+  }
+
   // Menor que nas telas, com lugar em volta para ele se mover.
   &__presence {
     --bola: var(--size-bola-media);
@@ -92,5 +106,89 @@
 
   &__option:focus-visible {
     outline-color: var(--ring);
+  }
+
+  &__filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  &__input {
+    min-width: 0;
+    min-height: var(--size-toque);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--option);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  &__input:focus-visible {
+    outline-color: var(--ring);
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-toque);
+  }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--option);
+  }
+
+  &__name {
+    align-self: flex-start;
+    min-height: var(--size-toque);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: var(--text-heading);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  &__name[aria-pressed='true'] {
+    text-decoration-color: var(--dende);
+  }
+
+  &__name:focus-visible {
+    outline-color: var(--ring);
+  }
+
+  &__code {
+    margin: 0;
+    padding: var(--space-3);
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    background: var(--ink);
+    color: var(--on-ink);
+    font: var(--text-caption);
+    font-family: ui-monospace, monospace;
+    white-space: pre;
   }
 }

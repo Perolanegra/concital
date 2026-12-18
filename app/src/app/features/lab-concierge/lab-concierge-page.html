@@ -1,0 +1,211 @@
+<ion-content fixedSlotPlacement="before">
+  <app-noite slot="fixed" />
+  <div class="page lab-concierge__body">
+    <div class="lab-concierge__stage">
+      <app-concierge-presenca class="lab-concierge__presence" [reach]="0.6" [behaviorState]="lab.current()" (ended)="lab.motionEnded($event)" />
+      <div class="lab-concierge__speech" role="status">
+        <h1 class="lab-concierge__state">{{ labels[lab.state()] }}</h1>
+        <p class="lab-concierge__line">{{ lines[lab.state()] }}</p>
+        <p class="lab-concierge__hint">{{ copy.motion }}: {{ lab.motionLabel() }}</p>
+      </div>
+    </div>
+
+    <section class="lab-concierge__group" aria-labelledby="lab-stories">
+      <h2 class="lab-concierge__label" id="lab-stories">{{ copy.stories }}</h2>
+      <div class="lab-concierge__options">
+        @for (story of stories; track story.name) {
+          <button type="button" class="lab-concierge__option" [attr.aria-pressed]="lab.playing() === story" (click)="lab.play(story)">{{ story.name }}</button>
+        }
+      </div>
+    </section>
+
+    <section class="lab-concierge__group" aria-labelledby="lab-states">
+      <h2 class="lab-concierge__label" id="lab-states">{{ copy.states }}</h2>
+      <div class="lab-concierge__options">
+        @for (state of states; track state) {
+          <button type="button" class="lab-concierge__option" [attr.aria-pressed]="lab.state() === state" (click)="lab.showState(state)">{{ labels[state] }}</button>
+        }
+      </div>
+      <p class="lab-concierge__hint">{{ copy.statesHint }}</p>
+    </section>
+
+    <section class="lab-concierge__group" aria-labelledby="lab-legend">
+      <h2 class="lab-concierge__label" id="lab-legend">{{ copy.legend }}</h2>
+      <p class="lab-concierge__hint">{{ copy.legendHint }}</p>
+      <div class="lab-concierge__filters">
+        <select class="lab-concierge__input" [attr.aria-label]="copy.state" #fState (change)="lab.filterBy({ state: states[fState.selectedIndex - 1] ?? null })">
+          <option>{{ copy.state }}: {{ copy.all }}</option>
+          @for (state of states; track state) {
+            <option>{{ labels[state] }}</option>
+          }
+        </select>
+        <select class="lab-concierge__input" [attr.aria-label]="copy.shape" #fShape (change)="lab.filterBy({ shape: shapes[fShape.selectedIndex - 1] ?? null })">
+          <option>{{ copy.shape }}: {{ copy.all }}</option>
+          @for (shape of shapes; track shape) {
+            <option>{{ shapeLabels[shape] }}</option>
+          }
+        </select>
+        <select class="lab-concierge__input" [attr.aria-label]="copy.motion" #fMotion (change)="lab.filterBy({ motion: motionNames[fMotion.selectedIndex - 1] ?? null })">
+          <option>{{ copy.motion }}: {{ copy.all }}</option>
+          @for (motion of motionNames; track motion) {
+            <option>{{ motions[motion].label }}</option>
+          }
+        </select>
+        <select class="lab-concierge__input" [attr.aria-label]="copy.scenario" #fScenario (change)="lab.filterBy({ scenario: scenarios[fScenario.selectedIndex - 1] ?? null })">
+          <option>{{ copy.scenario }}: {{ copy.all }}</option>
+          @for (scenario of scenarios; track scenario) {
+            <option>{{ scenarioLabels[scenario] }}</option>
+          }
+        </select>
+      </div>
+      <ul class="lab-concierge__rows">
+        @for (row of lab.shown(); track row.name) {
+          <li class="lab-concierge__row">
+            <button type="button" class="lab-concierge__name" [attr.aria-pressed]="lab.current() === row.behavior" (click)="lab.showShared(row)">{{ row.name }}</button>
+            <p class="lab-concierge__line">{{ row.behavior.description }}</p>
+            <p class="lab-concierge__hint">
+              {{ labels[row.behavior.state] }} · {{ shapeLabels[row.behavior.behavior.shape] }} · {{ motions[row.behavior.behavior.motion].label }} ·
+              {{ scenarioLabels[row.behavior.behavior.scenario] }} · {{ row.lock }}
+            </p>
+            @if (row.places.length) {
+              <p class="lab-concierge__hint">{{ copy.usedIn }}: {{ row.places.join(', ') }}</p>
+            } @else {
+              <p class="lab-concierge__hint">{{ copy.unused }}</p>
+              <div class="lab-concierge__options">
+                <button type="button" class="lab-concierge__option" (click)="lab.edit(row)">{{ copy.edit }}</button>
+                <button type="button" class="lab-concierge__option" (click)="lab.remove(row)">{{ copy.remove }}</button>
+              </div>
+            }
+            @if (lab.removing() === row.name) {
+              <p class="lab-concierge__hint" role="status">{{ copy.removeEntry }} {{ row.name }}.</p>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="lab-concierge__group" aria-labelledby="lab-builder">
+      <h2 class="lab-concierge__label" id="lab-builder">{{ copy.builder }}{{ lab.editing() ? ' · ' + copy.editing + ' ' + lab.editing() : '' }}</h2>
+      <p class="lab-concierge__hint">{{ copy.builderHint }}</p>
+      <div class="lab-concierge__options">
+        <button type="button" class="lab-concierge__option" (click)="lab.startNew()">{{ copy.newBehavior }}</button>
+      </div>
+      <label class="lab-concierge__field">
+        <span class="lab-concierge__hint">{{ copy.state }}</span>
+        <select class="lab-concierge__input" #bState (change)="lab.change({ state: states[bState.selectedIndex] ?? lab.draft().state })">
+          @for (state of states; track state) {
+            <option [selected]="state === lab.draft().state">{{ labels[state] }}</option>
+          }
+        </select>
+      </label>
+      <label class="lab-concierge__field">
+        <span class="lab-concierge__hint">{{ copy.shape }}</span>
+        <select class="lab-concierge__input" #bShape (change)="lab.change({ shape: shapes[bShape.selectedIndex] ?? lab.draft().shape })">
+          @for (shape of shapes; track shape) {
+            <option [selected]="shape === lab.draft().shape" [disabled]="!!shapeProblem(shape, lab.draft().scenario)" [attr.title]="shapeProblem(shape, lab.draft().scenario)">
+              {{ shapeLabels[shape] }}{{ shapeProblem(shape, lab.draft().scenario) ? ' · ' + shapeProblem(shape, lab.draft().scenario) : '' }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="lab-concierge__field">
+        <span class="lab-concierge__hint">{{ copy.motion }}</span>
+        <select class="lab-concierge__input" #bMotion (change)="lab.change({ motion: motionNames[bMotion.selectedIndex] ?? lab.draft().motion })">
+          @for (motion of motionNames; track motion) {
+            <option [selected]="motion === lab.draft().motion" [disabled]="lab.draft().locked && !!lockProblem(motion)">
+              {{ motions[motion].label }}{{ lab.draft().locked && lockProblem(motion) ? ' · ' + lockProblem(motion) : '' }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="lab-concierge__field">
+        <span class="lab-concierge__hint">{{ copy.scenario }}</span>
+        <select class="lab-concierge__input" #bScenario (change)="lab.change({ scenario: scenarios[bScenario.selectedIndex] ?? lab.draft().scenario })">
+          @for (scenario of scenarios; track scenario) {
+            <option [selected]="scenario === lab.draft().scenario" [disabled]="!!scenarioProblem(scenario, lab.draft().shape)">
+              {{ scenarioLabels[scenario] }}{{ scenarioProblem(scenario, lab.draft().shape) ? ' · ' + scenarioProblem(scenario, lab.draft().shape) : '' }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="lab-concierge__check">
+        <input type="checkbox" #bLock [checked]="lab.draft().locked" [disabled]="!lab.draft().locked && !!lockProblem(lab.draft().motion)" (change)="lab.change({ locked: bLock.checked })" />
+        <span class="lab-concierge__line">{{ copy.lockUntilEnd }}</span>
+      </label>
+      @if (!lab.draft().locked && lockProblem(lab.draft().motion); as why) {
+        <p class="lab-concierge__hint">{{ why }}</p>
+      }
+      @if (lab.twin(); as twin) {
+        <p class="lab-concierge__hint" role="status">{{ copy.twin }} {{ twin }}.</p>
+      }
+      <label class="lab-concierge__field">
+        <span class="lab-concierge__hint">{{ copy.name }}</span>
+        <input class="lab-concierge__input" #bName [value]="lab.draft().name" (input)="lab.change({ name: bName.value })" />
+      </label>
+      @if (lab.nameProblem(); as why) {
+        <p class="lab-concierge__hint">{{ why }}</p>
+      }
+      <label class="lab-concierge__field">
+        <span class="lab-concierge__hint">{{ copy.description }}</span>
+        <input class="lab-concierge__input" #bDescription [value]="lab.draft().description" (input)="lab.change({ description: bDescription.value })" />
+      </label>
+      @if (lab.descriptionProblem(); as why) {
+        <p class="lab-concierge__hint">{{ why }}</p>
+      }
+      @if (lab.entry(); as entry) {
+        <p class="lab-concierge__hint">{{ copy.entry }}{{ lab.editing() ? ' · ' + copy.replaces + ' ' + lab.editing() : '' }}</p>
+        <pre class="lab-concierge__code">{{ entry }}</pre>
+        <div class="lab-concierge__options">
+          <button type="button" class="lab-concierge__option" (click)="lab.saveDraft()">{{ copy.saveDraft }}</button>
+        </div>
+      }
+    </section>
+
+    @if (lab.drafts().length) {
+      <section class="lab-concierge__group" aria-labelledby="lab-drafts">
+        <h2 class="lab-concierge__label" id="lab-drafts">{{ copy.drafts }}</h2>
+        <p class="lab-concierge__hint">{{ copy.draftsHint }}</p>
+        <ul class="lab-concierge__rows">
+          @for (draft of lab.drafts(); track draft.name) {
+            <li class="lab-concierge__row">
+              <p class="lab-concierge__line">{{ draft.name }}</p>
+              <div class="lab-concierge__options">
+                <button type="button" class="lab-concierge__option" (click)="lab.openDraft(draft)">{{ copy.open }}</button>
+                <button type="button" class="lab-concierge__option" (click)="lab.discardDraft(draft)">{{ copy.discard }}</button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="lab-concierge__group" aria-labelledby="lab-candidates">
+      <h2 class="lab-concierge__label" id="lab-candidates">{{ copy.candidates }}</h2>
+      <p class="lab-concierge__hint">{{ copy.candidatesHint }}</p>
+      <ul class="lab-concierge__rows">
+        @for (combo of lab.candidates; track $index) {
+          <li class="lab-concierge__row">
+            <p class="lab-concierge__line">
+              {{ labels[combo.state] }} · {{ shapeLabels[combo.shape] }} · {{ motions[combo.motion].label }} · {{ scenarioLabels[combo.scenario] }}
+            </p>
+            <p class="lab-concierge__hint">{{ combo.places.join(', ') }}</p>
+            <div class="lab-concierge__options">
+              <button type="button" class="lab-concierge__option" (click)="lab.fromCandidate(combo)">{{ copy.build }}</button>
+            </div>
+          </li>
+        } @empty {
+          <li class="lab-concierge__hint">{{ copy.noCandidates }}</li>
+        }
+      </ul>
+      @if (lab.twins.length) {
+        <h3 class="lab-concierge__label">{{ copy.twins }}</h3>
+        <p class="lab-concierge__hint">{{ copy.twinsHint }}</p>
+        <ul class="lab-concierge__rows">
+          @for (twin of lab.twins; track $index) {
+            <li class="lab-concierge__hint">{{ copy.use }} {{ twin.name }}: {{ twin.places.join(', ') }}</li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</ion-content>

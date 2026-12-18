@@ -64,7 +64,8 @@ travado (`lock`): até o movimento acabar, como o infinito do relato, ou até um
 esperam numa fila, um por dono, e ao soltar vale o mais novo cujo dono ainda vale. Quem mostra o motor liga o `(ended)` do
 corpo ao `motionEnded`. Nada é combinado de antemão: o que se pede é o que aparece. O que mais de uma tela usa mora em
 `domain/behaviors.seed.ts`, com nome e descrição. Quando a API mandar os passos, ela manda só a chave do estado, e o app
-escolhe o comportamento; uma chave que o app não conhece não muda nada. Veja o
+escolhe o comportamento; uma chave que o app não conhece não muda nada. O lab (`/lab/concierge`) mostra os compartilháveis,
+monta um novo e gera a entrada do seed; `npm run behaviors` atualiza o índice de onde cada um é usado. Veja o
 [plano do comportamento](plano-comportamento-do-conci.md) e
 [ConciergePresenca](design-system/components/ConciergePresenca/README.md).
 

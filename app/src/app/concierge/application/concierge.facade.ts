@@ -1,11 +1,11 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, isDevMode, signal } from '@angular/core';
 import { type Observable, Subject, Subscription, catchError, filter, of, take, takeUntil, timer } from 'rxjs';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
-import type { BehaviorState } from '../domain/behavior';
+import type { BehaviorKey, BehaviorState } from '../domain/behavior';
 import { BEHAVIORS } from '../domain/behaviors.seed';
 import { safetyMs } from '../domain/lock';
 import { endsByItself } from '../domain/motion';
-import type { Owner } from '../domain/owner';
+import { ConciOwner, type Owner } from '../domain/owner';
 import { RequestQueue } from '../domain/request-queue';
 
 const RESTING = BEHAVIORS.calmDrift;
@@ -14,6 +14,9 @@ interface Pending {
   readonly next: BehaviorState;
   readonly watch: Subscription;
 }
+
+/** O nome de cada compartilhável, pela combinação. */
+const SHARED = new Map<BehaviorKey, string>(Object.entries(BEHAVIORS).map(([name, { key }]) => [key, name]));
 
 const dead = (owner: Owner): Observable<boolean> => owner.alive.pipe(filter((alive) => !alive), take(1));
 
@@ -33,6 +36,8 @@ export class ConciergeFacade {
   private lock = Subscription.EMPTY;
   /** O BehaviorState travado agora; null, sem trava. */
   private locked: BehaviorState | null = null;
+  /** No desenvolvimento: quem já pediu cada combinação criada na hora, para notar a recorrência. */
+  private readonly askers = isDevMode() ? new Map<BehaviorKey, Set<ConciOwner>>() : null;
 
   /** O que está valendo agora. */
   readonly current = this.shown.asReadonly();
@@ -74,10 +79,27 @@ export class ConciergeFacade {
   }
 
   private request(next: BehaviorState, owner: Owner): void {
+    this.notice(next, owner);
     if (!this.locked) return this.show(next);
     const pending: Pending = { next, watch: new Subscription() };
     this.queue.put(owner.id, pending)?.watch.unsubscribe();
     pending.watch.add(dead(owner).subscribe(() => this.queue.drop(owner.id)));
+  }
+
+  /**
+   * No desenvolvimento, avisa uma vez quando uma combinação criada na hora já tem nome no seed, ou quando ela chega de uma
+   * segunda origem: é candidata a compartilhar (docs/plano-comportamento-do-conci.md, seção 4). O lab mexe em tudo e não
+   * conta como origem, como no `npm run behaviors`.
+   */
+  private notice(next: BehaviorState, owner: Owner): void {
+    if (!this.askers || next.isShareable || owner.id === ConciOwner.Lab) return;
+    const askers = this.askers.get(next.key) ?? new Set<ConciOwner>();
+    if (askers.has(owner.id)) return;
+    askers.add(owner.id);
+    this.askers.set(next.key, askers);
+    const name = SHARED.get(next.key);
+    if (name && askers.size === 1) console.warn(`conci: ${next.key} já é BEHAVIORS.${name}; use o nome.`);
+    else if (!name && askers.size === 2) console.warn(`conci: ${next.key} pedido por ${[...askers].join(' e ')}: candidato a compartilhar.`);
   }
 
   private show(next: BehaviorState): void {

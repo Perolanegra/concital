@@ -25,3 +25,6 @@ export const BEHAVIORS = defineBehaviors({
     behavior: { shape: Shape.PixelSunSad, motion: Motion.Leaf, scenario: Scenario.Dusk },
   }),
 });
+
+/** O nome de um compartilhável: a chave dele no seed. */
+export type BehaviorName = keyof typeof BEHAVIORS;

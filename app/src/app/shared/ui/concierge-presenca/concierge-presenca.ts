@@ -16,7 +16,7 @@ import { SHAPES } from './shapes';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'cc-presenca', 'aria-hidden': 'true', '[class.cc-presenca--disagreeing]': 'disagreeing()', '[style.--intensity]': 'intensity()', '[attr.data-scenario]': 'ownScenario() ? scenario() : null' },
   template: `
-    <app-concierge-movimento [motion]="motion()" [reach]="reach()" (ended)="ended.emit(behaviorState())">
+    <app-concierge-movimento [motion]="motion()" [take]="take()" [reach]="reach()" (ended)="ended.emit(behaviorState())">
       <span class="cc-presenca__aura"></span>
       @for (shown of [shape()]; track shown) {
         <span class="cc-presenca__faisca"></span>
@@ -43,6 +43,8 @@ export class ConciergePresenca {
   protected readonly shapes = SHAPES;
   readonly shape = computed(() => this.behaviorState().behavior.shape);
   readonly motion = computed(() => this.behaviorState().behavior.motion);
+  /** Cada pedido travado recomeça o movimento, para o fim dele soltar a trava. */
+  protected readonly take = computed(() => (this.behaviorState().lock ? this.behaviorState() : null));
   protected readonly intensity = computed(() => REASONING[this.behaviorState().state]);
   protected readonly disagreeing = computed(() => this.behaviorState().state === ConciState.Disagreeing);
   readonly scenario = computed(() => this.behaviorState().behavior.scenario);
