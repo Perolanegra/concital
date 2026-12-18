@@ -3,7 +3,8 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { distinctUntilChanged, interval, map, timer } from 'rxjs';
 import { CatalogFacade, type CatalogState } from '../../catalog/application/catalog.facade';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
-import type { ConciergeState } from '../../concierge/domain/concierge-state';
+import type { BehaviorState } from '../../concierge/domain/behavior';
+import { BEHAVIORS } from '../../concierge/domain/behaviors.seed';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import type { BallPhase } from '../../shared/ui/bola-concierge/bola-concierge';
@@ -15,7 +16,7 @@ const PHASE_MS = 4500;
 const SALUTATION_MS = 60_000;
 
 /** O que o Conci faz aqui, por enquanto. O raciocínio (Fase 4) entra por `ConciergeFacade.follow`. */
-const CONCI_DOES: Readonly<Record<CatalogState['status'], ConciergeState>> = { loading: 'searching', ready: 'resting', error: 'empty' };
+const CONCI_DOES: Readonly<Record<CatalogState['status'], BehaviorState>> = { loading: BEHAVIORS.cometSearch, ready: BEHAVIORS.calmDrift, error: BEHAVIORS.fallingLeaf };
 
 /** A tela inicial: a saudação e a sugestão da vez. Registrada pela tela. */
 @Injectable()
@@ -52,7 +53,7 @@ export class HomeFacade {
 
   readonly waiting = computed(() => this.catalog.error() ?? 'Abrindo o catálogo');
 
-  readonly conciState = this.conci.state;
+  readonly conciNow = this.conci.current;
   private readonly steps = toObservable(computed(() => CONCI_DOES[this.catalog.state().status]));
 
   /** A tela está na frente: o Conci passa a acompanhar o catálogo. */

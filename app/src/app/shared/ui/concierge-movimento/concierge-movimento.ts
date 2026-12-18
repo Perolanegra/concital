@@ -4,8 +4,9 @@ import { EMPTY, type Observable, animationFrames, defer, map, pairwise, switchMa
 import { inView } from '../../in-view';
 import { REDUCED_MOTION } from '../../reduced-motion';
 import type { Glow, GlowKind, Point } from './motions/glow';
-import { BALL, CENTER, type Frame, Still } from './motions/motion';
-import { type ConciergeMotion, MOTIONS } from './motions/motions';
+import type { Motion } from '../../../concierge/domain/motion';
+import { BALL, CENTER, type Frame } from './motions/motion';
+import { MOTIONS } from './motions/motions';
 
 const PARKED: Frame = { at: CENTER, spin: 0, roll: { x: 0, y: 0 }, tilt: 0, heading: 0, stretch: 0, squash: 0, scale: { x: 1, y: 1 }, behind: [], front: [] };
 
@@ -31,7 +32,7 @@ const clock = (): Observable<number> =>
 
 /**
  * ConciergeMovimento: move o que estiver dentro dele do jeito que o movimento manda, e acende os rastros de luz em volta.
- * Não empurra nada na tela: o lugar dele no layout continua parado. Com `null`, volta ao meio e fica.
+ * Não empurra nada na tela: o lugar dele no layout continua parado. Parado (`Still`), volta ao meio e fica.
  */
 @Component({
   selector: 'app-concierge-movimento',
@@ -49,7 +50,7 @@ const clock = (): Observable<number> =>
   styleUrl: './concierge-movimento.scss',
 })
 export class ConciergeMovimento {
-  readonly motion = input.required<ConciergeMotion | null>();
+  readonly motion = input.required<Motion>();
   /** Até onde ele vai, de 0 a 1. Com 1, anda uma bola e meia para cada lado, como no desenho original. */
   readonly reach = input.required<number>();
 
@@ -72,9 +73,9 @@ export class ConciergeMovimento {
   protected readonly behind = computed(() => this.frame().behind.map((glow) => this.light(glow)));
   protected readonly front = computed(() => this.frame().front.map((glow) => this.light(glow)));
 
-  private play(name: ConciergeMotion | null): Observable<Frame> {
+  private play(name: Motion): Observable<Frame> {
     return defer(() => {
-      const motion = (name ? MOTIONS[name].create(Math.random) : new Still(Math.random)).startFrom(this.frame().at);
+      const motion = MOTIONS[name].create(Math.random).startFrom(this.frame().at);
       return this.visible.pipe(
         switchMap((visible) => (visible ? clock() : EMPTY)),
         map((dt) => motion.advance(dt)),

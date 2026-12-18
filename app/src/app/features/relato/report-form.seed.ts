@@ -1,4 +1,23 @@
 import type { ExperienceKind, ReportStep } from '../../community/domain/new-report';
+import { BehaviorState } from '../../concierge/domain/behavior';
+import { ConciState } from '../../concierge/domain/conci-state';
+import { Motion } from '../../concierge/domain/motion';
+import { Scenario } from '../../concierge/domain/scenario';
+import { Shape } from '../../concierge/domain/shape';
+
+const still = (state: ConciState, shape: Shape, scenario: Scenario = Scenario.Day): BehaviorState =>
+  BehaviorState.create({ state, behavior: { shape, motion: Motion.Still, scenario } });
+
+/** Como o Conci está em cada momento do relato. Aqui ele fica parado, do tamanho da tela: só sai dela no infinito. */
+export const CONCI = {
+  resting: still(ConciState.Resting, Shape.Sun),
+  listening: still(ConciState.Listening, Shape.Sun2d),
+  replying: still(ConciState.Answering, Shape.Sun2d),
+  publishing: still(ConciState.Searching, Shape.Neutrons, Scenario.Night),
+  doubting: still(ConciState.Doubting, Shape.PixelSunConfused, Scenario.Dusk),
+  /** Depois da primeira resposta, ele desenha o infinito com a própria luz e volta. É o sol do começo ao fim. */
+  infinity: BehaviorState.create({ state: ConciState.Resting, behavior: { shape: Shape.Sun, motion: Motion.Infinity, scenario: Scenario.Day } }),
+} as const satisfies Record<string, BehaviorState>;
 
 /** O que o Conci pergunta em cada passo do relato. */
 export const QUESTIONS: Readonly<Record<ReportStep, string>> = {

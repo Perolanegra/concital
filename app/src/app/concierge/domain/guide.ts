@@ -1,4 +1,4 @@
-import type { ConciergeState } from './concierge-state';
+import type { BehaviorState } from './behavior';
 import { type ActionSeed, type GuideFact, GUIDES, GUIDE_ACTIONS, type GuideKey, type GuideSeed, NOUNS } from './guide.seed';
 
 /** O que não se sabe fica de fora, ou vem null. */
@@ -18,7 +18,7 @@ export const counted = (n: number, noun: keyof typeof NOUNS): string => `${n} ${
 /** O que o Conci diz numa tela, o que faz enquanto diz, e para onde pode levar a pessoa. Só afirma o que tem fato. */
 export class Guide {
   private constructor(
-    readonly state: ConciergeState,
+    readonly behavior: BehaviorState,
     readonly line: string,
     readonly actions: readonly GuideAction[],
   ) {}
@@ -27,7 +27,7 @@ export class Guide {
     const seed: GuideSeed = GUIDES[key];
     const known = new Map(Object.entries(facts).flatMap(([name, value]) => (value ? [[name, value] as const] : [])));
     return new Guide(
-      seed.state,
+      seed.behavior,
       seed.sentences.flatMap((sentence) => fill(sentence, known) ?? []).join(' '),
       seed.actions.flatMap((name) => fillAction(GUIDE_ACTIONS[name], known) ?? []),
     );

@@ -163,7 +163,7 @@ A `ConciergeFacade` continua sendo uma só, para o app inteiro:
 
 | Chamada | Faz |
 |---|---|
-| `change(behaviorState, owner)` | pede a troca do Conci |
+| `change(behaviorState, owner)` | pede a troca do Conci (o `owner` entra no PR 3) |
 | `follow(fluxo, owner)` | acompanha uma sequência de BehaviorStates, como o raciocínio vindo da API |
 | `current` | o BehaviorState que está valendo, em signal |
 | `state`, `behavior`, `scenario` | partes do atual, em signals, para as telas e o corpo lerem |
@@ -308,32 +308,36 @@ opção de cada estado.
 
 ### Os compartilháveis iniciais
 
-Só vira compartilhável o que já se repete em mais de uma tela. São cinco (aprovados pelo Igor em 2026-12-17):
+Só vira compartilhável o que já se repete em mais de uma tela. São três:
 
 | Nome | Estado | Forma | Movimento | Cenário | Onde |
 |---|---|---|---|---|---|
-| `calmDrift` | `Resting` | `Sun` | `Drift` | `Day` | tela inicial pronta, busca parada, relato (inclusive escrevendo na primeira pergunta) |
-| `attentiveEar` | `Listening` | `Sun2d` | `Spring` | `Day` | digitando na busca e no relato |
-| `cometSearch` | `Searching` | `Neutrons` | `Comet` | `Night` | carregando na tela inicial e na busca, publicando o relato, painel do ícone esperando |
+| `calmDrift` | `Resting` | `Sun` | `Drift` | `Day` | tela inicial pronta, busca parada |
+| `cometSearch` | `Searching` | `Neutrons` | `Comet` | `Night` | carregando na tela inicial e na busca, painel do ícone esperando |
 | `fallingLeaf` | `Empty` | `PixelSunSad` | `Leaf` | `Dusk` | erro na tela inicial, busca sem resultado, painel sem o prato ou o lugar |
-| `happyHop` | `Answering` | `Sun2d` | `Hop` | `Day` | painel do ícone, reação a cada resposta do relato, relato publicado |
+
+**Correção na implementação (PR 1):** a primeira versão desta tabela tinha cinco, e contava o relato entre os usuários.
+Mas no relato o Conci fica parado (`Still`) o tempo todo, a não ser no infinito, e o movimento faz parte da identidade.
+Assim, `happyHop` (respondendo, `Sun2d`, `Hop`) só aparece no painel do ícone e `attentiveEar` (ouvindo, `Sun2d`,
+`Spring`) só na busca: nenhum dos dois se repete, e os dois ficam criados na hora, onde são usados.
 
 Ficam fora do seed, criados na hora:
 
-- **só no relato:** em dúvida (`Doubting`, `PixelSunConfused`, `Roll`, `Dusk`) e o infinito travado (`Sun`, `Infinity`,
-  `Day`, com `motion-end`);
+- **no relato,** todos parados: em repouso (`Sun`), ouvindo e respondendo (`Sun2d`), publicando (`Neutrons`, `Night`), em
+  dúvida (`PixelSunConfused`, `Dusk`), e o infinito (`Sun`, `Infinity`);
+- **respondendo no painel do ícone** e **ouvindo na busca**, como acima;
 - **sem tela ainda:** entendendo, decidindo e discordando, que só aparecem no lab até o raciocínio existir.
 
-As outras formas que hoje entram no sorteio (o universo no procurando, o sol e a estrela cadente no respondendo) continuam
-disponíveis para quem quiser pedir.
+As outras formas que entravam no sorteio (o universo no procurando, o sol e a estrela cadente no respondendo) continuam
+disponíveis, e o lab as mostra.
 
 ## 10. Ordem dos PRs
 
 | PR | Entrega | Pronto quando |
 |---|---|---|
-| 1. Domínio e motor | nomes e tabelas, `ConciBehavior`, `BehaviorState`, factories, seed com detecção de repetidos, `change` com dono, telas migradas, corpo sem `@switch` | as telas mostram o mesmo de antes, sem sorteio; `STATES` e `Picker` saíram |
+| 1. Domínio e motor | nomes e tabelas, `ConciBehavior`, `BehaviorState`, factories, seed com detecção de repetidos, `change`, telas migradas, corpo sem `@switch` | as telas mostram o mesmo de antes, sem sorteio; `STATES` e `Picker` saíram |
 | 2. Cenário | `Scenario`, atributo e tokens no shell, fim do `Noite`/`isNight`/`ownNight` | as telas escurecem e clareiam como antes, pelo cenário |
-| 3. Trava e fila | `Lock`, fim do movimento, fila por dono, validade pela jornada, o relato sem tempos fixos | o infinito termina antes da pergunta seguinte, e pedidos de telas que saíram não aparecem |
+| 3. Trava e fila | `Lock`, fim do movimento, dono do pedido, fila por dono, validade pela jornada, o relato sem tempos fixos | o infinito termina antes da pergunta seguinte, e pedidos de telas que saíram não aparecem |
 | 4. Lab | legenda, montador, editar e apagar, em uso, candidatos, script de uso e recorrência | dá para montar, testar e gerar qualquer comportamento sem escrever código |
 
 Cada PR atualiza `docs/conci.md` e a nota do Conci no hub de conhecimento.
@@ -353,7 +357,8 @@ Cada PR atualiza `docs/conci.md` e a nota do Conci no hub de conhecimento.
 
 - **O que a API manda:** só o estado; o app escolhe o comportamento. Aceitar o nome de um compartilhável fica para quando
   o raciocínio existir.
-- **Os compartilháveis iniciais:** os cinco da seção 9.
+- **Os compartilháveis iniciais:** os três da seção 9 (eram cinco; veja a correção lá).
+- **O dono do pedido** chega no PR 3, junto com a fila: antes dela, ele seria um parâmetro sem uso.
 - **Nomes do código:** `ConciBehavior` e os demais tipos novos levam `Conci`, que é o nome da entidade que eles descrevem.
   O contexto segue `concierge`.
 

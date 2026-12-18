@@ -3,11 +3,19 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { NavController } from '@ionic/angular/nav-controller';
 import { CatalogFacade } from '../../catalog/application/catalog.facade';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
-import type { ConciergeState } from '../../concierge/domain/concierge-state';
+import { BehaviorState } from '../../concierge/domain/behavior';
+import { BEHAVIORS } from '../../concierge/domain/behaviors.seed';
+import { ConciState } from '../../concierge/domain/conci-state';
+import { Motion } from '../../concierge/domain/motion';
+import { Scenario } from '../../concierge/domain/scenario';
+import { Shape } from '../../concierge/domain/shape';
 import { type SearchRow, toRow } from './search-row';
 
 const MAX_ROWS = 30;
 const MAX_TERMS = 3;
+
+/** Ouvindo enquanto a pessoa digita: o anel de fogo, como uma mola. */
+const TYPING = BehaviorState.create({ state: ConciState.Listening, behavior: { shape: Shape.Sun2d, motion: Motion.Spring, scenario: Scenario.Day } });
 
 /** A busca: o que a pessoa procura, o que o catálogo tem, e o que o Conci faz enquanto isso. Registrada pela tela. */
 @Injectable()
@@ -36,13 +44,13 @@ export class SearchFacade {
   /** Por que não há o que mostrar, se o catálogo ainda não veio; null quando ele veio. */
   readonly waiting = computed(() => (this.catalog.state().status === 'ready' ? null : (this.catalog.error() ?? 'Carregando o catálogo')));
 
-  readonly conciState = this.conci.state;
+  readonly conciNow = this.conci.current;
   /** Ele ouve enquanto a pessoa digita, e diz quando não achou nada. */
   private readonly steps = toObservable(
-    computed((): ConciergeState => {
-      if (!this.searching()) return 'resting';
-      if (this.rows().length) return 'listening';
-      return this.catalog.state().status === 'loading' ? 'searching' : 'empty';
+    computed((): BehaviorState => {
+      if (!this.searching()) return BEHAVIORS.calmDrift;
+      if (this.rows().length) return TYPING;
+      return this.catalog.state().status === 'loading' ? BEHAVIORS.cometSearch : BEHAVIORS.fallingLeaf;
     }),
   );
 

@@ -12,6 +12,7 @@ import type { PublishResult } from '../../community/domain/community.repository'
 import type { NewReport } from '../../community/domain/new-report';
 import { ConciergeFacade } from '../../concierge/application/concierge.facade';
 import { provideConcierge } from '../../concierge/concierge.providers';
+import { Motion } from '../../concierge/domain/motion';
 import { IdentityFacade } from '../../identity/application/identity.facade';
 import { REDUCED_MOTION } from '../../shared/reduced-motion';
 import { ConciergePresenca } from '../../shared/ui/concierge-presenca/concierge-presenca';
@@ -177,7 +178,7 @@ describe('NovoRelatoPage', () => {
 
   it('reage à resposta antes da próxima pergunta, e só depois da primeira cruza a tela', () => {
     const { fixture, el, type, enter, title, conci } = setup({});
-    const motion = (): string | null => {
+    const motion = (): Motion | null => {
       const body: unknown = fixture.debugElement.query(By.directive(ConciergePresenca)).componentInstance;
       return body instanceof ConciergePresenca ? body.motion() : null;
     };
@@ -185,20 +186,20 @@ describe('NovoRelatoPage', () => {
       vi.advanceTimersByTime(ms);
       fixture.detectChanges();
     };
-    expect(motion()).toBeNull();
+    expect(motion()).toBe(Motion.Still);
     type('relato-lugar', 'Mar de Dentro');
     enter();
-    expect(motion()).toBe('crossing');
+    expect(motion()).toBe(Motion.Infinity);
     expect(title()).toBe(''); // pequeno, ele não fala
     expect(el.querySelector('input')).toBeNull();
     wait(CROSSING_MS);
-    expect(motion()).toBeNull();
+    expect(motion()).toBe(Motion.Still);
     expect(title()).toBe('Legal.\nQuero saber.');
     expect(conci()).toBe('resting'); // não troca de corpo ao pousar
     wait(REACTION_MS);
     expect(title()).toBe('Em que bairro?');
     enter();
-    expect(motion()).toBeNull();
+    expect(motion()).toBe(Motion.Still);
     expect(title()).toBe('Certo.');
     expect(conci()).toBe('answering');
     wait(REACTION_MS);

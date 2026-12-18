@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { ConciergeState } from '../../../concierge/domain/concierge-state';
-import { STATES } from './state-look';
+import { SCENARIOS, type Scenario } from '../../../concierge/domain/scenario';
 
 /**
- * A noite que cai sobre a tela enquanto o concierge raciocina, e amanhece com a resposta. Fica atrás do conteúdo; com ela
- * (`isNight`), a tela passa os textos para `on-ink` e `on-ink-muted`.
+ * A noite que cai sobre a tela num cenário escuro, e amanhece no claro. Fica atrás do conteúdo; com ela (`isDark`), a
+ * tela passa os textos para `on-ink` e `on-ink-muted`.
  */
 @Component({
   selector: 'app-noite',
@@ -23,6 +22,6 @@ import { STATES } from './state-look';
   `,
 })
 export class Noite {
-  readonly state = input.required<ConciergeState>();
-  protected readonly night = computed(() => STATES[this.state()].night);
+  readonly scenario = input.required<Scenario>();
+  protected readonly night = computed(() => SCENARIOS[this.scenario()].veil);
 }

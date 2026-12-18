@@ -3,22 +3,24 @@
 Como o Conci se move. A forma diz o que ele é naquele momento; o movimento, como ele se comporta. Para ver vivo:
 `/lab/concierge` no app.
 
-| Movimento | O que faz | Estado | Por quê |
-| --- | --- | --- | --- |
-| Deriva (`drift`) | flutua devagar, sem destino | Em repouso | está ali, à toa |
-| Mola (`spring`) | vai de pronto a cada ponto novo, passa um pouco e volta | Ouvindo | reage a cada coisa que ouve |
-| Espiral (`spiral`) | dá a volta, chega perto do centro e para do outro lado | Entendendo | rodeia a ideia até pegar |
-| Cometa (`comet`) | varre o espaço num oito, com cauda | Procurando | passa por tudo, sem parar |
-| Salto (`leap`) | junta energia e, de uma vez, está em outro lugar | Decidindo | concentra e escolhe |
-| Saltitar (`hop`) | vai aos pulinhos, achatando ao cair | Respondendo | achou, e está contente |
-| Estrela cadente (`shooting-star`) | cruza numa curva, com a cauda acesa | Respondendo | chega com a resposta |
-| Rolar (`roll`) | de um lado para o outro, no chão | Em dúvida | não se decide por nenhum lado |
-| Teleporte (`teleport`) | marca outro lugar, se desfaz e se refaz lá | Discordando | aponta outro caminho |
-| Travessia (`crossing`) | desenha um infinito em pé com a própria luz, numa curva só, pousa no meio e gira ali, soltando brilhos | nenhum: é da tela do novo relato, depois da primeira resposta | o relato começou |
-| Folha (`leaf`) | cai balançando e sobe devagar | Não encontrei nada | desanima, e tenta de novo |
+| Movimento (`Motion`) | O que faz | Onde se usa hoje |
+| --- | --- | --- |
+| Parado (`Still`) | volta ao meio e fica | todo o relato, menos o infinito |
+| Deriva (`Drift`) | flutua devagar, sem destino | em repouso (`calmDrift`) |
+| Mola (`Spring`) | vai de pronto a cada ponto novo, passa um pouco e volta | ouvindo, na busca |
+| Espiral (`Spiral`) | dá a volta, chega perto do centro e para do outro lado | só no lab |
+| Cometa (`Comet`) | varre o espaço num oito, com cauda | procurando (`cometSearch`) |
+| Salto (`Leap`) | junta energia e, de uma vez, está em outro lugar | só no lab |
+| Saltitar (`Hop`) | vai aos pulinhos, achatando ao cair | respondendo, no painel do ícone |
+| Estrela cadente (`ShootingStar`) | cruza numa curva, com a cauda acesa | só no lab |
+| Rolar (`Roll`) | de um lado para o outro, no chão | só no lab |
+| Teleporte (`Teleport`) | marca outro lugar, se desfaz e se refaz lá | só no lab |
+| Infinito (`Infinity`) | desenha um infinito em pé com a própria luz, numa curva só, pousa no meio e gira ali, soltando brilhos | no relato, depois da primeira resposta |
+| Folha (`Leaf`) | cai balançando e sobe devagar | sem achar nada (`fallingLeaf`) |
 
-**Quem liga o movimento ao estado** é a tabela `STATES`, ao lado da forma. Todo movimento é de um estado, e um teste confere; a exceção é a
-travessia, que a tela pede. Ela é para uma tela em pé, com ele pequeno: anda 2,2 bolas para cima e para baixo.
+**Nenhum movimento é de um estado:** quem chama escolhe, junto com a forma e o cenário. A física de cada um está na tabela
+`MOTIONS`, pelo nome; um movimento novo não compila até ganhar a sua linha. O infinito é para uma tela em pé, com ele
+pequeno: anda 2,2 bolas para cima e para baixo.
 
 **Até onde ele vai** (`reach`, de 0 a 1): nas telas é 0,09, que cabe na folga de 14% que já existe em volta da bola. Com 1,
 anda uma bola e meia para cada lado, como no desenho original. O resto (esticar, achatar, as faíscas) não diminui.

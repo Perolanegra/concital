@@ -7,6 +7,7 @@ import { IdentityFacade } from '../../identity/application/identity.facade';
 import { SHELL_ROUTES } from '../../layout/shell.routes';
 import { provideConcierge } from '../concierge.providers';
 import { CONCI_SCREENS, type ViewedScreen } from '../domain/conci-screen';
+import { ConciState } from '../domain/conci-state';
 import type { Guide } from '../domain/guide';
 import { GuideFacade } from './guide.facade';
 
@@ -62,14 +63,14 @@ describe('o Conci nas telas', () => {
 
   it('não inventa: o que não está no catálogo, ele diz que não achou', () => {
     const screens: readonly ViewedScreen[] = ['dish', 'place', 'list'];
-    for (const screen of screens) expect(guide(screen, 'nao-existe')).toMatchObject({ state: 'empty', line: expect.stringContaining('Não achei') });
+    for (const screen of screens) expect(guide(screen, 'nao-existe')).toMatchObject({ behavior: { state: ConciState.Empty }, line: expect.stringContaining('Não achei') });
   });
 
   it('sem o catálogo, espera por ele ou diz o problema; o que não depende dele segue igual', () => {
     const error: CatalogState = { status: 'error', message: 'Sem conexão.' };
-    expect(guide('dish', 'l1', { state: { status: 'loading' } }).state).toBe('searching');
-    expect(guide('dish', 'l1', { state: error })).toMatchObject({ state: 'empty', line: 'Sem conexão.' });
-    expect(guide('saved', '', { state: error }).state).toBe('answering');
+    expect(guide('dish', 'l1', { state: { status: 'loading' } }).behavior.state).toBe(ConciState.Searching);
+    expect(guide('dish', 'l1', { state: error })).toMatchObject({ behavior: { state: ConciState.Empty }, line: 'Sem conexão.' });
+    expect(guide('saved', '', { state: error }).behavior.state).toBe(ConciState.Answering);
   });
 
   it('no perfil, só oferece entrar quando dá', () => {
